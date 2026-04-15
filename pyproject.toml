@@ -1,0 +1,33 @@
+[project]
+name = "stack-sage"
+version = "0.1.0"
+description = "MTG AI companion — LangGraph-powered rules judge, card search, deck builder, and meta analyst"
+requires-python = ">=3.12"
+readme = "README.md"
+license = { file = "LICENSE" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["stack_sage"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+env = [
+    "ENVIRONMENT=test",
+    "DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/stack_sage_test",
+    "SECRET_KEY=test-secret-key-do-not-use-in-prod",
+    "OPENAI_API_KEY=sk-test",
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+ignore_missing_imports = true

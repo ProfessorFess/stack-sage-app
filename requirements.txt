@@ -1,0 +1,39 @@
+# Web framework
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+python-multipart==0.0.12
+
+# LangGraph / LangChain
+langgraph==0.2.53
+langgraph-checkpoint-postgres==2.0.7
+langchain-core==0.3.21
+langchain-openai==0.2.11
+
+# Database
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+alembic==1.14.0
+pgvector==0.3.6
+
+# Auth
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# Settings & validation
+pydantic==2.10.3
+pydantic-settings==2.6.1
+
+# HTTP client (Scryfall, meta sources)
+httpx==0.28.0
+
+# Scheduling (meta sync job)
+apscheduler==3.10.4
+
+# Logging
+structlog==24.4.0
+
+# OpenAI (embeddings + LLM)
+openai==1.57.0
+
+# Redis (rate limiting, session cache)
+redis[asyncio]==5.2.0
