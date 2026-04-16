@@ -14,7 +14,6 @@ from stack_sage.agents.nodes.profile_writer import profile_writer
 from stack_sage.agents.nodes.response_assembler import response_assembler
 from stack_sage.agents.nodes.rules_judge import rules_judge_agent
 from stack_sage.agents.nodes.supervisor import supervisor_agent
-from stack_sage.graph.checkpointer import get_checkpointer
 from stack_sage.graph.edges import (
     AGENT_NODE_MAP,
     after_clarification_gate,
@@ -27,10 +26,8 @@ from stack_sage.graph.state import StackSageState
 from stack_sage.agents.nodes.card_search import card_search_agent  # noqa: E402
 
 
-async def build_graph():
+async def build_graph(checkpointer):
     """Compile and return the StackSage graph with AsyncPostgresSaver checkpointing."""
-    checkpointer = await get_checkpointer()
-
     graph = StateGraph(StackSageState)
 
     # ── Register all nodes ────────────────────────────────────────────────────

@@ -3,43 +3,43 @@
 
 # ── Dev server ────────────────────────────────────────────────────────────────
 dev:
-	uvicorn stack_sage.api.app:app --reload --host 0.0.0.0 --port 8000
+	uv run uvicorn stack_sage.api.app:app --reload --host 0.0.0.0 --port 8000
 
 # ── Database migrations ───────────────────────────────────────────────────────
 migrate:
-	alembic upgrade head
+	uv run alembic upgrade head
 
 migrate-create:
-	@read -p "Migration message: " msg; alembic revision --autogenerate -m "$$msg"
+	@read -p "Migration message: " msg; uv run alembic revision --autogenerate -m "$$msg"
 
 migrate-downgrade:
-	alembic downgrade -1
+	uv run alembic downgrade -1
 
 # ── Data seeding ──────────────────────────────────────────────────────────────
 seed: seed-cards
 
 seed-cards:
-	python -m stack_sage.services.scryfall_seed
+	uv run python -m stack_sage.services.scryfall_seed
 
 ingest-cr:
-	python -m stack_sage.services.cr_ingestor
+	uv run python -m stack_sage.services.cr_ingestor
 
 # ── Tests ─────────────────────────────────────────────────────────────────────
 test:
-	pytest -v
+	uv run pytest -v
 
 test-cov:
-	pytest -v --cov=stack_sage --cov-report=term-missing
+	uv run pytest -v --cov=stack_sage --cov-report=term-missing
 
 # ── Code quality ──────────────────────────────────────────────────────────────
 lint:
-	ruff check stack_sage tests
+	uv run ruff check stack_sage tests
 
 format:
-	ruff format stack_sage tests
+	uv run ruff format stack_sage tests
 
 typecheck:
-	mypy stack_sage
+	uv run mypy stack_sage
 
 # ── Docker ────────────────────────────────────────────────────────────────────
 docker-up:

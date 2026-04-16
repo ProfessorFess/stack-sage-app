@@ -9,6 +9,7 @@ from __future__ import annotations
 import uuid
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
@@ -145,10 +146,10 @@ async def update_deck(
 
 # ── Delete deck ───────────────────────────────────────────────────────────────
 
-@router.delete("/{deck_id}", status_code=204)
+@router.delete("/{deck_id}")
 async def delete_deck(
     deck_id: uuid.UUID, current_user: CurrentUser, db: DB
-) -> None:
+) -> Response:
     result = await db.execute(
         select(Deck).where(Deck.id == deck_id, Deck.user_id == current_user.id)
     )
@@ -158,6 +159,7 @@ async def delete_deck(
 
     await db.delete(deck)
     await db.commit()
+    return Response(status_code=204)
 
 
 # ── Import deck ───────────────────────────────────────────────────────────────
