@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { Send, Square } from 'lucide-react'
 import { deleteConversation, listConversations, streamChat } from '@/api/chat'
-import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import ConversationSidebar from '@/components/chat/ConversationSidebar'
 import MessageBubble from '@/components/chat/MessageBubble'
@@ -57,8 +56,8 @@ export default function ChatPage() {
 
     setMessages((prev) => [
       ...prev,
-      { role: 'user',      content: text,  agents: [], isClari: false },
-      { role: 'assistant', content: '',    agents: [], isClari: false },
+      { role: 'user',      content: text, agents: [], isClari: false },
+      { role: 'assistant', content: '',   agents: [], isClari: false },
     ])
 
     const ctrl = streamChat(text, activeConvId, ({ type, data }) => {
@@ -131,7 +130,7 @@ export default function ChatPage() {
 
   return (
     <div className="flex flex-1 overflow-hidden">
-      {/* Sidebar — hidden on small screens, shown via sheet on mobile */}
+      {/* Sidebar */}
       <div className="hidden md:flex">
         <ConversationSidebar
           conversations={conversations}
@@ -142,13 +141,13 @@ export default function ChatPage() {
         />
       </div>
 
-      {/* Main chat area */}
+      {/* Main judge log area */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        <ScrollArea className="flex-1 px-4 py-4">
+        <ScrollArea className="flex-1 py-4" style={{ paddingLeft: '1.5rem', paddingRight: '10%' }}>
           {messages.length === 0 ? (
-            <EmptyState />
+            <EmptyState onPrompt={(p) => { setInput(p); inputRef.current?.focus() }} />
           ) : (
-            <div className="mx-auto max-w-3xl space-y-4">
+            <div className="flex flex-col" style={{ maxWidth: '860px' }}>
               <AnimatePresence initial={false}>
                 {messages.map((msg, i) => (
                   <MessageBubble
@@ -158,18 +157,36 @@ export default function ChatPage() {
                   />
                 ))}
               </AnimatePresence>
-              <div ref={bottomRef} />
+              <div ref={bottomRef} className="h-4" />
             </div>
           )}
         </ScrollArea>
 
-        {/* Input row */}
-        <div className="border-t border-border bg-background/95 backdrop-blur px-4 py-3">
+        {/* Input — left-rail style */}
+        <div
+          className="bg-background/95 backdrop-blur px-6 py-4"
+          style={{ borderTop: '1px solid hsl(var(--border) / 0.5)' }}
+        >
           <form
             onSubmit={sendMessage}
-            className="mx-auto flex max-w-3xl items-end gap-2"
+            className="flex items-end gap-3"
+            style={{ maxWidth: '860px' }}
           >
             <div className="relative flex-1">
+              {/* Continuous left-rail border on the input */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: '2px',
+                  background: streaming
+                    ? 'hsl(var(--accent) / 0.6)'
+                    : 'hsl(var(--primary) / 0.4)',
+                  transition: 'background 0.3s ease',
+                }}
+              />
               <textarea
                 ref={inputRef}
                 rows={1}
@@ -178,50 +195,107 @@ export default function ChatPage() {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(e) }
                 }}
-                placeholder={streaming ? 'Waiting for response…' : 'Ask about rules, cards, decks, or the meta…'}
+                placeholder={streaming ? 'Awaiting resolution…' : 'Cast a query — rules, cards, decks, meta…'}
                 disabled={streaming}
-                className="w-full resize-none rounded-xl border border-border bg-input px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50 max-h-40 overflow-y-auto"
-                style={{ minHeight: '42px' }}
+                className="w-full resize-none bg-input text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0 disabled:opacity-50 max-h-40 overflow-y-auto"
+                style={{
+                  minHeight: '42px',
+                  paddingLeft: '1rem',
+                  paddingRight: '0.75rem',
+                  paddingTop: '0.625rem',
+                  paddingBottom: '0.625rem',
+                  border: '1px solid hsl(var(--border) / 0.6)',
+                  borderLeft: 'none',
+                  borderRadius: '0 2px 2px 0',
+                  fontFamily: 'Inter, sans-serif',
+                }}
               />
             </div>
+
             {streaming ? (
-              <Button type="button" variant="outline" size="icon" onClick={handleStop} title="Stop">
-                <Square className="h-4 w-4" />
-              </Button>
+              <button
+                type="button"
+                onClick={handleStop}
+                title="Interrupt"
+                className="btn-tap shrink-0 flex items-center justify-center border border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
+                style={{ width: '38px', height: '38px', borderRadius: '2px' }}
+              >
+                <Square className="h-3.5 w-3.5" />
+              </button>
             ) : (
-              <Button type="submit" size="icon" disabled={!input.trim()} title="Send">
-                <Send className="h-4 w-4" />
-              </Button>
+              <button
+                type="submit"
+                disabled={!input.trim()}
+                title="Send"
+                className="btn-tap shrink-0 flex items-center justify-center border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                style={{ width: '38px', height: '38px', borderRadius: '2px' }}
+              >
+                <Send className="h-3.5 w-3.5" />
+              </button>
             )}
           </form>
+
+          <p
+            className="mt-2 ui-label opacity-40"
+            style={{ paddingLeft: '1rem', maxWidth: '860px' }}
+          >
+            Enter to send · Shift+Enter for newline
+          </p>
         </div>
       </div>
     </div>
   )
 }
 
-function EmptyState() {
+function EmptyState({ onPrompt }) {
   const prompts = [
     'What are the best Standard decks right now?',
     'Explain how the stack works with counterspells',
     'What creatures have flash in Modern?',
     "Analyze my Merfolk deck's weaknesses",
   ]
+
   return (
-    <div className="flex flex-col items-center justify-center h-full py-20 gap-6">
-      <div className="text-center">
-        <h2 className="text-2xl font-display font-semibold text-primary mb-2">Stack Sage</h2>
-        <p className="text-sm text-muted-foreground">Your MTG rules judge, card oracle, and deck advisor</p>
+    <div className="flex flex-col gap-8 py-16" style={{ maxWidth: '640px' }}>
+      <div>
+        <h2
+          className="font-display text-3xl font-semibold tracking-wide mb-1"
+          style={{ color: 'hsl(var(--primary))' }}
+        >
+          Stack Sage
+        </h2>
+        <p
+          style={{
+            fontFamily: '"JetBrains Mono", monospace',
+            fontSize: '11px',
+            letterSpacing: '0.1em',
+            color: 'hsl(var(--muted-foreground))',
+            textTransform: 'uppercase',
+          }}
+        >
+          Rules Judge · Card Oracle · Deck Advisor
+        </p>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-lg">
-        {prompts.map((p) => (
-          <button
-            key={p}
-            className="rounded-lg border border-border bg-card/50 px-3 py-2 text-left text-xs text-muted-foreground hover:bg-secondary/60 hover:text-foreground hover:border-primary/30 transition-colors"
-          >
-            {p}
-          </button>
-        ))}
+
+      <div>
+        <p className="ui-label mb-3">Suggested queries</p>
+        <div className="flex flex-col gap-1.5">
+          {prompts.map((p) => (
+            <button
+              key={p}
+              onClick={() => onPrompt(p)}
+              className="btn-tap text-left text-xs text-muted-foreground hover:text-foreground transition-colors py-2 px-3"
+              style={{
+                border: '1px solid hsl(var(--border) / 0.5)',
+                borderLeft: '2px solid hsl(var(--primary) / 0.25)',
+                borderRadius: '0 2px 2px 0',
+                background: 'hsl(var(--card) / 0.4)',
+              }}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   )
