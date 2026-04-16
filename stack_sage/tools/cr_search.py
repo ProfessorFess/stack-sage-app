@@ -4,7 +4,8 @@ CR similarity search tool.
 Embeds a query with text-embedding-3-small, runs pgvector cosine similarity
 search against cr_embeddings, returns the top-k most relevant rule passages.
 
-Query planning (what to search for) is handled upstream by query_planner.py.
+Query planning (what to search for) is handled by the agent via lookup_rules
+or by calling this module directly via search_rules.
 This module is a pure retrieval primitive: embed one string, search, filter.
 """
 from openai import AsyncOpenAI

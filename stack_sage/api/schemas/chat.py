@@ -1,7 +1,6 @@
 """
 SSE event payloads and chat request/response schemas.
 """
-import uuid
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -14,20 +13,14 @@ class ChatRequest(BaseModel):
 
 
 # ── SSE event payloads ────────────────────────────────────────────────────────
-class AgentStartedEvent(BaseModel):
-    event: Literal["agent_started"] = "agent_started"
-    agent: str
+class ToolUseEvent(BaseModel):
+    event: Literal["tool_use"] = "tool_use"
+    tool: str
 
 
 class TokenEvent(BaseModel):
     event: Literal["token"] = "token"
     content: str
-
-
-class ClarificationEvent(BaseModel):
-    event: Literal["clarification"] = "clarification"
-    question: str
-    conversation_id: str
 
 
 class DoneEvent(BaseModel):

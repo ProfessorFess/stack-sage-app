@@ -4,7 +4,7 @@ POST /chat/stream — SSE streaming chat endpoint.
 Flow:
 1. Validate JWT → resolve or create Conversation row → get thread_id
 2. Feed message into graph.astream_events()
-3. Emit SSE events: agent_started, token, clarification, done, error
+3. Emit SSE events: tool_use, token, done, error
 """
 import json
 import traceback
@@ -18,12 +18,11 @@ from sqlalchemy import select
 
 from stack_sage.api.deps import CurrentUser, DB
 from stack_sage.api.schemas.chat import (
-    AgentStartedEvent,
     ChatRequest,
-    ClarificationEvent,
     DoneEvent,
     ErrorEvent,
     TokenEvent,
+    ToolUseEvent,
 )
 from stack_sage.config import get_settings
 from stack_sage.core.logging import get_logger
@@ -50,62 +49,52 @@ async def _stream_graph(
     Async generator that drives the graph and yields SSE-formatted strings.
 
     Event taxonomy:
-    - agent_started : emitted when a sub-agent node begins
-    - token         : each streamed token from response_assembler
-    - clarification : graph suspended, question returned to user
-    - done          : graph reached END
-    - error         : unhandled exception
+    - tool_use  : emitted when the agent calls a tool (name provided)
+    - token     : each streamed token from the agent's final response
+    - done      : graph reached END
+    - error     : unhandled exception
     """
     config = {"configurable": {"thread_id": thread_id}}
-    agent_node_names = {
-        "card_search_agent", "rules_judge_agent",
-        "meta_analysis_agent", "deck_builder_agent",
-    }
 
     try:
         async for event in graph.astream_events(state, config=config, version="v2"):
             kind = event.get("event")
             name = event.get("name", "")
 
-            # Sub-agent started
-            if kind == "on_chain_start" and name in agent_node_names:
-                agent_label = name.replace("_agent", "").replace("_", " ")
-                yield _sse("agent_started", AgentStartedEvent(agent=agent_label).model_dump())
+            # Tool call started — emit tool_use with the tool name
+            if kind == "on_tool_start":
+                tool_name = name or event.get("data", {}).get("input", {}).get("name", "")
+                yield _sse("tool_use", ToolUseEvent(tool=tool_name).model_dump())
 
-            # Token from response_assembler LLM call
-            # Use metadata["langgraph_node"] — not event tags — to identify the source node
-            elif kind == "on_chat_model_stream" and event.get("metadata", {}).get("langgraph_node") == "response_assembler":
+            # Token from the agent's LLM call (only the stack_sage_agent node)
+            elif kind == "on_chat_model_stream" and event.get("metadata", {}).get("langgraph_node") == "stack_sage_agent":
                 chunk = event.get("data", {}).get("chunk")
                 if chunk and hasattr(chunk, "content") and chunk.content:
-                    yield _sse("token", TokenEvent(content=chunk.content).model_dump())
+                    # Only emit tokens when there are no pending tool calls
+                    # (intermediate LLM responses that decide to call tools should
+                    # not produce visible tokens — only the final text response should)
+                    if not getattr(chunk, "tool_call_chunks", None):
+                        yield _sse("token", TokenEvent(content=chunk.content).model_dump())
 
             # Graph finished
             elif kind == "on_chain_end" and name == "LangGraph":
-                output = event.get("data", {}).get("output", {})
-                # Check if clarification was triggered
-                if output.get("is_clarifying") and output.get("clarification_q"):
-                    yield _sse(
-                        "clarification",
-                        ClarificationEvent(
-                            question=output["clarification_q"],
-                            conversation_id=conversation_id,
-                        ).model_dump(),
-                    )
-                else:
-                    yield _sse(
-                        "done",
-                        DoneEvent(
-                            conversation_id=conversation_id,
-                            thread_id=thread_id,
-                        ).model_dump(),
-                    )
+                yield _sse(
+                    "done",
+                    DoneEvent(
+                        conversation_id=conversation_id,
+                        thread_id=thread_id,
+                    ).model_dump(),
+                )
 
     except Exception as exc:
         tb = traceback.format_exc()
         logger.error("stream_graph: unhandled error", error=str(exc), exc_info=True)
         settings = get_settings()
-        # In development expose the real exception so it shows in the frontend
-        detail = f"{type(exc).__name__}: {exc}\n\n{tb}" if settings.ENVIRONMENT == "development" else "An internal error occurred."
+        detail = (
+            f"{type(exc).__name__}: {exc}\n\n{tb}"
+            if settings.ENVIRONMENT == "development"
+            else "An internal error occurred."
+        )
         yield _sse("error", ErrorEvent(message=detail).model_dump())
 
 
@@ -135,7 +124,6 @@ async def chat_stream(
         if conversation is None:
             raise HTTPException(status_code=404, detail="Conversation not found")
     else:
-        # Auto-create a new conversation
         conversation = Conversation(user_id=current_user.id)
         db.add(conversation)
         await db.flush()
@@ -143,18 +131,14 @@ async def chat_stream(
     thread_id = conversation.thread_id
     conversation_id = str(conversation.id)
 
-    # Build the initial state update (graph will merge with checkpointed state)
     state: StackSageState = {
         "messages": [HumanMessage(content=body.message)],
         "user_id": str(current_user.id),
         "thread_id": thread_id,
-        "user_profile": None,       # populated by profile_loader
+        "user_profile": None,
         "active_format": None,
         "active_deck": None,
-        "route_targets": [],
-        "agent_outputs": [],
-        "clarification_q": None,
-        "is_clarifying": False,
+        "available_decks": [],
     }
 
     logger.info(
@@ -169,6 +153,6 @@ async def chat_stream(
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
-            "X-Accel-Buffering": "no",   # Disable nginx buffering
+            "X-Accel-Buffering": "no",
         },
     )

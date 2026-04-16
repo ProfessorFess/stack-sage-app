@@ -38,10 +38,7 @@ async def debug_graph_test(request: Request) -> dict:
         "user_profile": None,
         "active_format": None,
         "active_deck": None,
-        "route_targets": [],
-        "agent_outputs": [],
-        "clarification_q": None,
-        "is_clarifying": False,
+        "available_decks": [],
     }
     config = {"configurable": {"thread_id": thread_id}}
 

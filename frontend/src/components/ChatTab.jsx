@@ -75,15 +75,25 @@ export default function ChatTab() {
 
     const ctrl = streamChat(text, activeConvId, ({ type, data }) => {
       switch (type) {
-        case 'agent_started':
+        case 'tool_use': {
+          const toolLabels = {
+            lookup_rules: 'Checking rules...',
+            search_rules: 'Searching rulebook...',
+            get_card: 'Looking up card...',
+            search_cards: 'Searching cards...',
+            get_meta: 'Checking meta...',
+            get_deck_synergies: 'Analyzing synergies...',
+          };
+          const label = toolLabels[data.tool] ?? 'Thinking...';
           setMessages((prev) => {
             const copy = [...prev];
             const last = { ...copy[copy.length - 1] };
-            last.agents = [...(last.agents || []), data.agent];
+            last.agents = [...(last.agents || []), label];
             copy[copy.length - 1] = last;
             return copy;
           });
           break;
+        }
 
         case 'token':
           setMessages((prev) => {
@@ -93,22 +103,6 @@ export default function ChatTab() {
             copy[copy.length - 1] = last;
             return copy;
           });
-          break;
-
-        case 'clarification':
-          setMessages((prev) => {
-            const copy = [...prev];
-            const last = { ...copy[copy.length - 1] };
-            last.content   = data.question;
-            last.isClari   = true;
-            copy[copy.length - 1] = last;
-            return copy;
-          });
-          if (data.conversation_id && !activeConvId) {
-            setActiveConvId(data.conversation_id);
-            loadConversations();
-          }
-          setStreaming(false);
           break;
 
         case 'done':
