@@ -40,8 +40,21 @@ class StackSageState(TypedDict):
     active_format: str | None
     active_deck: DeckEntry | None
 
+    # All user decks (name + id + format), set by profile_loader.
+    # Lets deck_builder resolve named decks without an extra DB round-trip.
+    available_decks: list[dict]
+
     # Routing — set by supervisor, consumed by graph edges
     route_targets: list[str]
+
+    # Per-agent focused sub-queries, set by supervisor.
+    # Keys match route_target names: "rules_judge", "meta_analysis", etc.
+    # Each agent reads its own key and falls back to last_human if absent.
+    sub_queries: dict[str, str]
+
+    # Deck name extracted from the user's message by the supervisor.
+    # deck_builder uses this to resolve a named deck from available_decks.
+    mentioned_deck: str | None
 
     # Sub-agent results — reset by profile_loader each turn, agents append manually
     agent_outputs: list[AgentOutput]

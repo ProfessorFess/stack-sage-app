@@ -34,6 +34,7 @@ async def profile_loader(state: StackSageState) -> dict:
             "user_profile": None,
             "active_format": None,
             "active_deck": None,
+            "available_decks": [],
             "agent_outputs": [],
         }
 
@@ -51,7 +52,19 @@ async def profile_loader(state: StackSageState) -> dict:
     if prefs and prefs.preferred_formats:
         active_format = prefs.preferred_formats[0]
 
-    # Resolve active deck: most recently updated deck, if any
+    # All decks as a lightweight summary — cards are loaded lazily by deck_builder.
+    # available_decks lets deck_builder resolve a named deck without an extra query.
+    available_decks: list[dict] = [
+        {
+            "deck_id": str(d.id),
+            "name": d.name,
+            "format": d.format.value,
+        }
+        for d in (user.decks or [])
+    ]
+
+    # active_deck: most recently updated deck, used as default when no specific
+    # deck is mentioned by the user.
     active_deck: DeckEntry | None = None
     if user.decks:
         deck: Deck = sorted(user.decks, key=lambda d: d.updated_at, reverse=True)[0]
@@ -59,7 +72,7 @@ async def profile_loader(state: StackSageState) -> dict:
             "deck_id": str(deck.id),
             "name": deck.name,
             "format": deck.format.value,
-            "cards": [],  # cards loaded lazily by deck_builder if needed
+            "cards": [],
         }
 
     logger.info(
@@ -67,11 +80,13 @@ async def profile_loader(state: StackSageState) -> dict:
         user_id=str(user_id),
         skill_level=profile["skill_level"],
         active_format=active_format,
+        deck_count=len(available_decks),
     )
 
     return {
         "user_profile": profile,
         "active_format": active_format,
         "active_deck": active_deck,
+        "available_decks": available_decks,
         "agent_outputs": [],  # reset per turn — no reducer accumulation
     }

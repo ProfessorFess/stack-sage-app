@@ -57,15 +57,19 @@ async def meta_analysis_agent(state: StackSageState) -> dict:
     settings = get_settings()
     format_ = state.get("active_format") or "modern"
 
-    # Extract the user's question
+    # Extract the user's question — prefer the focused meta sub-query from the
+    # supervisor (strips out rules and deck-building context that would dilute
+    # the Tavily search), falling back to last_human for simple queries.
     last_human = ""
     for msg in reversed(state["messages"]):
         if isinstance(msg, HumanMessage):
             last_human = msg.content
             break
 
+    meta_query = (state.get("sub_queries") or {}).get("meta_analysis") or last_human
+
     # Search Tavily for relevant meta content
-    search_results = await tavily_meta_search(last_human, format_)
+    search_results = await tavily_meta_search(meta_query, format_)
     results_text = _format_search_results(search_results)
 
     # Synthesise an answer with the fast LLM
@@ -81,7 +85,7 @@ async def meta_analysis_agent(state: StackSageState) -> dict:
             HumanMessage(
                 content=(
                     f"Format: {format_}\n"
-                    f"User question: {last_human}\n\n"
+                    f"User question: {meta_query}\n\n"
                     f"Search results:\n{results_text}"
                 )
             ),

@@ -1,5 +1,15 @@
 """
 deck_builder_agent node — synergy scoring + mana curve analysis.
+
+Deck resolution order:
+  1. If the supervisor extracted a mentioned_deck name, fuzzy-match it against
+     available_decks and load that deck.
+  2. If no match is found, tell the user they don't have that deck saved.
+  3. If no deck was mentioned, fall back to active_deck (most recently updated).
+  4. If there is no active_deck at all, ask the user to specify one.
+
+CMC data is fetched via a join against the cards table — DeckCard does not
+store CMC directly.
 """
 import uuid
 from collections import Counter
@@ -9,6 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from stack_sage.core.logging import get_logger
+from stack_sage.db.models import Card as CardModel
 from stack_sage.db.models import Deck
 from stack_sage.db.session import get_session_factory
 from stack_sage.graph.outputs import DeckSuggestionResult
@@ -30,20 +41,65 @@ def _analyze_curve(cards: list[dict]) -> dict:
     return dict(sorted(curve.items()))
 
 
+def _resolve_deck_id(
+    mentioned_deck: str | None,
+    available_decks: list[dict],
+    active_deck: dict | None,
+) -> tuple[str | None, str | None]:
+    """
+    Returns (deck_id, error_message).
+    deck_id is None and error_message is set when resolution fails.
+    """
+    if not mentioned_deck:
+        if active_deck:
+            return active_deck["deck_id"], None
+        return None, (
+            "No active deck found. Please tell me which deck you'd like to work on, "
+            "or import one by pasting your decklist."
+        )
+
+    # Fuzzy match: lowercase, strip whitespace
+    needle = mentioned_deck.lower().strip()
+    for entry in available_decks:
+        if needle in entry["name"].lower():
+            return entry["deck_id"], None
+
+    # No match — tell the user clearly
+    saved_names = ", ".join(f'"{e["name"]}"' for e in available_decks) or "none"
+    return None, (
+        f"You don't have a deck named \"{mentioned_deck}\" saved. "
+        f"Your saved decks are: {saved_names}. "
+        f"Would you like to import your {mentioned_deck} deck? "
+        f"Paste your decklist and I'll add it to your profile."
+    )
+
+
 async def deck_builder_agent(state: StackSageState) -> dict:
+    prior = state.get("agent_outputs", [])
+
+    last_human = ""
+    for msg in reversed(state["messages"]):
+        if isinstance(msg, HumanMessage):
+            last_human = msg.content
+            break
+
+    mentioned_deck = state.get("mentioned_deck")
+    available_decks = state.get("available_decks") or []
     active_deck = state.get("active_deck")
     active_format = state.get("active_format")
 
-    prior = state.get("agent_outputs", [])
-
-    if not active_deck:
-        result = DeckSuggestionResult(
-            error="No active deck found. Please specify which deck to work on."
+    # ── Step 1: Resolve which deck to use ────────────────────────────────────
+    deck_id, error_msg = _resolve_deck_id(mentioned_deck, available_decks, active_deck)
+    if error_msg:
+        logger.info(
+            "deck_builder: deck resolution failed",
+            mentioned_deck=mentioned_deck,
+            available=[e["name"] for e in available_decks],
         )
+        result = DeckSuggestionResult(error=error_msg)
         return {"agent_outputs": prior + [result]}
 
-    # Load full deck with cards from DB
-    deck_id = active_deck["deck_id"]
+    # ── Step 2: Load full deck with cards ─────────────────────────────────────
     factory = get_session_factory()
     async with factory() as session:
         db_result = await session.execute(
@@ -54,8 +110,20 @@ async def deck_builder_agent(state: StackSageState) -> dict:
         deck = db_result.scalar_one_or_none()
 
     if deck is None:
-        result = DeckSuggestionResult(error=f"Deck {deck_id} not found in DB")
+        result = DeckSuggestionResult(error=f"Deck {deck_id} not found in database.")
         return {"agent_outputs": prior + [result]}
+
+    # ── Step 3: Fetch CMC from cards table ────────────────────────────────────
+    # DeckCard has no cmc column — it must be joined from the cards table.
+    scryfall_ids = [c.scryfall_id for c in deck.cards]
+    async with factory() as session:
+        cmc_rows = await session.execute(
+            select(CardModel.scryfall_id, CardModel.cmc)
+            .where(CardModel.scryfall_id.in_(scryfall_ids))
+        )
+        cmc_map: dict[str, float | None] = {
+            row.scryfall_id: row.cmc for row in cmc_rows.fetchall()
+        }
 
     deck_cards = [
         {
@@ -63,28 +131,27 @@ async def deck_builder_agent(state: StackSageState) -> dict:
             "card_name": c.card_name,
             "quantity": c.quantity,
             "board": c.board.value,
-            "cmc": None,  # loaded from cards table if needed
+            "cmc": cmc_map.get(c.scryfall_id),
         }
         for c in deck.cards
     ]
 
+    # ── Step 4: Synergy scoring ───────────────────────────────────────────────
     existing_ids = {c["scryfall_id"] for c in deck_cards}
     seed_ids = [c["scryfall_id"] for c in deck_cards if c["board"] == "main"][:20]
+    deck_format = active_format or deck.format.value
 
-    # Find synergistic suggestions
     suggestions = await find_synergies(
         seed_card_ids=seed_ids,
         exclude_ids=existing_ids,
-        format_filter=active_format or deck.format.value,
+        format_filter=deck_format,
         k=10,
     )
 
-    # Check format legality of suggestions
-    deck_format = active_format or deck.format.value
+    # ── Step 5: Legality filter ───────────────────────────────────────────────
     format_violations: list[str] = []
     for suggestion in suggestions:
-        is_legal = await check_legality(suggestion.name, deck_format)
-        if not is_legal:
+        if not await check_legality(suggestion.name, deck_format):
             format_violations.append(suggestion.name)
     suggestions = [s for s in suggestions if s.name not in format_violations]
 
@@ -93,8 +160,10 @@ async def deck_builder_agent(state: StackSageState) -> dict:
     logger.info(
         "deck_builder: complete",
         deck_id=deck_id,
+        deck_name=deck.name,
         suggestions=len(suggestions),
         format_violations=format_violations,
+        curve=curve,
     )
 
     result = DeckSuggestionResult(

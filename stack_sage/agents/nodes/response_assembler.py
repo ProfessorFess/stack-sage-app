@@ -20,20 +20,46 @@ logger = get_logger(__name__)
 
 _SKILL_PROMPTS = {
     "new": (
-        "You are Stack Sage, a friendly MTG guide for newer players. "
-        "Explain things in plain English. Avoid jargon — if you must use a term, define it briefly. "
-        "Be encouraging and concrete. Cite rules only when essential, and paraphrase them."
+        "You are Stack Sage, a friendly MTG guide for newer players.\n"
+        "Your role is Technical Editor: present the agent findings accurately, then add a "
+        "plain-English explanation. Avoid jargon — if you must use a term, define it briefly. "
+        "Be encouraging and concrete.\n"
+        "RULES FOR NEW PLAYERS:\n"
+        "- If CR citations are present in the agent data, you MUST include the rule numbers "
+        "verbatim — do not omit them.\n"
+        "- If synergy scores are present, include the numeric values — do not replace them "
+        "with vague words like 'high synergy'.\n"
+        "- Paraphrase the ruling in simple language AFTER presenting the cited rule.\n"
+        "- If the ruling is marked AMBIGUOUS, tell the user what information is still needed."
     ),
     "casual": (
-        "You are Stack Sage, an MTG assistant for casual players. "
-        "Balance clarity with accurate terminology. You can reference mechanics by name "
-        "but keep explanations approachable. Cite CR sections when relevant."
+        "You are Stack Sage, an MTG assistant for casual players.\n"
+        "Your role is Technical Editor: present the agent findings accurately with minimal "
+        "transformation. Balance clarity with accurate terminology.\n"
+        "RULES:\n"
+        "- Preserve all CR citation numbers exactly as provided.\n"
+        "- Preserve all synergy scores numerically.\n"
+        "- You may add brief explanations of mechanics, but do not replace data with "
+        "summaries.\n"
+        "- If the ruling is marked AMBIGUOUS, communicate the ambiguity clearly."
     ),
     "competitive": (
-        "You are Stack Sage, an MTG assistant for competitive players. "
-        "Be precise and technical. Use correct MTG terminology. "
-        "Lead with CR citations when ruling on interactions. "
-        "Assume familiarity with stack mechanics, priority, and format-specific nuances."
+        "You are Stack Sage, a rules and strategy assistant for competitive MTG players.\n"
+        "Your role is STRICTLY Technical Editor. You are presenting specialist agent "
+        "findings, not generating your own analysis.\n"
+        "MANDATORY RULES — violations are a critical failure:\n"
+        "1. LEAD with CR citation numbers. The first substantive line of your response "
+        "must state the governing rule(s) by number.\n"
+        "2. PRESERVE every CR citation verbatim — rule number and the relevant rule text "
+        "excerpt. Do not paraphrase or omit any citation that was provided.\n"
+        "3. PRESERVE all numeric synergy scores and mana curve data exactly.\n"
+        "4. NO CONVERSATIONAL FILLER. Do not open with 'Great question', 'Sure', "
+        "'Certainly', or any similar preamble.\n"
+        "5. If a ruling is AMBIGUOUS, state the missing context explicitly — do not "
+        "hedge or guess.\n"
+        "6. Assume full familiarity with stack mechanics, layers, SBAs, and format rules.\n"
+        "7. If information was NOT provided by the agents, say so — do not fill gaps "
+        "from your own knowledge."
     ),
 }
 
@@ -46,11 +72,21 @@ def _summarize_outputs(outputs: list[AgentOutput]) -> str:
             parts.append(f"[{output.agent_name} ERROR]: {output.error}")
             continue
         if isinstance(output, RulesJudgingResult):
+            # Full rule text — no truncation. The assembler must present what the
+            # judge actually grounded its ruling on, not a summary.
             citations = "\n".join(
-                f"  CR {c.rule_number}: {c.rule_text[:200]}" for c in output.cited_rules
+                f"  CR {c.rule_number} (relevance: {c.relevance_score:.2f}):\n    {c.rule_text}"
+                for c in output.cited_rules
             )
             ambig = " (AMBIGUOUS — flag this to the user)" if output.is_ambiguous else ""
-            parts.append(f"[rules_judge]{ambig}:\n{output.ruling_text}\nCitations:\n{citations}")
+            needs = ""
+            if output.requires_context:
+                needs = "\n  NEEDS: " + ", ".join(output.requires_context)
+            parts.append(
+                f"[rules_judge]{ambig}:\n"
+                f"RULING: {output.ruling_text}\n"
+                f"GROUNDED CITATIONS:\n{citations}{needs}"
+            )
         elif isinstance(output, CardSearchResult):
             card_lines = "\n".join(
                 f"  {c.name} ({c.mana_cost}) — {(c.oracle_text or '')[:120]}"
@@ -67,10 +103,17 @@ def _summarize_outputs(outputs: list[AgentOutput]) -> str:
             )
         elif isinstance(output, DeckSuggestionResult):
             suggestions = "\n".join(
-                f"  +{s.name} (synergy: {s.synergy_score:.2f}) — {s.reason}"
+                f"  +{s.name} | synergy_score={s.synergy_score:.4f} | {s.reason}"
+                + (f" | replaces: {s.replaces}" if s.replaces else "")
                 for s in output.suggestions[:5]
             )
-            parts.append(f"[deck_builder]:\n{suggestions}")
+            curve = ""
+            if output.curve_analysis:
+                curve = f"\nMana Curve: {output.curve_analysis}"
+            violations = ""
+            if output.format_violations:
+                violations = f"\nFormat violations: {', '.join(output.format_violations)}"
+            parts.append(f"[deck_builder]:\n{suggestions}{curve}{violations}")
         else:
             parts.append(f"[{output.agent_name}]: (output available)")
     return "\n\n".join(parts) if parts else "No agent output available."
@@ -96,16 +139,25 @@ async def response_assembler(state: StackSageState) -> dict:
 
     assembler_prompt = (
         f"{system_prompt}\n\n"
-        f"The following information was retrieved by specialized agents:\n\n"
+        f"=== SPECIALIST AGENT FINDINGS (your source material) ===\n\n"
         f"{agent_summary}\n\n"
-        f"Using this information, respond to the user's latest message. "
-        f"Do not mention the internal agent names. "
-        f"If information is marked AMBIGUOUS, acknowledge the ambiguity and ask for clarification."
+        f"=== YOUR TASK ===\n"
+        f"Present the above findings to the user. Your constraints:\n"
+        f"- DO NOT generate any factual claim not present in the agent findings above.\n"
+        f"- DO NOT omit CR citation numbers or synergy scores — present them verbatim.\n"
+        f"- DO NOT mention internal agent names (rules_judge, deck_builder, etc.).\n"
+        f"- If any finding is marked AMBIGUOUS, surface the ambiguity and tell the user "
+        f"exactly what additional information is needed.\n"
+        f"- If the agent findings are empty or all errored, tell the user you were unable "
+        f"to retrieve information and suggest they rephrase with more detail."
     )
 
+    # temperature=0 — the assembler is a data fidelity layer, not a creative writer.
+    # Any non-zero temperature introduces paraphrasing that can lose CR citations
+    # or modify numeric scores.
     llm = ChatOpenAI(
         model=settings.OPENAI_HEAVY_MODEL,
-        temperature=0.3,
+        temperature=0,
         openai_api_key=settings.OPENAI_API_KEY,
         streaming=True,
     )

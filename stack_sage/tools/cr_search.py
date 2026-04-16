@@ -15,6 +15,16 @@ from stack_sage.graph.outputs import CRCitation
 
 logger = get_logger(__name__)
 
+# Relative threshold strategy:
+# - If the best available passage scores below _FLOOR, the corpus has nothing
+#   relevant — treat as NO_CONTEXT regardless of how many rows were returned.
+# - Otherwise, accept all passages within _BAND of the top score.
+#   This handles composite-query embeddings that depress all scores uniformly
+#   (e.g. a multi-domain question scoring 0.28 against a relevant rule still
+#   wins if the next-best is 0.18).
+_FLOOR = 0.20       # absolute minimum for the top result
+_BAND = 0.15        # accept passages within this delta of the top score
+
 
 async def _embed_query(query: str) -> list[float]:
     settings = get_settings()
@@ -55,6 +65,22 @@ async def search_rules(query: str, k: int = 5) -> list[CRCitation]:
         result = await session.execute(sql, {"k": k})
         rows = result.fetchall()
 
+    if not rows:
+        logger.warning("cr_search: NO_CONTEXT — query returned no rows", query=query[:80])
+        return []
+
+    top_score = max(float(row.similarity) for row in rows)
+
+    if top_score < _FLOOR:
+        logger.warning(
+            "cr_search: NO_CONTEXT — top similarity below floor",
+            query=query[:80],
+            top_score=round(top_score, 4),
+            floor=_FLOOR,
+        )
+        return []
+
+    min_accepted = top_score - _BAND
     citations = [
         CRCitation(
             rule_number=row.rule_number,
@@ -62,6 +88,14 @@ async def search_rules(query: str, k: int = 5) -> list[CRCitation]:
             relevance_score=float(row.similarity),
         )
         for row in rows
+        if float(row.similarity) >= min_accepted
     ]
-    logger.debug("cr_search: retrieved passages", query=query[:80], count=len(citations))
+
+    logger.debug(
+        "cr_search: retrieved passages",
+        query=query[:80],
+        count=len(citations),
+        top_score=round(top_score, 4),
+        min_accepted=round(min_accepted, 4),
+    )
     return citations
