@@ -32,16 +32,11 @@ class Settings(BaseSettings):
     # ── Comprehensive Rules ───────────────────────────────────────────────────
     CR_TXT_PATH: str = "./data/comprehensive_rules.txt"
 
+    # ── Tavily (meta search) ──────────────────────────────────────────────────
+    TAVILY_API_KEY: str = ""
+
     # ── Redis ─────────────────────────────────────────────────────────────────
     REDIS_URL: str = "redis://localhost:6379/0"
-
-    # ── Meta sync ─────────────────────────────────────────────────────────────
-    META_SYNC_STANDARD_INTERVAL_HOURS: int = 24
-    META_SYNC_PIONEER_INTERVAL_HOURS: int = 24
-    META_SYNC_MODERN_INTERVAL_HOURS: int = 48
-    META_SYNC_LEGACY_INTERVAL_HOURS: int = 168
-    META_SYNC_COMMANDER_INTERVAL_HOURS: int = 168
-    META_CACHE_TTL_HOURS: int = 48
 
     # ── Rate limiting ─────────────────────────────────────────────────────────
     RATE_LIMIT_REQUESTS_PER_MINUTE: int = 30

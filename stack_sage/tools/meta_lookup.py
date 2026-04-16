@@ -1,72 +1,71 @@
 """
-Meta data lookup — cache-first, live search fallback.
-"""
-from datetime import datetime, timedelta, timezone
+Meta search via Tavily — replaces the old cache/scrape approach.
 
-from sqlalchemy import select
+Every meta question is answered with a fresh Tavily search against
+authoritative MTG sources (MTGGoldfish, MTGTop8, ChannelFireball, etc.),
+so the agent handles arbitrary questions: tier lists, colour analyses,
+archetype breakdowns, card recommendations, and more.
+"""
+from tavily import AsyncTavilyClient
 
 from stack_sage.config import get_settings
 from stack_sage.core.logging import get_logger
-from stack_sage.db.models import MetaSnapshot
-from stack_sage.db.session import get_session_factory
 
 logger = get_logger(__name__)
 
+# Domains Tavily should prioritise for MTG meta content
+_MTG_DOMAINS = [
+    "mtggoldfish.com",
+    "mtgtop8.com",
+    "channelfireball.com",
+    "tcgplayer.com",
+    "moxfield.com",
+    "mtgazone.com",
+    "hareruyamtg.com",
+    "reddit.com/r/magicTCG",
+    "reddit.com/r/spikes",
+]
 
-async def get_cached_meta(format: str) -> MetaSnapshot | None:
-    """Return the most recent meta snapshot within TTL, or None."""
+
+async def tavily_meta_search(question: str, format: str) -> list[dict]:
+    """
+    Search for MTG meta information relevant to *question* and *format*.
+
+    Returns a list of Tavily result dicts, each with:
+      - title  (str)
+      - url    (str)
+      - content (str) — excerpt already extracted by Tavily
+      - score  (float)
+
+    On failure returns a single-item list with an error message so the
+    calling agent can still produce a graceful response.
+    """
     settings = get_settings()
-    ttl = timedelta(hours=settings.META_CACHE_TTL_HOURS)
-    cutoff = datetime.now(timezone.utc) - ttl
 
-    factory = get_session_factory()
-    async with factory() as session:
-        result = await session.execute(
-            select(MetaSnapshot)
-            .where(MetaSnapshot.format == format.lower())
-            .where(MetaSnapshot.fetched_at >= cutoff)
-            .order_by(MetaSnapshot.fetched_at.desc())
-            .limit(1)
-        )
-        return result.scalar_one_or_none()
+    if not settings.TAVILY_API_KEY:
+        logger.error("tavily_meta_search: TAVILY_API_KEY not set")
+        return [{"title": "Configuration error", "url": "", "content": "TAVILY_API_KEY is not configured.", "score": 0.0}]
 
+    # Build a natural-language query that combines format context with the
+    # user's actual question so Tavily can surface the right pages.
+    query = f"Magic: The Gathering {format} format — {question}"
 
-async def get_meta_age_hours(snapshot: MetaSnapshot) -> float:
-    now = datetime.now(timezone.utc)
-    fetched = snapshot.fetched_at
-    if fetched.tzinfo is None:
-        fetched = fetched.replace(tzinfo=timezone.utc)
-    return (now - fetched).total_seconds() / 3600
-
-
-async def live_meta_search(format: str) -> str:
-    """
-    Fallback: perform a web search for current meta data.
-    Uses httpx to query a structured meta source (MTGGoldfish).
-    Returns raw text for the LLM to parse.
-    """
-    import httpx
-
-    urls = {
-        "standard": "https://www.mtggoldfish.com/metagame/standard/full",
-        "pioneer": "https://www.mtggoldfish.com/metagame/pioneer/full",
-        "modern": "https://www.mtggoldfish.com/metagame/modern/full",
-        "legacy": "https://www.mtggoldfish.com/metagame/legacy/full",
-        "commander": "https://www.mtggoldfish.com/metagame/commander/full",
-    }
-    url = urls.get(format.lower())
-    if not url:
-        return f"No live meta source configured for format: {format}"
-
+    client = AsyncTavilyClient(api_key=settings.TAVILY_API_KEY)
     try:
-        async with httpx.AsyncClient(timeout=15) as client:
-            resp = await client.get(
-                url,
-                headers={"User-Agent": "StackSage/0.1 (MTG AI Companion)"},
-            )
-            resp.raise_for_status()
-            # Return first 3000 chars — enough for tier list parsing
-            return resp.text[:3000]
+        response = await client.search(
+            query=query,
+            search_depth="advanced",
+            max_results=6,
+            include_domains=_MTG_DOMAINS,
+        )
+        results = response.get("results", [])
+        logger.info(
+            "tavily_meta_search: results retrieved",
+            format=format,
+            query=query,
+            count=len(results),
+        )
+        return results or [{"title": "No results", "url": "", "content": "No relevant meta data found.", "score": 0.0}]
     except Exception as exc:
-        logger.warning("live_meta_search: request failed", format=format, error=str(exc))
-        return f"Live meta data unavailable for {format}: {exc}"
+        logger.warning("tavily_meta_search: search failed", error=str(exc), format=format)
+        return [{"title": "Search error", "url": "", "content": f"Tavily search failed: {exc}", "score": 0.0}]

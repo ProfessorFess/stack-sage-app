@@ -22,23 +22,11 @@ async def lifespan(app: FastAPI):
     from stack_sage.graph.builder import build_graph
     from stack_sage.graph.checkpointer import init_checkpointer
 
-    settings = get_settings()
-    scheduler = None
-
     async with init_checkpointer() as checkpointer:
         app.state.graph = await build_graph(checkpointer)
         logger.info("stack_sage: graph compiled")
 
-        if settings.ENVIRONMENT != "test":
-            from stack_sage.services.meta_sync import create_scheduler
-            scheduler = create_scheduler()
-            scheduler.start()
-            logger.info("stack_sage: meta sync scheduler started")
-
         yield
-
-        if scheduler:
-            scheduler.shutdown(wait=False)
 
     logger.info("stack_sage: shutting down")
 

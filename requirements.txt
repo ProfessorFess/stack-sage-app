@@ -38,3 +38,6 @@ openai==1.57.0
 
 # Redis (rate limiting, session cache)
 redis[asyncio]==5.2.0
+
+# Meta search
+tavily-python==0.7.23

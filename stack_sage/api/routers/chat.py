@@ -73,7 +73,8 @@ async def _stream_graph(
                 yield _sse("agent_started", AgentStartedEvent(agent=agent_label).model_dump())
 
             # Token from response_assembler LLM call
-            elif kind == "on_chat_model_stream" and "response_assembler" in event.get("tags", []):
+            # Use metadata["langgraph_node"] — not event tags — to identify the source node
+            elif kind == "on_chat_model_stream" and event.get("metadata", {}).get("langgraph_node") == "response_assembler":
                 chunk = event.get("data", {}).get("chunk")
                 if chunk and hasattr(chunk, "content") and chunk.content:
                     yield _sse("token", TokenEvent(content=chunk.content).model_dump())

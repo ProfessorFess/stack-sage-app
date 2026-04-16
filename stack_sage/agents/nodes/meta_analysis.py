@@ -1,72 +1,77 @@
 """
-meta_analysis_agent node — cache-first, live search fallback.
+meta_analysis_agent node — Tavily-powered live meta search.
+
+For every meta question the agent:
+  1. Runs a Tavily search scoped to the active format and the user's exact
+     question, targeting authoritative MTG sources.
+  2. Feeds the raw search excerpts to a fast LLM that synthesises a
+     structured answer (tier lists, card breakdowns, archetype shares, etc.)
+     directly from the retrieved content.
+
+This replaces the old cache/HTML-scrape pipeline and correctly handles
+arbitrary questions such as:
+  - "What is the best Standard deck?"
+  - "What are the best blue cards in Pioneer?"
+  - "How much of the Modern meta is aggro?"
 """
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
 from stack_sage.config import get_settings
 from stack_sage.core.logging import get_logger
-from stack_sage.graph.outputs import MetaAnalysisResult, TierEntry
+from stack_sage.graph.outputs import MetaAnalysisResult
 from stack_sage.graph.state import StackSageState
-from stack_sage.tools.meta_lookup import get_cached_meta, get_meta_age_hours, live_meta_search
+from stack_sage.tools.meta_lookup import tavily_meta_search
 
 logger = get_logger(__name__)
 
 _META_SYSTEM = """\
-You are a Magic: The Gathering meta analyst. You have been provided meta data for a format.
-Extract and summarize:
-1. Top 5 tier 1 decks with brief descriptions
-2. Any notable matchup dynamics
-3. Whether the meta is currently stable or in flux
+You are a Magic: The Gathering meta analyst with access to up-to-date search results.
 
-Be concise and format-specific. Mention the data source age.
+Using ONLY the search results provided below, answer the user's question accurately and specifically.
+
+Guidelines:
+- Quote deck names, win-rates, and tier placements exactly as they appear in the sources.
+- If the question asks about specific cards, colours, or archetypes, address those directly.
+- If the question asks about archetype share (e.g. "how much of the meta is aggro"), estimate
+  percentages from any play-rate data in the results.
+- Cite the source site (e.g. MTGGoldfish, MTGTop8) when referencing specific data.
+- If the search results do not contain enough information to fully answer the question,
+  say so clearly rather than speculating.
+- Do not use your training data — base your answer solely on the provided search results.
 """
+
+
+def _format_search_results(results: list[dict]) -> str:
+    """Convert Tavily result dicts into a plain-text block for the LLM prompt."""
+    parts = []
+    for r in results:
+        title = r.get("title", "")
+        url = r.get("url", "")
+        content = r.get("content", "").strip()
+        parts.append(f"### {title}\nSource: {url}\n{content}")
+    return "\n\n".join(parts)
 
 
 async def meta_analysis_agent(state: StackSageState) -> dict:
     settings = get_settings()
-    format = state.get("active_format") or "modern"
+    format_ = state.get("active_format") or "modern"
 
-    # Check cache
-    snapshot = await get_cached_meta(format)
-    is_live = False
-    age_hours: float | None = None
-    source = "cache"
-
-    if snapshot:
-        age_hours = await get_meta_age_hours(snapshot)
-        meta_text = str(snapshot.data)
-        source = snapshot.source
-    else:
-        # Cache miss — fetch live
-        logger.info("meta_analysis: cache miss, fetching live", format=format)
-        meta_text = await live_meta_search(format)
-        is_live = True
-        source = "live_mtggoldfish"
-
-    # Build tier list from cached data if available
-    tier_list: list[TierEntry] = []
-    if snapshot and "tiers" in snapshot.data:
-        for entry in snapshot.data["tiers"][:10]:
-            tier_list.append(
-                TierEntry(
-                    deck_name=entry.get("deck_name", "Unknown"),
-                    tier=entry.get("tier", "?"),
-                    win_rate=None,
-                    play_rate=entry.get("play_rate"),
-                )
-            )
-
-    # LLM synthesis for matchup notes and summary
+    # Extract the user's question
     last_human = ""
     for msg in reversed(state["messages"]):
         if isinstance(msg, HumanMessage):
             last_human = msg.content
             break
 
+    # Search Tavily for relevant meta content
+    search_results = await tavily_meta_search(last_human, format_)
+    results_text = _format_search_results(search_results)
+
+    # Synthesise an answer with the fast LLM
     llm = ChatOpenAI(
         model=settings.OPENAI_FAST_MODEL,
-        temperature=0.2,
+        temperature=0.1,
         openai_api_key=settings.OPENAI_API_KEY,
     )
 
@@ -75,29 +80,26 @@ async def meta_analysis_agent(state: StackSageState) -> dict:
             SystemMessage(content=_META_SYSTEM),
             HumanMessage(
                 content=(
-                    f"Format: {format}\n"
+                    f"Format: {format_}\n"
                     f"User question: {last_human}\n\n"
-                    f"Meta data:\n{meta_text[:2000]}"
+                    f"Search results:\n{results_text}"
                 )
             ),
         ]
     )
 
-    matchup_notes = response.content
-
     logger.info(
         "meta_analysis: complete",
-        format=format,
-        is_live=is_live,
-        tier_count=len(tier_list),
+        format=format_,
+        sources=[r.get("url", "") for r in search_results],
     )
 
     result = MetaAnalysisResult(
-        format=format,
-        tier_list=tier_list,
-        matchup_notes=matchup_notes,
-        source=source,
-        data_age_hours=age_hours,
-        is_live_data=is_live,
+        format=format_,
+        tier_list=[],          # structured tier list not extracted here; LLM prose covers it
+        matchup_notes=response.content,
+        source="tavily",
+        data_age_hours=0.0,    # always fresh
+        is_live_data=True,
     )
     return {"agent_outputs": state.get("agent_outputs", []) + [result]}

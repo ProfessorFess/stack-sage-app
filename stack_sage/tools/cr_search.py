@@ -37,20 +37,22 @@ async def search_rules(query: str, k: int = 5) -> list[CRCitation]:
     embedding = await _embed_query(query)
     embedding_str = f"[{','.join(str(v) for v in embedding)}]"
 
+    # asyncpg uses $N positional params; mixing :name with ::cast confuses the
+    # parser.  Inline the validated embedding string (safe: it's only floats)
+    # and pass k as the sole positional parameter.
+    sql = text(
+        f"""
+        SELECT rule_number, rule_text,
+               1 - (embedding <=> '{embedding_str}'::vector) AS similarity
+        FROM cr_embeddings
+        ORDER BY embedding <=> '{embedding_str}'::vector
+        LIMIT :k
+        """
+    )
+
     factory = get_session_factory()
     async with factory() as session:
-        result = await session.execute(
-            text(
-                """
-                SELECT rule_number, rule_text,
-                       1 - (embedding <=> :embedding::vector) AS similarity
-                FROM cr_embeddings
-                ORDER BY embedding <=> :embedding::vector
-                LIMIT :k
-                """
-            ),
-            {"embedding": embedding_str, "k": k},
-        )
+        result = await session.execute(sql, {"k": k})
         rows = result.fetchall()
 
     citations = [
