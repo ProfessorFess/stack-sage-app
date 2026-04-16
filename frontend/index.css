@@ -1,0 +1,188 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Grimoire Theme — CSS custom properties ─────────────────────────────────── */
+@layer base {
+  :root {
+    --background: 240 14% 7%;
+    --foreground: 240 20% 90%;
+
+    --card: 240 14% 11%;
+    --card-foreground: 240 20% 90%;
+
+    --popover: 240 16% 9%;
+    --popover-foreground: 240 20% 90%;
+
+    /* Primary — aged gold */
+    --primary: 40 52% 54%;
+    --primary-foreground: 240 14% 7%;
+
+    /* Secondary — dark indigo surface */
+    --secondary: 240 16% 16%;
+    --secondary-foreground: 240 20% 90%;
+
+    --muted: 240 12% 18%;
+    --muted-foreground: 240 8% 52%;
+
+    /* Accent — arcane purple */
+    --accent: 255 60% 65%;
+    --accent-foreground: 240 14% 7%;
+
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 240 12% 20%;
+    --input: 240 14% 13%;
+    --ring: 40 52% 54%;
+
+    --radius: 0.5rem;
+  }
+}
+
+/* ── Base resets ────────────────────────────────────────────────────────────── */
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
+
+  code, pre, kbd {
+    @apply font-mono;
+  }
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────────────────── */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground));
+  }
+}
+
+/* ── Mana symbols — size tuning ─────────────────────────────────────────────── */
+@layer utilities {
+  .ms {
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .ms-sm {
+    font-size: 0.75rem;
+  }
+
+  .ms-lg {
+    font-size: 1.25rem;
+  }
+}
+
+/* ── Prose overrides for chat markdown ──────────────────────────────────────── */
+@layer components {
+  .chat-prose {
+    @apply prose prose-invert max-w-none text-sm leading-relaxed;
+    --tw-prose-body: hsl(var(--foreground) / 0.9);
+    --tw-prose-headings: hsl(var(--primary));
+    --tw-prose-links: hsl(var(--accent));
+    --tw-prose-bold: hsl(var(--foreground));
+    --tw-prose-code: hsl(var(--accent));
+    --tw-prose-pre-bg: hsl(var(--secondary));
+    --tw-prose-bullets: hsl(var(--muted-foreground));
+    --tw-prose-counters: hsl(var(--muted-foreground));
+    --tw-prose-hr: hsl(var(--border));
+    --tw-prose-quote-borders: hsl(var(--primary));
+  }
+
+  .chat-prose p:first-child {
+    margin-top: 0;
+  }
+
+  .chat-prose p:last-child {
+    margin-bottom: 0;
+  }
+
+  .chat-prose pre {
+    @apply bg-secondary rounded-md text-xs;
+  }
+
+  .chat-prose code:not(pre code) {
+    @apply bg-secondary px-1.5 py-0.5 rounded text-xs text-accent font-mono;
+    font-size: 0.8em;
+  }
+}
+
+/* ── CR citation badge ──────────────────────────────────────────────────────── */
+@layer components {
+  .cr-citation {
+    @apply inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-xs font-mono font-medium;
+    background: hsl(var(--accent) / 0.12);
+    color: hsl(var(--accent));
+    border: 1px solid hsl(var(--accent) / 0.3);
+  }
+}
+
+/* ── Grimoire card frame ────────────────────────────────────────────────────── */
+@layer components {
+  .grimoire-card {
+    @apply bg-card border border-border rounded-lg;
+    background-image: radial-gradient(
+      ellipse at top,
+      hsl(var(--secondary) / 0.4) 0%,
+      transparent 70%
+    );
+  }
+
+  .grimoire-card-glow {
+    @apply grimoire-card;
+    box-shadow: 0 0 0 1px hsl(var(--primary) / 0.1),
+                inset 0 1px 0 hsl(var(--primary) / 0.05);
+  }
+}
+
+/* ── Shimmer animation for streaming ────────────────────────────────────────── */
+@layer utilities {
+  .animate-shimmer-text {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--foreground) / 0.5) 0%,
+      hsl(var(--foreground) / 0.9) 40%,
+      hsl(var(--foreground) / 0.5) 80%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 1.8s linear infinite;
+  }
+}
+
+/* ── Radix Tooltip animation ────────────────────────────────────────────────── */
+@layer utilities {
+  [data-state='delayed-open'][data-side='top'] {
+    animation: slide-in-from-bottom 0.15s ease-out;
+  }
+  [data-state='delayed-open'][data-side='bottom'] {
+    animation: fade-in 0.15s ease-out;
+  }
+}

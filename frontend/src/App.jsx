@@ -1,55 +1,96 @@
-import { useState } from 'react';
-import CardSearchTab from './components/CardSearchTab.jsx';
-import ChatTab from './components/ChatTab.jsx';
-import DecksTab from './components/DecksTab.jsx';
-import { useAuth } from './context/AuthContext.jsx';
-import LoginPage from './pages/LoginPage.jsx';
-import RegisterPage from './pages/RegisterPage.jsx';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useAuth } from '@/context/AuthContext'
+import AppShell from '@/components/layout/AppShell'
+import ChatPage from '@/pages/ChatPage'
+import DecksPage from '@/pages/DecksPage'
+import CardSearchPage from '@/pages/CardSearchPage'
+import LoginPage from '@/pages/LoginPage'
+import RegisterPage from '@/pages/RegisterPage'
 
-const TABS = ['Chat', 'Decks', 'Card Search'];
+const pageVariants = {
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.2, ease: 'easeOut' } },
+  exit:    { opacity: 0, y: -6, transition: { duration: 0.15, ease: 'easeIn' } },
+}
 
-export default function App() {
-  const { user, loading, logout } = useAuth();
-  const [authPage, setAuthPage]   = useState('login'); // 'login' | 'register'
-  const [activeTab, setActiveTab] = useState('Chat');
+function PageMotion({ children }) {
+  return (
+    <motion.div
+      variants={pageVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="flex flex-1 flex-col overflow-hidden"
+    >
+      {children}
+    </motion.div>
+  )
+}
 
-  if (loading) {
-    return <div className="loading-screen">Loading…</div>;
-  }
+function ProtectedRoute({ children }) {
+  const { user, loading } = useAuth()
+  if (loading) return <LoadingScreen />
+  if (!user) return <Navigate to="/login" replace />
+  return children
+}
 
-  if (!user) {
-    return authPage === 'login'
-      ? <LoginPage    onSwitch={() => setAuthPage('register')} />
-      : <RegisterPage onSwitch={() => setAuthPage('login')} />;
-  }
+function LoadingScreen() {
+  return (
+    <div className="flex h-screen items-center justify-center bg-background">
+      <div className="flex flex-col items-center gap-4">
+        <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <p className="text-sm text-muted-foreground font-display tracking-widest">LOADING</p>
+      </div>
+    </div>
+  )
+}
+
+function AnimatedRoutes() {
+  const location = useLocation()
+  const { user, loading } = useAuth()
+
+  if (loading) return <LoadingScreen />
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <span className="app-title">Stack Sage</span>
-        <nav className="tab-nav">
-          {TABS.map((t) => (
-            <button
-              key={t}
-              className={`tab-btn ${activeTab === t ? 'active' : ''}`}
-              onClick={() => setActiveTab(t)}
-            >
-              {t}
-            </button>
-          ))}
-        </nav>
-        <div className="user-info">
-          <span>{user.email}</span>
-          <span className="skill-badge">{user.skill_level}</span>
-          <button className="link-btn" onClick={logout}>Sign out</button>
-        </div>
-      </header>
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route
+          path="/login"
+          element={
+            user ? <Navigate to="/chat" replace /> : (
+              <PageMotion><LoginPage /></PageMotion>
+            )
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            user ? <Navigate to="/chat" replace /> : (
+              <PageMotion><RegisterPage /></PageMotion>
+            )
+          }
+        />
 
-      <main className="main-content">
-        {activeTab === 'Chat'        && <ChatTab />}
-        {activeTab === 'Decks'       && <DecksTab />}
-        {activeTab === 'Card Search' && <CardSearchTab />}
-      </main>
-    </div>
-  );
+        <Route
+          element={
+            <ProtectedRoute>
+              <AppShell />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="/chat" replace />} />
+          <Route path="/chat"  element={<PageMotion><ChatPage /></PageMotion>} />
+          <Route path="/decks" element={<PageMotion><DecksPage /></PageMotion>} />
+          <Route path="/cards" element={<PageMotion><CardSearchPage /></PageMotion>} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/chat" replace />} />
+      </Routes>
+    </AnimatePresence>
+  )
+}
+
+export default function App() {
+  return <AnimatedRoutes />
 }

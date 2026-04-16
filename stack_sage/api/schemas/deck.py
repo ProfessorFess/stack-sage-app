@@ -14,6 +14,12 @@ class DeckCardResponse(BaseModel):
     card_name: str
     quantity: int
     board: Literal["main", "sideboard", "commander"]
+    # Enriched from the local card cache — may be None if not yet cached
+    cmc: float | None = None
+    mana_cost: str | None = None
+    type_line: str | None = None
+    image_uri: str | None = None
+    colors: list[str] = []
 
     model_config = {"from_attributes": True}
 
@@ -44,6 +50,19 @@ class DeckResponse(BaseModel):
 
 class DeckDetailResponse(DeckResponse):
     cards: list[DeckCardResponse] = []
+
+
+# ── Card mutation schemas ─────────────────────────────────────────────────────
+
+class DeckCardAdd(BaseModel):
+    scryfall_id: str
+    card_name: str
+    board: Literal["main", "sideboard", "commander"]
+    quantity: int = Field(1, ge=1, le=99)
+
+
+class DeckCardUpdate(BaseModel):
+    quantity: int = Field(..., ge=1, le=99)
 
 
 # ── Import schemas ────────────────────────────────────────────────────────────
