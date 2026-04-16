@@ -34,11 +34,13 @@ async def deck_builder_agent(state: StackSageState) -> dict:
     active_deck = state.get("active_deck")
     active_format = state.get("active_format")
 
+    prior = state.get("agent_outputs", [])
+
     if not active_deck:
         result = DeckSuggestionResult(
             error="No active deck found. Please specify which deck to work on."
         )
-        return {"agent_outputs": [result]}
+        return {"agent_outputs": prior + [result]}
 
     # Load full deck with cards from DB
     deck_id = active_deck["deck_id"]
@@ -53,7 +55,7 @@ async def deck_builder_agent(state: StackSageState) -> dict:
 
     if deck is None:
         result = DeckSuggestionResult(error=f"Deck {deck_id} not found in DB")
-        return {"agent_outputs": [result]}
+        return {"agent_outputs": prior + [result]}
 
     deck_cards = [
         {
@@ -100,4 +102,4 @@ async def deck_builder_agent(state: StackSageState) -> dict:
         curve_analysis={"current": curve},
         format_violations=format_violations,
     )
-    return {"agent_outputs": [result]}
+    return {"agent_outputs": prior + [result]}

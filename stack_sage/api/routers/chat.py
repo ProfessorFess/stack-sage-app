@@ -7,6 +7,7 @@ Flow:
 3. Emit SSE events: agent_started, token, clarification, done, error
 """
 import json
+import traceback
 import uuid
 from collections.abc import AsyncGenerator
 
@@ -24,6 +25,7 @@ from stack_sage.api.schemas.chat import (
     ErrorEvent,
     TokenEvent,
 )
+from stack_sage.config import get_settings
 from stack_sage.core.logging import get_logger
 from stack_sage.db.models import Conversation
 from stack_sage.graph.state import StackSageState
@@ -98,8 +100,12 @@ async def _stream_graph(
                     )
 
     except Exception as exc:
+        tb = traceback.format_exc()
         logger.error("stream_graph: unhandled error", error=str(exc), exc_info=True)
-        yield _sse("error", ErrorEvent(message="An internal error occurred.").model_dump())
+        settings = get_settings()
+        # In development expose the real exception so it shows in the frontend
+        detail = f"{type(exc).__name__}: {exc}\n\n{tb}" if settings.ENVIRONMENT == "development" else "An internal error occurred."
+        yield _sse("error", ErrorEvent(message=detail).model_dump())
 
 
 @router.post("/stream")

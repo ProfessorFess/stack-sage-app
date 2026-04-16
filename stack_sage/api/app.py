@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 
 from stack_sage.api.middleware.logging import RequestLoggingMiddleware
 from stack_sage.api.middleware.rate_limit import RateLimitMiddleware
-from stack_sage.api.routers import auth, chat, conversations, decks, health, users
+from stack_sage.api.routers import auth, cards, chat, conversations, decks, health, users
 from stack_sage.core.logging import configure_logging, get_logger
 from stack_sage.exceptions import StackSageError
 
@@ -75,3 +75,4 @@ app.include_router(users.router)
 app.include_router(conversations.router)
 app.include_router(chat.router)
 app.include_router(decks.router)
+app.include_router(cards.router)

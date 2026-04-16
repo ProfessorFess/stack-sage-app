@@ -100,4 +100,4 @@ async def meta_analysis_agent(state: StackSageState) -> dict:
         data_age_hours=age_hours,
         is_live_data=is_live,
     )
-    return {"agent_outputs": [result]}
+    return {"agent_outputs": state.get("agent_outputs", []) + [result]}

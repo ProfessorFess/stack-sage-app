@@ -70,7 +70,8 @@ def _infer_skill_signal(messages: list) -> str | None:
 async def profile_writer(state: StackSageState) -> dict:
     profile = state.get("user_profile")
     if not profile:
-        return {}
+        # Must return at least one state key — LangGraph rejects empty dicts
+        return {"user_profile": None}
 
     user_id = uuid.UUID(profile["user_id"])
     factory = get_session_factory()
@@ -154,4 +155,6 @@ async def profile_writer(state: StackSageState) -> dict:
     else:
         logger.debug("profile_writer: no profile changes")
 
-    return {}
+    # Must return at least one state key — LangGraph rejects empty dicts.
+    # user_profile is a no-op here (no reducer, same value as already stored).
+    return {"user_profile": profile}

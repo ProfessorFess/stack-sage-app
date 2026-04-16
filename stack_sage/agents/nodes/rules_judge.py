@@ -51,19 +51,21 @@ async def rules_judge_agent(state: StackSageState) -> dict:
             break
 
     # Step 1: Retrieve relevant CR passages
+    prior = state.get("agent_outputs", [])
+
     try:
         citations = await search_rules(last_human, k=5)
     except EmbeddingError as exc:
         logger.error("rules_judge: embedding failed", error=str(exc))
         result = RulesJudgingResult(error=f"Embedding error: {exc}")
-        return {"agent_outputs": [result]}
+        return {"agent_outputs": prior + [result]}
 
     if not citations:
         result = RulesJudgingResult(
             ruling_text="No relevant rules found in the CR corpus.",
             is_ambiguous=False,
         )
-        return {"agent_outputs": [result]}
+        return {"agent_outputs": prior + [result]}
 
     # Step 2: Build context block
     cr_context = "\n\n".join(
@@ -122,4 +124,4 @@ async def rules_judge_agent(state: StackSageState) -> dict:
         is_ambiguous=is_ambiguous,
         requires_context=requires_context,
     )
-    return {"agent_outputs": [result]}
+    return {"agent_outputs": prior + [result]}

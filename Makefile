@@ -1,9 +1,15 @@
-.PHONY: dev migrate migrate-create migrate-downgrade seed seed-cards ingest-cr \
+.PHONY: dev fe fe-install migrate migrate-create migrate-downgrade seed seed-cards ingest-cr \
         test lint format typecheck docker-up docker-down docker-logs clean
 
-# ── Dev server ────────────────────────────────────────────────────────────────
+# ── Dev servers ───────────────────────────────────────────────────────────────
 dev:
 	uv run uvicorn stack_sage.api.app:app --reload --host 0.0.0.0 --port 8000
+
+fe-install:
+	cd frontend && npm install
+
+fe:
+	cd frontend && npm run dev
 
 # ── Database migrations ───────────────────────────────────────────────────────
 migrate:

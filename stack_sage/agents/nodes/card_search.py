@@ -110,4 +110,4 @@ async def card_search_agent(state: StackSageState) -> dict:
         format_filter=format_filter,
         error=error_str,
     )
-    return {"agent_outputs": [result]}
+    return {"agent_outputs": state.get("agent_outputs", []) + [result]}

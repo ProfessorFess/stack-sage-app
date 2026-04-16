@@ -34,6 +34,7 @@ async def profile_loader(state: StackSageState) -> dict:
             "user_profile": None,
             "active_format": None,
             "active_deck": None,
+            "agent_outputs": [],
         }
 
     prefs = user.preferences
@@ -72,4 +73,5 @@ async def profile_loader(state: StackSageState) -> dict:
         "user_profile": profile,
         "active_format": active_format,
         "active_deck": active_deck,
+        "agent_outputs": [],  # reset per turn — no reducer accumulation
     }

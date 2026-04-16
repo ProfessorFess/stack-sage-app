@@ -9,7 +9,7 @@ from langchain_core.messages import AnyMessage
 from langgraph.graph.message import add_messages
 from typing_extensions import TypedDict
 
-from stack_sage.graph.outputs import AgentOutput
+from stack_sage.graph.outputs import AgentOutput  # noqa: F401 (re-exported for node convenience)
 
 
 class UserProfile(TypedDict):
@@ -25,13 +25,6 @@ class DeckEntry(TypedDict):
     name: str
     format: str
     cards: list[dict]         # {scryfall_id, card_name, quantity, board}
-
-
-def _merge_agent_outputs(
-    existing: list[AgentOutput], new: list[AgentOutput]
-) -> list[AgentOutput]:
-    """Reducer: append new outputs, preserving prior turn results."""
-    return existing + new
 
 
 class StackSageState(TypedDict):
@@ -50,8 +43,8 @@ class StackSageState(TypedDict):
     # Routing — set by supervisor, consumed by graph edges
     route_targets: list[str]
 
-    # Sub-agent results — appended each turn, read by response_assembler
-    agent_outputs: Annotated[list[AgentOutput], _merge_agent_outputs]
+    # Sub-agent results — reset by profile_loader each turn, agents append manually
+    agent_outputs: list[AgentOutput]
 
     # Clarification gate
     clarification_q: str | None
