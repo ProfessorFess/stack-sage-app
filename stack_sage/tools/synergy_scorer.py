@@ -7,16 +7,23 @@ Strategy:
 3. Run pgvector nearest-neighbor search to find similar cards.
 4. Filter by format legality.
 5. Exclude cards already in the deck.
+
+Graceful degradation: if seed cards are absent from card_embeddings (e.g. a
+newly released set that hasn't been re-seeded yet), or any DB/vector error
+occurs, returns SYNERGY_UNAVAILABLE_SENTINEL instead of raising.
 """
-from openai import AsyncOpenAI
 from sqlalchemy import text
 
-from stack_sage.config import get_settings
 from stack_sage.core.logging import get_logger
 from stack_sage.db.session import get_session_factory
 from stack_sage.graph.outputs import CardSuggestion
 
 logger = get_logger(__name__)
+
+SYNERGY_UNAVAILABLE_SENTINEL = (
+    "[SYNERGY UNAVAILABLE: Card not in embedding database. "
+    "Use heuristic evaluation based on mana cost and oracle text.]"
+)
 
 
 async def _get_card_embeddings(scryfall_ids: list[str]) -> list[list[float]]:
@@ -52,43 +59,68 @@ async def find_synergies(
     exclude_ids: set[str],
     format_filter: str | None = None,
     k: int = 20,
-) -> list[CardSuggestion]:
+) -> list[CardSuggestion] | str:
     """
     Returns up to k card suggestions based on embedding similarity to seed cards.
+
+    Returns SYNERGY_UNAVAILABLE_SENTINEL (a str) instead of raising when:
+    - None of the seed cards exist in card_embeddings (un-seeded new set).
+    - Any DB or pgvector error occurs during centroid calculation or ANN search.
     """
-    embeddings = await _get_card_embeddings(seed_card_ids)
+    try:
+        embeddings = await _get_card_embeddings(seed_card_ids)
+    except Exception as exc:
+        logger.warning(
+            "synergy_scorer: failed to fetch card embeddings",
+            seed_count=len(seed_card_ids),
+            error=str(exc),
+        )
+        return SYNERGY_UNAVAILABLE_SENTINEL
+
     if not embeddings:
+        if seed_card_ids:
+            # Seed cards exist in the deck but are absent from card_embeddings —
+            # most likely a newly released set that hasn't been re-seeded yet.
+            logger.warning(
+                "synergy_scorer: no embeddings found for seed cards",
+                seed_count=len(seed_card_ids),
+            )
+            return SYNERGY_UNAVAILABLE_SENTINEL
         return []
 
-    centroid = _centroid(embeddings)
-    centroid_str = f"[{','.join(str(v) for v in centroid)}]"
+    try:
+        centroid = _centroid(embeddings)
+        centroid_str = f"[{','.join(str(v) for v in centroid)}]"
 
-    # Build exclusion and legality filters
-    exclude_clause = ""
-    params: dict = {"centroid": centroid_str, "k": k + len(exclude_ids)}
+        params: dict = {"centroid": centroid_str, "k": k + len(exclude_ids)}
+        format_clause = ""
+        if format_filter:
+            format_clause = f"AND c.legalities->>'{format_filter.lower()}' = 'legal'"
 
-    format_clause = ""
-    if format_filter:
-        format_clause = f"AND c.legalities->>'{format_filter.lower()}' = 'legal'"
-
-    factory = get_session_factory()
-    async with factory() as session:
-        result = await session.execute(
-            text(
-                f"""
-                SELECT c.scryfall_id, c.name, c.oracle_text,
-                       1 - (ce.embedding <=> :centroid::vector) AS similarity
-                FROM card_embeddings ce
-                JOIN cards c ON c.scryfall_id = ce.scryfall_id
-                WHERE c.oracle_text IS NOT NULL
-                {format_clause}
-                ORDER BY ce.embedding <=> :centroid::vector
-                LIMIT :k
-                """
-            ),
-            params,
+        factory = get_session_factory()
+        async with factory() as session:
+            result = await session.execute(
+                text(
+                    f"""
+                    SELECT c.scryfall_id, c.name, c.oracle_text,
+                           1 - (ce.embedding <=> :centroid::vector) AS similarity
+                    FROM card_embeddings ce
+                    JOIN cards c ON c.scryfall_id = ce.scryfall_id
+                    WHERE c.oracle_text IS NOT NULL
+                    {format_clause}
+                    ORDER BY ce.embedding <=> :centroid::vector
+                    LIMIT :k
+                    """
+                ),
+                params,
+            )
+            rows = result.fetchall()
+    except Exception as exc:
+        logger.warning(
+            "synergy_scorer: centroid/ANN query failed",
+            error=str(exc),
         )
-        rows = result.fetchall()
+        return SYNERGY_UNAVAILABLE_SENTINEL
 
     suggestions: list[CardSuggestion] = []
     for row in rows:

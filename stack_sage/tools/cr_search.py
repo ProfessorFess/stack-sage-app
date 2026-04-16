@@ -3,6 +3,9 @@ CR similarity search tool.
 
 Embeds a query with text-embedding-3-small, runs pgvector cosine similarity
 search against cr_embeddings, returns the top-k most relevant rule passages.
+
+Query planning (what to search for) is handled upstream by query_planner.py.
+This module is a pure retrieval primitive: embed one string, search, filter.
 """
 from openai import AsyncOpenAI
 from sqlalchemy import text
@@ -22,8 +25,8 @@ logger = get_logger(__name__)
 #   This handles composite-query embeddings that depress all scores uniformly
 #   (e.g. a multi-domain question scoring 0.28 against a relevant rule still
 #   wins if the next-best is 0.18).
-_FLOOR = 0.20       # absolute minimum for the top result
-_BAND = 0.15        # accept passages within this delta of the top score
+_FLOOR = 0.20
+_BAND = 0.15
 
 
 async def _embed_query(query: str) -> list[float]:
@@ -47,9 +50,6 @@ async def search_rules(query: str, k: int = 5) -> list[CRCitation]:
     embedding = await _embed_query(query)
     embedding_str = f"[{','.join(str(v) for v in embedding)}]"
 
-    # asyncpg uses $N positional params; mixing :name with ::cast confuses the
-    # parser.  Inline the validated embedding string (safe: it's only floats)
-    # and pass k as the sole positional parameter.
     sql = text(
         f"""
         SELECT rule_number, rule_text,

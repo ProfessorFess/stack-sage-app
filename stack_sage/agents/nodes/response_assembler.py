@@ -113,7 +113,10 @@ def _summarize_outputs(outputs: list[AgentOutput]) -> str:
             violations = ""
             if output.format_violations:
                 violations = f"\nFormat violations: {', '.join(output.format_violations)}"
-            parts.append(f"[deck_builder]:\n{suggestions}{curve}{violations}")
+            notice = ""
+            if output.synergy_notice:
+                notice = f"\n{output.synergy_notice}"
+            parts.append(f"[deck_builder]:\n{suggestions}{curve}{violations}{notice}")
         else:
             parts.append(f"[{output.agent_name}]: (output available)")
     return "\n\n".join(parts) if parts else "No agent output available."

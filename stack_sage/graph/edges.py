@@ -13,9 +13,17 @@ AGENT_NODE_MAP = {
 
 
 def after_clarification_gate(state: StackSageState) -> str:
-    """Route to END (return clarification question) or continue to supervisor."""
+    """
+    Route after clarification_gate:
+    - If still clarifying and under the circuit-break threshold → END (emit question).
+    - If clarification_count > 1 → bypass supervisor and go directly to assembler
+      so the graph never suspends indefinitely on repeated ambiguous input.
+    - Otherwise → supervisor_agent.
+    """
     if state.get("is_clarifying"):
         return "__end__"
+    if (state.get("clarification_count") or 0) > 1:
+        return "response_assembler"
     return "supervisor_agent"
 
 

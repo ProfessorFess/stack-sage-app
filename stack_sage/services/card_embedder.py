@@ -43,38 +43,73 @@ async def embed_cards() -> None:
     logger.info("card_embedder: cards to embed", total=total)
 
     processed = 0
+    skipped = 0
     for i in range(0, total, BATCH_SIZE):
         batch = cards_to_embed[i : i + BATCH_SIZE]
         ids = [row.scryfall_id for row in batch]
         texts = [row.oracle_text for row in batch]
 
-        response = await client.embeddings.create(
-            model=settings.OPENAI_EMBEDDING_MODEL,
-            input=texts,
-        )
-        embeddings = [item.embedding for item in response.data]
+        try:
+            response = await client.embeddings.create(
+                model=settings.OPENAI_EMBEDDING_MODEL,
+                input=texts,
+            )
+            embeddings = [item.embedding for item in response.data]
+        except Exception as exc:
+            # Batch-level failure (e.g. rate limit, transient API error).
+            # Fall back to card-by-card so one bad oracle text can't block
+            # the remaining cards in the batch.
+            logger.warning(
+                "card_embedder: batch embedding failed, retrying card-by-card",
+                batch_start=i,
+                batch_size=len(batch),
+                error=str(exc),
+            )
+            embeddings = []
+            for idx, (sid, oracle) in enumerate(zip(ids, texts)):
+                try:
+                    single = await client.embeddings.create(
+                        model=settings.OPENAI_EMBEDDING_MODEL,
+                        input=oracle,
+                    )
+                    embeddings.append(single.data[0].embedding)
+                except Exception as card_exc:
+                    logger.warning(
+                        "card_embedder: skipping card — embedding failed",
+                        scryfall_id=sid,
+                        error=str(card_exc),
+                    )
+                    embeddings.append(None)
+                    skipped += 1
 
         rows = [
             {"scryfall_id": ids[j], "embedding": embeddings[j]}
             for j in range(len(batch))
+            if embeddings[j] is not None
         ]
 
-        async with factory() as session:
-            stmt = (
-                pg_insert(CardEmbedding)
-                .values(rows)
-                .on_conflict_do_update(
-                    index_elements=["scryfall_id"],
-                    set_={"embedding": pg_insert(CardEmbedding).excluded.embedding},
+        if rows:
+            async with factory() as session:
+                stmt = (
+                    pg_insert(CardEmbedding)
+                    .values(rows)
+                    .on_conflict_do_update(
+                        index_elements=["scryfall_id"],
+                        set_={"embedding": pg_insert(CardEmbedding).excluded.embedding},
+                    )
                 )
-            )
-            await session.execute(stmt)
-            await session.commit()
+                await session.execute(stmt)
+                await session.commit()
 
-        processed += len(batch)
-        logger.info("card_embedder: progress", processed=processed, total=total)
+        processed += len(rows)
+        logger.info(
+            "card_embedder: progress",
+            processed=processed,
+            skipped=skipped,
+            total=total,
+        )
 
-    logger.info("card_embedder: complete", total=processed)
+    logger.info("card_embedder: complete", total=processed, skipped=skipped)
 
 
 if __name__ == "__main__":

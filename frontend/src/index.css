@@ -189,6 +189,27 @@
     padding: 0.75rem 1rem;
   }
 
+  /* Synergy-unavailable warning callout — frosted amber */
+  .log-synergy-notice {
+    background: hsl(38 80% 50% / 0.07);
+    backdrop-filter: blur(8px) saturate(130%);
+    -webkit-backdrop-filter: blur(8px) saturate(130%);
+    border: 1px solid hsl(38 80% 50% / 0.28);
+    border-left: 3px solid hsl(38 80% 50% / 0.7);
+    border-radius: 3px;
+    padding: 0.6rem 0.875rem;
+    margin: 0.5rem 0;
+  }
+
+  .log-synergy-notice-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: hsl(38 80% 60%);
+    margin-bottom: 0.3rem;
+  }
+
   /* UI chrome label — all-caps small tracking */
   .ui-label {
     @apply font-mono text-[10px] uppercase tracking-[0.12em] font-medium;

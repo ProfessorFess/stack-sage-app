@@ -6,6 +6,49 @@ import ClarificationCard from './ClarificationCard'
 import TypingIndicator from './TypingIndicator'
 import { cn } from '@/lib/utils'
 
+/**
+ * Matches the sentinel emitted by synergy_scorer.py when card_embeddings
+ * are missing for a newly-released / un-seeded set.
+ * Captures the full message between the outer brackets.
+ */
+const SYNERGY_NOTICE_RE = /\[SYNERGY UNAVAILABLE:[^\]]+\]/g
+
+/**
+ * Splits `text` around any SYNERGY_UNAVAILABLE sentinel blocks.
+ * Returns an array of { type: 'text'|'notice', value: string }.
+ */
+function splitSynergyNotices(text) {
+  if (!text || !SYNERGY_NOTICE_RE.test(text)) return null
+  SYNERGY_NOTICE_RE.lastIndex = 0
+  const parts = []
+  let last = 0
+  let match
+  while ((match = SYNERGY_NOTICE_RE.exec(text)) !== null) {
+    if (match.index > last) parts.push({ type: 'text', value: text.slice(last, match.index) })
+    // Strip outer brackets for display
+    parts.push({ type: 'notice', value: match[0].slice(1, -1) })
+    last = match.index + match[0].length
+  }
+  if (last < text.length) parts.push({ type: 'text', value: text.slice(last) })
+  return parts
+}
+
+function SynergyNoticeCallout({ message }) {
+  // Strip the "SYNERGY UNAVAILABLE: " prefix to get the human-readable hint
+  const body = message.replace(/^SYNERGY UNAVAILABLE:\s*/, '')
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 3 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18 }}
+      className="log-synergy-notice"
+    >
+      <p className="log-synergy-notice-label">⚠ Synergy Estimate</p>
+      <p className="text-xs leading-relaxed opacity-80">{body}</p>
+    </motion.div>
+  )
+}
+
 /** Regex for CR rule citations: 100.1, 702.1a, 120.3b */
 const CR_PATTERN = /\b([1-9]\d{2}\.\d+[a-z]*)\b/g
 
@@ -97,12 +140,25 @@ export default function MessageBubble({ message, isStreaming }) {
             </pre>
           ) : (
             <div className="chat-prose">
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={markdownComponents}
-              >
-                {content}
-              </ReactMarkdown>
+              {(() => {
+                const parts = splitSynergyNotices(content)
+                if (!parts) {
+                  return (
+                    <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                      {content}
+                    </ReactMarkdown>
+                  )
+                }
+                return parts.map((part, i) =>
+                  part.type === 'notice' ? (
+                    <SynergyNoticeCallout key={i} message={part.value} />
+                  ) : (
+                    <ReactMarkdown key={i} remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                      {part.value}
+                    </ReactMarkdown>
+                  )
+                )
+              })()}
             </div>
           )}
         </div>

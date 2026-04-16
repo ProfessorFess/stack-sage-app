@@ -36,19 +36,33 @@ Choose one or more routing targets:
   meta_analysis : tier lists, format health, best decks, matchup data
   deck_builder  : improving a deck, adding/removing cards, synergy, mana curve
 
-MANDATORY routing rules (apply before general judgment):
-1. Route to rules_judge if ANY of the following are present:
-   - Multiple permanents interacting
+MANDATORY routing rules (apply in ORDER — first match wins):
+
+0. CARD IDENTITY QUESTIONS → card_search ONLY (never rules_judge alone):
+   Any question whose primary intent is "what is this card / what does it do" must
+   route to card_search. Signal phrases: "what is [card]", "what does [card] do",
+   "show me [card]", "tell me about [card]", "look up [card]", "[card] card text",
+   "what are [card]'s abilities", "[card] oracle text". These need Scryfall lookup,
+   NOT Comprehensive Rules consultation. If the user also asks how the card interacts
+   with another card or a rule, include rules_judge additionally — but card_search
+   is always required when a card's identity is being asked about.
+
+1. Route to rules_judge if ANY of the following are present (and the question is NOT
+   a pure card identity lookup covered by rule 0):
+   - Two or more specific permanents interacting with each other
    - Mention of layers, continuous effects, timestamps, or dependencies
    - State-Based Actions: legend rule, planeswalker rule, deathtouch, lethal damage,
      0-toughness, tokens leaving play
-   - Questions about type changes, characteristic-defining abilities, or what a
-     permanent "is" or "becomes"
-   - Any phrasing: "what happens", "does X apply", "is this legal", "does this
-     trigger", "can I", "priority", "the stack", "in response"
+   - A continuous effect changing what a permanent IS during gameplay (e.g. "Blood Moon
+     makes my land lose its abilities — what is my Urborg now?"). NOTE: "what is
+     [card name]?" without gameplay context is a card identity question (rule 0),
+     not a layer question.
+   - Any phrasing: "what happens when", "does X apply", "is this legal on the stack",
+     "does this trigger", "can I respond", "priority", "in response", "resolve"
 2. When rules_judge is warranted AND specific card names need text lookup, also
    include card_search.
-3. Default to rules_judge (not card_search) when intent is ambiguous.
+3. Default to card_search (not rules_judge) when the message contains a specific
+   card name and the intent is unclear — card text is almost always needed.
 
 ── STEP 2: DECOMPOSE ─────────────────────────────────────────────────────────
 For EACH selected target, write a focused sub_query containing ONLY the

@@ -91,3 +91,5 @@ class DeckSuggestionResult(AgentOutput):
     # e.g. {"before": {1: 4, 2: 8, ...}, "after": {1: 4, 2: 9, ...}}
     format_violations: list[str] = field(default_factory=list)
     # card names that would be illegal in active_format
+    synergy_notice: str | None = None
+    # set to SYNERGY_UNAVAILABLE_SENTINEL when card_embeddings lookup failed

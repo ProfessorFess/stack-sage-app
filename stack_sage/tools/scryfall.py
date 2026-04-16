@@ -14,12 +14,13 @@ import time
 from datetime import datetime, timedelta, timezone
 
 import httpx
+from openai import AsyncOpenAI
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from stack_sage.config import get_settings
 from stack_sage.core.logging import get_logger
-from stack_sage.db.models import Card
+from stack_sage.db.models import Card, CardEmbedding
 from stack_sage.db.session import get_session_factory
 from stack_sage.exceptions import CardNotFoundError, ScryfallError
 from stack_sage.graph.outputs import CardData
@@ -124,17 +125,69 @@ async def _upsert_card(card_data: dict) -> None:
         await session.commit()
 
 
+async def _embed_card_background(scryfall_id: str, oracle_text: str) -> None:
+    """
+    Embed a single card's oracle text and upsert into card_embeddings.
+    Intended to be fire-and-forget via asyncio.create_task() after a live
+    Scryfall fetch so that newly cached cards are immediately available to
+    the synergy scorer without blocking the user response.
+    """
+    try:
+        settings = get_settings()
+        client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+        response = await client.embeddings.create(
+            model=settings.OPENAI_EMBEDDING_MODEL,
+            input=oracle_text,
+        )
+        embedding = response.data[0].embedding
+
+        factory = get_session_factory()
+        async with factory() as session:
+            stmt = (
+                pg_insert(CardEmbedding)
+                .values(scryfall_id=scryfall_id, embedding=embedding)
+                .on_conflict_do_update(
+                    index_elements=["scryfall_id"],
+                    set_={"embedding": pg_insert(CardEmbedding).excluded.embedding},
+                )
+            )
+            await session.execute(stmt)
+            await session.commit()
+
+        logger.debug("scryfall: background embedding complete", scryfall_id=scryfall_id)
+    except Exception as exc:
+        # Non-fatal — synergy scorer degrades gracefully for un-embedded cards.
+        logger.warning(
+            "scryfall: background embedding failed",
+            scryfall_id=scryfall_id,
+            error=str(exc),
+        )
+
+
 async def get_card_by_name(name: str) -> CardData:
-    """Exact then fuzzy name match. Checks cache first."""
-    factory = get_session_factory()
-    async with factory() as session:
-        result = await session.execute(select(Card).where(Card.name == name))
-        row = result.scalar_one_or_none()
+    """
+    Exact then fuzzy name match. Checks Postgres cache first.
+    If the cache lookup fails (DB unavailable) or misses, falls back to a live
+    Scryfall API request and optionally re-caches the result.
+    """
+    row = None
+    try:
+        factory = get_session_factory()
+        async with factory() as session:
+            result = await session.execute(select(Card).where(Card.name == name))
+            row = result.scalar_one_or_none()
+    except Exception as exc:
+        logger.warning(
+            "scryfall: local cache lookup failed, falling through to live API",
+            card_name=name,
+            error=str(exc),
+        )
 
     if row and not _is_stale(row.cached_at):
         return _row_to_card_data(row)
 
-    # Cache miss or stale — fetch from Scryfall
+    # Cache miss, stale row, or DB unavailable — fall back to live Scryfall
+    logger.debug("scryfall: live API fallback", card_name=name, had_stale=row is not None)
     async with _SCRYFALL_SEMAPHORE:
         await _scryfall_rate_limit()
         async with httpx.AsyncClient(timeout=10) as client:
@@ -161,6 +214,15 @@ async def get_card_by_name(name: str) -> CardData:
 
     card_dict = _api_json_to_card(data)
     await _upsert_card(card_dict)
+
+    # Fire-and-forget: embed the oracle text so the synergy scorer can use this
+    # card immediately. Cards that arrive only through the live-fetch path would
+    # otherwise never appear in card_embeddings until a manual re-seed.
+    if card_dict.get("oracle_text"):
+        asyncio.create_task(
+            _embed_card_background(card_dict["scryfall_id"], card_dict["oracle_text"])
+        )
+
     return CardData(
         scryfall_id=card_dict["scryfall_id"],
         name=card_dict["name"],

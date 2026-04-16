@@ -2,16 +2,16 @@
 rules_judge_agent node — CR RAG pipeline.
 
 1. Read the focused rules sub-query from state (set by supervisor).
-   Falls back to last_human if no sub-query exists (simple queries).
-2. Detect query complexity (multiple cards, layer references, SBAs).
-3. For complex queries, run multiple targeted CR searches and union results.
-   For simple queries, run a single search — no extra round-trips.
+   Falls back to last_human if no sub-query exists.
+2. Call plan_cr_searches() to generate 4-6 targeted pgvector search strings.
+   This replaces all hardcoded heuristics (_COMPLEX_KEYWORDS, _LAYER_RE, etc.)
+   with an LLM that uses its structural knowledge of the CR as a search compass.
+3. Execute each search string against cr_embeddings, deduplicate by rule number
+   keeping the highest relevance score, cap at 15 passages.
 4. Build a structured reasoning prompt (card text + full CR passages).
 5. LLM produces a ruling constrained to the retrieved passages only.
 6. Cross-validate cited rule numbers against retrieved set to block hallucinations.
 """
-import re
-
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
@@ -21,86 +21,32 @@ from stack_sage.exceptions import EmbeddingError
 from stack_sage.graph.outputs import CRCitation, RulesJudgingResult
 from stack_sage.graph.state import StackSageState
 from stack_sage.tools.cr_search import search_rules
+from stack_sage.tools.query_planner import plan_cr_searches
 
 logger = get_logger(__name__)
 
-# ── Complexity detection ───────────────────────────────────────────────────────
-
-# Matches explicit layer references: "Layer 4", "layer 6", "layers 4 and 6", etc.
-_LAYER_RE = re.compile(r"\blayer\s*\d+\b", re.IGNORECASE)
-
-# Keywords that indicate rules interactions needing multiple CR sections
-_COMPLEX_KEYWORDS = frozenset([
-    "layer", "continuous effect", "dependency", "sba", "state-based",
-    "replacement effect", "characteristic-defining", "timestamp",
-    "interaction between", "equipped with", "becomes a",
-])
-
-# Rough card-name detector: two or more capitalised words in sequence.
-# Used only for complexity scoring, not for authoritative name extraction.
-_CARD_NAME_RE = re.compile(r"\b([A-Z][a-z]+(?:\s+(?:of|the|a|an|and|,)?\s*[A-Z][a-z]+)+)\b")
-
-
-def _is_complex(query: str) -> bool:
-    """True if the query warrants multi-query CR retrieval."""
-    lower = query.lower()
-    if _LAYER_RE.search(query):
-        return True
-    if any(kw in lower for kw in _COMPLEX_KEYWORDS):
-        return True
-    card_names = _CARD_NAME_RE.findall(query)
-    return len(card_names) >= 3
-
-
-def _build_sub_searches(query: str) -> list[str]:
-    """
-    Decompose a complex query into targeted search strings.
-    The full sub-query is always first; additional targeted terms follow.
-    Capped at 4 total to keep DB round-trips bounded.
-    """
-    searches = [query]
-
-    # Add one search per explicit layer reference with a rules-flavoured suffix
-    for match in _LAYER_RE.finditer(query):
-        layer_term = match.group(0)
-        searches.append(f"{layer_term} continuous effects characteristic modification")
-
-    # Add card-name-specific searches (up to 2 additional)
-    card_names = _CARD_NAME_RE.findall(query)
-    for name in card_names[:2]:
-        if len(name) > 6:  # skip short common words caught by the regex
-            searches.append(f"{name} card type subtype continuous effect")
-
-    return searches[:4]
-
-
-def _query_is_specific(query: str) -> bool:
-    """
-    True if the query already contains specific card names AND a format or
-    game-state context. Used to choose the right NO_CONTEXT message — we
-    should not ask the user to 'provide card names' if they already did.
-    """
-    formats = {"modern", "standard", "pioneer", "legacy", "vintage", "commander", "pauper"}
-    has_format = any(f in query.lower() for f in formats)
-    card_names = _CARD_NAME_RE.findall(query)
-    return len(card_names) >= 2 or has_format
-
-
-# ── Prompt ────────────────────────────────────────────────────────────────────
 
 _JUDGE_SYSTEM = """\
 You are a Magic: The Gathering rules judge operating under a STRICT SOURCE-GROUNDING \
 constraint. You will receive CR passages retrieved from the official Comprehensive \
 Rules database. These passages are your ONLY authoritative source.
 
-ZERO-KNOWLEDGE CONSTRAINT — NON-NEGOTIABLE:
-- You MUST NOT use any MTG rules knowledge from your training data.
-- Every statement in your ruling MUST be traceable to one of the CR passages provided.
-- If a rule governing the interaction is NOT present in the provided passages, you MUST
-  state: "The specific rule governing this interaction was not found in the retrieved
-  passages. Additional context or a manual CR lookup is required."
-- NEVER infer, extrapolate, or "fill in" rules from memory. Silence is correct;
-  hallucination is a critical failure.
+GROUNDING CONSTRAINT — NON-NEGOTIABLE:
+- Every rules claim in your ruling must be traceable to one of the CR passages
+  provided, cited by rule number.
+- Card text (what a specific card says it does) is part of the question's premise
+  and may be used directly without a CR citation — but you must still cite a CR
+  passage to explain WHY that card text produces the stated game effect.
+- You MAY draw logical inferences that connect multiple retrieved passages (e.g.
+  "CR 613.7 says earlier timestamps apply first; Blood Moon entered first; therefore
+  Blood Moon's effect applies before Urborg's in Layer 4"). Inference from cited
+  passages is correct and required — refusing to reason is a failure mode.
+- You MUST NOT introduce rules facts not present in or directly derivable from the
+  provided passages. Do not invent rule numbers or quote rules from memory.
+- If a required rule is genuinely absent from the passages, say so explicitly:
+  "MISSING RULE: <describe what rule is needed>" — but only after attempting to
+  answer from what you have. Do not use "missing rule" as an excuse to avoid
+  applying the passages you were given.
 
 LAYER & DEPENDENCY AWARENESS:
 - If the interaction involves continuous effects, check whether layers (CR 613) apply.
@@ -130,8 +76,6 @@ NEEDS CONTEXT: <if AMBIGUOUS=YES — missing game state OR missing rule passages
 """
 
 
-# ── Node ──────────────────────────────────────────────────────────────────────
-
 async def rules_judge_agent(state: StackSageState) -> dict:
     settings = get_settings()
 
@@ -147,71 +91,64 @@ async def rules_judge_agent(state: StackSageState) -> dict:
 
     prior = state.get("agent_outputs", [])
 
-    # ── Step 1: CR retrieval ──────────────────────────────────────────────────
+    # ── Step 1: Plan search queries ───────────────────────────────────────────
+    # plan_cr_searches uses gpt-4o-mini to generate 4-6 targeted search strings.
+    # Falls back to [query] on any failure, so this never blocks the pipeline.
+    search_strings = await plan_cr_searches(query)
+    logger.info(
+        "rules_judge: search plan",
+        query=query[:80],
+        searches=len(search_strings),
+    )
+
+    # ── Step 2: CR retrieval ──────────────────────────────────────────────────
     try:
-        if _is_complex(query):
-            logger.info("rules_judge: complex query detected — multi-query retrieval")
-            searches = _build_sub_searches(query)
-            seen: dict[str, CRCitation] = {}
-            for search_term in searches:
-                results = await search_rules(search_term, k=5)
-                for c in results:
-                    # Keep highest relevance score for each rule number
-                    if c.rule_number not in seen or c.relevance_score > seen[c.rule_number].relevance_score:
-                        seen[c.rule_number] = c
-            citations = sorted(seen.values(), key=lambda c: c.relevance_score, reverse=True)[:8]
-            logger.info(
-                "rules_judge: multi-query complete",
-                searches=len(searches),
-                unique_passages=len(citations),
-            )
-        else:
-            citations = await search_rules(query, k=5)
+        seen: dict[str, CRCitation] = {}
+        for search_str in search_strings:
+            results = await search_rules(search_str, k=8)
+            for c in results:
+                # Keep highest relevance score for each rule number across all searches
+                if c.rule_number not in seen or c.relevance_score > seen[c.rule_number].relevance_score:
+                    seen[c.rule_number] = c
+
+        citations = sorted(seen.values(), key=lambda c: c.relevance_score, reverse=True)[:15]
+        logger.info(
+            "rules_judge: retrieval complete",
+            searches=len(search_strings),
+            unique_passages=len(citations),
+            top_rules=[c.rule_number for c in citations[:5]],
+        )
 
     except EmbeddingError as exc:
         logger.error("rules_judge: embedding failed", error=str(exc))
         result = RulesJudgingResult(error=f"Embedding error: {exc}")
         return {"agent_outputs": prior + [result]}
 
-    # ── Step 2: NO_CONTEXT path ───────────────────────────────────────────────
+    # ── Step 3: NO_CONTEXT path ───────────────────────────────────────────────
     if not citations:
-        if _query_is_specific(query):
-            # User already gave card names / format — don't insult them by asking again.
-            ruling_text = (
-                "No relevant CR passages were found for this specific interaction in the "
-                "indexed corpus. This may mean the exact rule is embedded under a different "
-                "section number. Try asking about each card interaction separately, or "
-                "verify the CR corpus is fully ingested with `make ingest-cr`."
-            )
-            requires_context = ["cr_corpus_gap"]
-        else:
-            ruling_text = (
-                "No relevant CR passages were found. Please provide more detail — "
-                "include the exact card names, the format, and a description of the "
-                "game state."
-            )
-            requires_context = ["card_names", "format", "game_state"]
-
-        logger.warning(
-            "rules_judge: NO_CONTEXT",
-            query_specific=_query_is_specific(query),
-            query=query[:80],
+        ruling_text = (
+            "No relevant CR passages were found for this question. "
+            "The corpus may not cover this interaction, or the question may need "
+            "more specific card names and game-state context. "
+            "Try asking about each card interaction separately, or verify the "
+            "CR corpus is fully ingested with `make ingest-cr`."
         )
+        logger.warning("rules_judge: NO_CONTEXT", query=query[:80])
         result = RulesJudgingResult(
             ruling_text=ruling_text,
             is_ambiguous=True,
-            requires_context=requires_context,
+            requires_context=["cr_corpus_gap_or_insufficient_context"],
         )
         return {"agent_outputs": prior + [result]}
 
-    # ── Step 3: Build full-fidelity context ───────────────────────────────────
+    # ── Step 4: Build full-fidelity context ───────────────────────────────────
     # No truncation — the LLM must see the complete rule text to stay grounded.
     cr_context = "\n\n".join(
         f"[PASSAGE {i + 1}] CR {c.rule_number} (relevance: {c.relevance_score:.2f}):\n{c.rule_text}"
         for i, c in enumerate(citations)
     )
 
-    # ── Step 4: LLM ruling ────────────────────────────────────────────────────
+    # ── Step 5: LLM ruling ────────────────────────────────────────────────────
     llm = ChatOpenAI(
         model=settings.OPENAI_HEAVY_MODEL,
         temperature=0,
@@ -232,7 +169,7 @@ async def rules_judge_agent(state: StackSageState) -> dict:
 
     raw = response.content
 
-    # ── Step 5: Parse structured output ───────────────────────────────────────
+    # ── Step 6: Parse structured output ───────────────────────────────────────
     ruling_text = ""
     is_ambiguous = False
     requires_context: list[str] = []
@@ -258,7 +195,7 @@ async def rules_judge_agent(state: StackSageState) -> dict:
         is_ambiguous = True
         requires_context = ["format_violation: LLM did not follow structured output format"]
 
-    # ── Step 6: Cross-validate citations ──────────────────────────────────────
+    # ── Step 7: Cross-validate citations ──────────────────────────────────────
     # Strip any rule numbers the LLM invented that weren't in the retrieved set.
     retrieved_numbers = {c.rule_number for c in citations}
     if llm_cited_numbers:
@@ -279,7 +216,6 @@ async def rules_judge_agent(state: StackSageState) -> dict:
         is_ambiguous=is_ambiguous,
         grounded_citations=[c.rule_number for c in grounded_citations],
         retrieved_count=len(citations),
-        multi_query=_is_complex(query),
     )
 
     result = RulesJudgingResult(

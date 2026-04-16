@@ -50,10 +50,21 @@ Be conservative — only ask if truly necessary. Most messages should be CLEAR.
 
 
 async def clarification_gate(state: StackSageState) -> dict:
+    count = (state.get("clarification_count") or 0) + 1
+
     # If resuming after a clarification (user just answered our question), pass through
     if state.get("clarification_q") and not state.get("is_clarifying"):
         logger.debug("clarification_gate: resuming after clarification")
-        return {"is_clarifying": False, "clarification_q": None}
+        return {"is_clarifying": False, "clarification_q": None, "clarification_count": count}
+
+    # Circuit-breaker: if we've already asked once, stop suspending the graph and
+    # let the assembler do its best with whatever context is available.
+    if count > 1:
+        logger.info(
+            "clarification_gate: circuit-break — routing to assembler after repeated ambiguity",
+            clarification_count=count,
+        )
+        return {"is_clarifying": False, "clarification_q": None, "clarification_count": count}
 
     last_human = ""
     for msg in reversed(state["messages"]):
@@ -64,6 +75,7 @@ async def clarification_gate(state: StackSageState) -> dict:
     if not last_human or len(last_human.strip()) < 3:
         return {
             "is_clarifying": True,
+            "clarification_count": count,
             "clarification_q": "What would you like help with? You can ask about cards, rules, deck building, or the current meta.",
         }
 
@@ -90,13 +102,13 @@ async def clarification_gate(state: StackSageState) -> dict:
 
     if raw.upper().startswith("CLEAR"):
         logger.debug("clarification_gate: message is clear")
-        return {"is_clarifying": False, "clarification_q": None}
+        return {"is_clarifying": False, "clarification_q": None, "clarification_count": count}
 
     if raw.upper().startswith("CLARIFY:"):
         question = raw[len("CLARIFY:"):].strip()
         logger.info("clarification_gate: asking for clarification", question=question)
-        return {"is_clarifying": True, "clarification_q": question}
+        return {"is_clarifying": True, "clarification_q": question, "clarification_count": count}
 
     # Ambiguous LLM output — default to passing through
     logger.warning("clarification_gate: unexpected response, passing through", raw=raw)
-    return {"is_clarifying": False, "clarification_q": None}
+    return {"is_clarifying": False, "clarification_q": None, "clarification_count": count}

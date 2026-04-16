@@ -141,12 +141,21 @@ async def deck_builder_agent(state: StackSageState) -> dict:
     seed_ids = [c["scryfall_id"] for c in deck_cards if c["board"] == "main"][:20]
     deck_format = active_format or deck.format.value
 
-    suggestions = await find_synergies(
+    synergy_result = await find_synergies(
         seed_card_ids=seed_ids,
         exclude_ids=existing_ids,
         format_filter=deck_format,
         k=10,
     )
+
+    # find_synergies returns SYNERGY_UNAVAILABLE_SENTINEL (str) when embeddings
+    # are missing; handle both paths cleanly.
+    synergy_notice: str | None = None
+    if isinstance(synergy_result, str):
+        synergy_notice = synergy_result
+        suggestions: list = []
+    else:
+        suggestions = synergy_result
 
     # ── Step 5: Legality filter ───────────────────────────────────────────────
     format_violations: list[str] = []
@@ -163,6 +172,7 @@ async def deck_builder_agent(state: StackSageState) -> dict:
         deck_name=deck.name,
         suggestions=len(suggestions),
         format_violations=format_violations,
+        synergy_unavailable=synergy_notice is not None,
         curve=curve,
     )
 
@@ -170,5 +180,6 @@ async def deck_builder_agent(state: StackSageState) -> dict:
         suggestions=suggestions[:5],
         curve_analysis={"current": curve},
         format_violations=format_violations,
+        synergy_notice=synergy_notice,
     )
     return {"agent_outputs": prior + [result]}

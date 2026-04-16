@@ -62,3 +62,6 @@ class StackSageState(TypedDict):
     # Clarification gate
     clarification_q: str | None
     is_clarifying: bool
+    # Incremented each time clarification_gate fires. Circuit-breaks at > 1
+    # to prevent the graph from suspending indefinitely on ambiguous input.
+    clarification_count: int

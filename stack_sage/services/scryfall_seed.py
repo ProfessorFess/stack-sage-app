@@ -107,7 +107,10 @@ async def seed() -> None:
                 .values(batch)
                 .on_conflict_do_update(
                     index_elements=["scryfall_id"],
-                    set_={"cached_at": datetime.now(timezone.utc)},
+                    set_={
+                        "cached_at": datetime.now(timezone.utc),
+                        "legalities": pg_insert(Card).excluded.legalities,
+                    },
                 )
             )
             await session.execute(stmt)
