@@ -215,6 +215,41 @@
     @apply font-mono text-[10px] uppercase tracking-[0.12em] font-medium;
     color: hsl(var(--muted-foreground));
   }
+
+  /* Non-CR citation chip (card names, set codes) */
+  .citation-chip {
+    @apply inline-flex items-center px-1.5 py-0.5 text-xs font-mono;
+    background: hsl(var(--accent) / 0.08);
+    color: hsl(var(--accent));
+    border: 1px solid hsl(var(--accent) / 0.25);
+    border-radius: 1px;
+    letter-spacing: 0.02em;
+  }
+
+  /* "Show reasoning" disclosure toggle */
+  .reasoning-toggle {
+    @apply inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] font-medium;
+    color: hsl(var(--muted-foreground));
+    background: transparent;
+    border: none;
+    padding: 0.125rem 0;
+    cursor: pointer;
+    transition: color 120ms ease;
+  }
+  .reasoning-toggle:hover {
+    color: hsl(var(--foreground));
+  }
+
+  /* Expanded reasoning body */
+  .reasoning-block {
+    margin-top: 0.4rem;
+    padding: 0.625rem 0.875rem;
+    background: hsl(var(--card) / 0.5);
+    border-left: 2px solid hsl(var(--muted-foreground) / 0.35);
+    border-radius: 0 2px 2px 0;
+    color: hsl(var(--foreground) / 0.72);
+    font-size: 0.8125rem;
+  }
 }
 
 /* ── Button tactile tap effect ───────────────────────────────────────────────── */

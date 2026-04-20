@@ -39,3 +39,6 @@ class StackSageState(TypedDict):
 
     # All user decks (name + id + format), set by profile_loader.
     available_decks: list[dict]
+
+    # Set by response_formatter: {"answer": str, "citations": list[str], "reasoning": str}
+    formatted_response: dict | None

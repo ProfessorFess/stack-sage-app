@@ -28,6 +28,8 @@ class Card(Base):
     legalities: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
     keywords: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
     image_uri: Mapped[str | None] = mapped_column(Text, nullable=True)
+    prices_usd: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    prices_usd_foil: Mapped[str | None] = mapped_column(String(20), nullable=True)
     cached_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),

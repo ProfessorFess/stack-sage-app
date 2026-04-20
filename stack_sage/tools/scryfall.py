@@ -77,6 +77,8 @@ def _row_to_card_data(row: Card) -> CardData:
         colors=row.colors,
         legalities=row.legalities,
         image_uri=row.image_uri,
+        prices_usd=row.prices_usd,
+        prices_usd_foil=row.prices_usd_foil,
     )
 
 
@@ -90,6 +92,7 @@ def _api_json_to_card(data: dict) -> dict:
         if "image_uris" in face:
             image_uri = face["image_uris"].get("normal")
 
+    prices = data.get("prices") or {}
     return {
         "scryfall_id": data["id"],
         "name": data["name"],
@@ -106,6 +109,8 @@ def _api_json_to_card(data: dict) -> dict:
         "legalities": data.get("legalities", {}),
         "keywords": data.get("keywords", []),
         "image_uri": image_uri,
+        "prices_usd": prices.get("usd"),
+        "prices_usd_foil": prices.get("usd_foil"),
         "cached_at": datetime.now(timezone.utc),
     }
 
@@ -233,6 +238,8 @@ async def get_card_by_name(name: str) -> CardData:
         colors=card_dict["colors"],
         legalities=card_dict["legalities"],
         image_uri=card_dict["image_uri"],
+        prices_usd=card_dict.get("prices_usd"),
+        prices_usd_foil=card_dict.get("prices_usd_foil"),
     )
 
 
@@ -274,6 +281,8 @@ async def search_cards(query: str, format_filter: str | None = None) -> list[Car
                 colors=card_dict["colors"],
                 legalities=card_dict["legalities"],
                 image_uri=card_dict["image_uri"],
+                prices_usd=card_dict.get("prices_usd"),
+                prices_usd_foil=card_dict.get("prices_usd_foil"),
             )
         )
     return cards

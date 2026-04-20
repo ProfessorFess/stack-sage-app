@@ -36,6 +36,7 @@ def _parse_card(data: dict) -> dict:
         if "image_uris" in face:
             image_uri = face["image_uris"].get("normal")
 
+    prices = data.get("prices") or {}
     return {
         "scryfall_id": data["id"],
         "name": data["name"],
@@ -52,6 +53,8 @@ def _parse_card(data: dict) -> dict:
         "legalities": data.get("legalities", {}),
         "keywords": data.get("keywords", []),
         "image_uri": image_uri,
+        "prices_usd": prices.get("usd"),
+        "prices_usd_foil": prices.get("usd_foil"),
         "cached_at": datetime.now(timezone.utc),
     }
 
@@ -92,7 +95,12 @@ async def seed() -> None:
                     .values(batch)
                     .on_conflict_do_update(
                         index_elements=["scryfall_id"],
-                        set_={"cached_at": datetime.now(timezone.utc), "legalities": pg_insert(Card).excluded.legalities},
+                        set_={
+                        "cached_at": datetime.now(timezone.utc),
+                        "legalities": pg_insert(Card).excluded.legalities,
+                        "prices_usd": pg_insert(Card).excluded.prices_usd,
+                        "prices_usd_foil": pg_insert(Card).excluded.prices_usd_foil,
+                    },
                     )
                 )
                 await session.execute(stmt)
@@ -110,6 +118,8 @@ async def seed() -> None:
                     set_={
                         "cached_at": datetime.now(timezone.utc),
                         "legalities": pg_insert(Card).excluded.legalities,
+                        "prices_usd": pg_insert(Card).excluded.prices_usd,
+                        "prices_usd_foil": pg_insert(Card).excluded.prices_usd_foil,
                     },
                 )
             )

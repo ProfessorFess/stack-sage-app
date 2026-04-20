@@ -35,8 +35,9 @@ logger = get_logger(__name__)
 async def get_card(name: str) -> str:
     """
     Fetch a Magic: The Gathering card by name. Tries exact match first,
-    then fuzzy match. Returns card text, mana cost, type line, and format
-    legalities. Use this whenever the user asks about a specific card.
+    then fuzzy match. Returns card text, mana cost, type line, format
+    legalities, and current USD prices (non-foil and foil).
+    Use this whenever the user asks about a specific card or its price.
     """
     from stack_sage.exceptions import CardNotFoundError
     from stack_sage.tools.scryfall import get_card_by_name
@@ -49,6 +50,13 @@ async def get_card(name: str) -> str:
             f"Type: {card.type_line or '—'}",
             f"Oracle text: {card.oracle_text or '(no text)'}",
         ]
+        price_parts = []
+        if card.prices_usd:
+            price_parts.append(f"${card.prices_usd}")
+        if card.prices_usd_foil:
+            price_parts.append(f"${card.prices_usd_foil} foil")
+        if price_parts:
+            parts.append(f"Price (USD): {', '.join(price_parts)}")
         legal_formats = [fmt for fmt, status in (card.legalities or {}).items() if status == "legal"]
         if legal_formats:
             parts.append(f"Legal in: {', '.join(sorted(legal_formats))}")
@@ -79,10 +87,11 @@ async def search_cards(query: str, format_filter: str | None = None) -> str:
         lines = []
         for c in cards:
             legal_formats = [fmt for fmt, status in (c.legalities or {}).items() if status == "legal"]
+            price = f"${c.prices_usd}" if c.prices_usd else "price unknown"
             lines.append(
                 f"{c.name} [{c.mana_cost or '—'}] — {c.type_line or '—'}\n"
                 f"  {c.oracle_text or '(no text)'}\n"
-                f"  Legal in: {', '.join(sorted(legal_formats)) or 'none'}"
+                f"  USD: {price} | Legal in: {', '.join(sorted(legal_formats)) or 'none'}"
             )
         return "\n\n".join(lines)
     except Exception as exc:
@@ -185,7 +194,6 @@ _TOOL_MAP = {t.name: t for t in ALL_TOOLS}
 
 def _build_system_prompt(state: StackSageState) -> str:
     profile = state.get("user_profile") or {}
-    skill = profile.get("skill_level", "casual")
     formats = profile.get("preferred_formats") or []
     active_deck = state.get("active_deck")
     available_decks = state.get("available_decks") or []
@@ -198,30 +206,18 @@ def _build_system_prompt(state: StackSageState) -> str:
             if other:
                 deck_summary += f"; other decks: {', '.join(other[:4])}"
 
-    tone_instruction = {
-        "new": (
-            "The user is a NEW player. Explain rules in plain English after citing them. "
-            "Avoid jargon. Use analogies. Keep responses accessible."
-        ),
-        "casual": (
-            "The user is a CASUAL player. Balance technical accuracy with readability. "
-            "Cite rule numbers but explain what they mean."
-        ),
-        "competitive": (
-            "The user is a COMPETITIVE player. Lead with the ruling and rule numbers. "
-            "Be precise and concise. Skip basic explanations."
-        ),
-    }.get(skill, "Balance technical accuracy with readability.")
-
     return f"""\
 You are Stack Sage, an expert Magic: The Gathering assistant.
 
 User profile:
-- Skill level: {skill}
 - Preferred formats: {', '.join(formats) if formats else 'not specified'}
 - Active deck: {deck_summary}
 
-{tone_instruction}
+A downstream formatter splits your reply into a short answer, structured
+citations, and a separate reasoning block. Write your response as a complete
+draft with your full reasoning — the formatter will condense it. Include
+every CR rule number and card name that backs your answer so citations can
+be extracted cleanly.
 
 RULES QUESTIONS — follow this process exactly:
 1. Reason from your knowledge of the Comprehensive Rules. Identify the specific
@@ -233,10 +229,30 @@ RULES QUESTIONS — follow this process exactly:
 4. Ground your ruling in the retrieved text. Cite rule numbers in your response.
 5. Never invent rule text — if a rule isn't in the database, say so.
 
+META / ARCHETYPE / PRICE QUESTIONS — follow this process exactly:
+Your training knowledge of the competitive meta is stale. Archetype tier lists,
+dominant decks, and card prices change month-to-month. You MUST NOT answer from
+memory for any question that touches:
+  - current meta, tier lists, or "what's the best deck in <format>"
+  - specific archetypes, their composition, or whether an archetype is "real"
+    (if the user names an archetype you don't recognise, that is a signal your
+    training is out of date, NOT that the archetype doesn't exist — verify)
+  - card prices, "most expensive cards", or budget/upgrade questions
+  - tournament results, recent bannings, or format health
+
+Process:
+1. Call get_meta(format, question) to retrieve current archetype and meta data
+   from authoritative sources. Do this BEFORE forming an opinion on whether an
+   archetype exists or what it contains.
+2. If specific card prices are relevant, call get_card(name) for each card —
+   prices_usd is returned alongside the card text.
+3. Ground your answer in the retrieved data. Cite the archetype name and the
+   cards by name in your response.
+
 For other questions, use the available tools:
-- get_card(name): look up any specific card
+- get_card(name): look up any specific card (includes USD price)
 - search_cards(query, format_filter): find cards, check legality, explore options
-- get_meta(format, question): current meta, tier lists, matchup data
+- get_meta(format, question): current meta, tier lists, matchup data, archetypes
 - get_deck_synergies(deck_id): synergy-based card suggestions for a deck
 
 Deck edits (adding/removing cards) are done through the deck UI, not chat.

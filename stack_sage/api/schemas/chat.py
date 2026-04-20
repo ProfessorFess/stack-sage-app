@@ -23,6 +23,12 @@ class TokenEvent(BaseModel):
     content: str
 
 
+class DetailEvent(BaseModel):
+    event: Literal["detail"] = "detail"
+    citations: list[str] = Field(default_factory=list)
+    reasoning: str = ""
+
+
 class DoneEvent(BaseModel):
     event: Literal["done"] = "done"
     conversation_id: str

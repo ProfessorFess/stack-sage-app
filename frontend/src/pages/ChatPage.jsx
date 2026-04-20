@@ -57,7 +57,7 @@ export default function ChatPage() {
     setMessages((prev) => [
       ...prev,
       { role: 'user',      content: text, agents: [], isClari: false },
-      { role: 'assistant', content: '',   agents: [], isClari: false },
+      { role: 'assistant', content: '',   agents: [], isClari: false, citations: [], reasoning: '' },
     ])
 
     const ctrl = streamChat(text, activeConvId, ({ type, data }) => {
@@ -77,6 +77,17 @@ export default function ChatPage() {
             const copy = [...prev]
             const last = { ...copy[copy.length - 1] }
             last.content += data.content
+            copy[copy.length - 1] = last
+            return copy
+          })
+          break
+
+        case 'detail':
+          setMessages((prev) => {
+            const copy = [...prev]
+            const last = { ...copy[copy.length - 1] }
+            last.citations = data.citations || []
+            last.reasoning = data.reasoning || ''
             copy[copy.length - 1] = last
             return copy
           })

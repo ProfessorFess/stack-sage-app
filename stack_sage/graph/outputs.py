@@ -25,6 +25,8 @@ class CardData:
     colors: list[str]
     legalities: dict[str, str]
     image_uri: str | None
+    prices_usd: str | None = None
+    prices_usd_foil: str | None = None
 
 
 @dataclass

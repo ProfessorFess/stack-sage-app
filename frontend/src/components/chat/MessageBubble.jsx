@@ -1,4 +1,6 @@
-import { motion } from 'framer-motion'
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ChevronRight } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import AgentBadge from './AgentBadge'
@@ -94,8 +96,79 @@ const entryVariants = {
   animate: { opacity: 1, y: 0, transition: { duration: 0.18, ease: 'easeOut' } },
 }
 
+const CR_CHIP_PATTERN = /^(?:CR\s+)?\d{3}\.\d+[a-z]*$/i
+
+function CitationChips({ citations }) {
+  if (!citations?.length) return null
+  return (
+    <div className="flex flex-wrap items-center gap-1.5" style={{ paddingTop: '0.25rem' }}>
+      {citations.map((c, i) => {
+        if (CR_CHIP_PATTERN.test(c)) {
+          const num = c.replace(/^CR\s+/i, '')
+          return (
+            <span
+              key={i}
+              className="cr-citation"
+              title={`Comprehensive Rules §${num}`}
+            >
+              CR {num}
+            </span>
+          )
+        }
+        return (
+          <span key={i} className="citation-chip" title={c}>
+            {c}
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
+function ReasoningDisclosure({ reasoning }) {
+  const [open, setOpen] = useState(false)
+  if (!reasoning) return null
+  return (
+    <div style={{ paddingTop: '0.5rem' }}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="reasoning-toggle"
+        aria-expanded={open}
+      >
+        <ChevronRight
+          className="h-3 w-3"
+          style={{
+            transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
+            transition: 'transform 120ms ease',
+          }}
+        />
+        <span>{open ? 'Hide reasoning' : 'Show reasoning'}</span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="reasoning"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+            style={{ overflow: 'hidden' }}
+          >
+            <div className="reasoning-block chat-prose">
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                {reasoning}
+              </ReactMarkdown>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
 export default function MessageBubble({ message, isStreaming }) {
-  const { role, content, agents = [], isClari, isError } = message
+  const { role, content, agents = [], isClari, isError, citations = [], reasoning = '' } = message
   const isUser = role === 'user'
 
   if (isUser) {
@@ -139,27 +212,31 @@ export default function MessageBubble({ message, isStreaming }) {
               {content}
             </pre>
           ) : (
-            <div className="chat-prose">
-              {(() => {
-                const parts = splitSynergyNotices(content)
-                if (!parts) {
-                  return (
-                    <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                      {content}
-                    </ReactMarkdown>
+            <>
+              <div className="chat-prose">
+                {(() => {
+                  const parts = splitSynergyNotices(content)
+                  if (!parts) {
+                    return (
+                      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                        {content}
+                      </ReactMarkdown>
+                    )
+                  }
+                  return parts.map((part, i) =>
+                    part.type === 'notice' ? (
+                      <SynergyNoticeCallout key={i} message={part.value} />
+                    ) : (
+                      <ReactMarkdown key={i} remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                        {part.value}
+                      </ReactMarkdown>
+                    )
                   )
-                }
-                return parts.map((part, i) =>
-                  part.type === 'notice' ? (
-                    <SynergyNoticeCallout key={i} message={part.value} />
-                  ) : (
-                    <ReactMarkdown key={i} remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                      {part.value}
-                    </ReactMarkdown>
-                  )
-                )
-              })()}
-            </div>
+                })()}
+              </div>
+              <CitationChips citations={citations} />
+              <ReasoningDisclosure reasoning={reasoning} />
+            </>
           )}
         </div>
       )}
