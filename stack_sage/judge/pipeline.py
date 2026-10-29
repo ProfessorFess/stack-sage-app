@@ -36,8 +36,8 @@ from stack_sage.judge.usage import record_openai
 logger = get_logger(__name__)
 
 PLANNER_MODEL = "gpt-4.1-mini"
-JUDGE_MODEL = "gpt-5-mini"
-JUDGE_EFFORT = "medium"
+JUDGE_MODEL = "gpt-5.4-mini"
+JUDGE_EFFORT = "low"
 EMBED_MODEL = "text-embedding-3-small"
 CONTEXT_CHAR_BUDGET = 24_000
 
