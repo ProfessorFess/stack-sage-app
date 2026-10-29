@@ -23,6 +23,7 @@ import httpx
 SCRYFALL = "https://api.scryfall.com"
 HEADERS = {"User-Agent": "StackSage/0.2 (MTG rules judge; class project)", "Accept": "application/json"}
 CACHE_TTL_S = 7 * 24 * 3600
+MIN_INTERVAL_S = 0.2  # Scryfall asks for <=10 req/s; stay well under it
 
 _lock = asyncio.Lock()
 _last_request = 0.0
@@ -185,13 +186,20 @@ class CardStore:
 
     # ── network ───────────────────────────────────────────────────────────
     async def _get(self, client: httpx.AsyncClient, url: str, params: dict | None = None) -> httpx.Response:
+        """GET with Scryfall's required headers, request spacing, and backoff on HTTP 429."""
         global _last_request
-        async with _lock:
-            wait = 0.11 - (time.monotonic() - _last_request)
-            if wait > 0:
-                await asyncio.sleep(wait)
-            _last_request = time.monotonic()
-        return await client.get(url, params=params, headers=HEADERS, timeout=20)
+        for attempt in range(5):
+            async with _lock:
+                wait = MIN_INTERVAL_S - (time.monotonic() - _last_request)
+                if wait > 0:
+                    await asyncio.sleep(wait)
+                _last_request = time.monotonic()
+            r = await client.get(url, params=params, headers=HEADERS, timeout=20)
+            if r.status_code != 429:
+                return r
+            retry_after = float(r.headers.get("Retry-After") or 0) or 1.0 * (attempt + 1)
+            await asyncio.sleep(min(retry_after, 10))
+        return r
 
     async def get(self, name: str, client: httpx.AsyncClient | None = None) -> CardInfo | None:
         hit = self.cached(name)
