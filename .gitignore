@@ -39,6 +39,7 @@ alembic/versions/__pycache__/
 # (comprehensive_rules.txt is tracked so the judge works from a fresh clone)
 data/*.json
 !data/rules_version.json
+!data/card_aliases.json
 
 # Logs
 *.log

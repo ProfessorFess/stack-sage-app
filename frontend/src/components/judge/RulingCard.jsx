@@ -5,7 +5,7 @@ import CardHoverPreview from '@/components/cards/CardHoverPreview'
 import RichText from './RichText'
 
 /** One ruling from the judge: verdict, the steps behind it, and the rules it rests on. */
-export default function RulingCard({ ruling }) {
+export default function RulingCard({ ruling, onAsk }) {
   const [openRule, setOpenRule] = useState(null)
   const cards = ruling.cards || []
   const citations = ruling.citations || []
@@ -21,6 +21,17 @@ export default function RulingCard({ ruling }) {
         <div className="verdict">
           <RichText text={ruling.clarifying_question || ruling.ruling} cards={cards} />
         </div>
+        {ruling.card_options?.some((u) => u.options?.length) && onAsk && (
+          <div className="card-options" role="group" aria-label="Choose the card you meant">
+            {ruling.card_options.flatMap((u) =>
+              (u.options || []).map((opt) => (
+                <button key={`${u.query}-${opt}`} type="button" className="ghost-button" onClick={() => onAsk(`I meant ${opt}.`)}>
+                  {opt}
+                </button>
+              )),
+            )}
+          </div>
+        )}
         {ruling.ruling && ruling.clarifying_question && (
           <div className="explanation">
             <RichText text={ruling.ruling} cards={cards} onRule={setOpenRule} activeRule={openRule} />

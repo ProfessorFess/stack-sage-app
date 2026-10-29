@@ -13,7 +13,9 @@ request and asks for at most ~10 requests/second; both are enforced here.
 from __future__ import annotations
 
 import asyncio
+import difflib
 import json
+import re
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -24,6 +26,9 @@ SCRYFALL = "https://api.scryfall.com"
 HEADERS = {"User-Agent": "StackSage/0.2 (MTG rules judge; class project)", "Accept": "application/json"}
 CACHE_TTL_S = 7 * 24 * 3600
 MIN_INTERVAL_S = 0.2  # Scryfall asks for <=10 req/s; stay well under it
+
+ALIASES_FILE = Path(__file__).resolve().parents[2] / "data" / "card_aliases.json"
+FUZZY_ACCEPT = 0.85  # name similarity needed to accept a fuzzy match without asking
 
 _lock = asyncio.Lock()
 _last_request = 0.0
@@ -144,6 +149,59 @@ def _parse(data: dict) -> CardInfo:
     )
 
 
+@dataclass
+class Resolution:
+    """How a name from the question was matched to a card."""
+
+    query: str
+    card: CardInfo | None
+    match: str  # alias | exact | face | short | fuzzy | uncertain | ambiguous | not_found
+    options: list[str] = field(default_factory=list)  # suggestions when uncertain/ambiguous
+
+    @property
+    def confident(self) -> bool:
+        return self.card is not None and self.match in ("alias", "exact", "face", "short", "fuzzy")
+
+
+def _fold(s: str) -> str:
+    s = s.lower().replace("’", "'").replace("‘", "'")
+    s = re.sub(r"[^a-z0-9' ]+", " ", s)
+    return " ".join(s.split())
+
+
+def name_similarity(query: str, card_name: str) -> float:
+    """Best similarity between a query and a card's full name, faces, or short name."""
+    q = _fold(query)
+    candidates = {card_name, *card_name.split(" // "), card_name.split(",")[0]}
+    best = 0.0
+    for c in candidates:
+        c = _fold(c)
+        if not c:
+            continue
+        if q == c:
+            return 1.0
+        best = max(best, difflib.SequenceMatcher(None, q, c).ratio())
+    return best
+
+
+def named_in(query: str, question: str) -> bool:
+    """Did the player type something like this name (vs the planner inventing it)?"""
+    q = [w for w in _fold(query).split() if len(w) > 2]
+    words = set(_fold(question).split())
+    if not q:
+        return False
+    hits = sum(1 for w in q if w in words or any(difflib.SequenceMatcher(None, w, x).ratio() >= 0.8 for x in words))
+    return hits / len(q) >= 0.5
+
+
+def load_aliases(path: Path = ALIASES_FILE) -> dict[str, str]:
+    try:
+        raw = json.loads(path.read_text())
+    except Exception:
+        return {}
+    return {k.lower(): v for k, v in raw.items() if not k.startswith("_")}
+
+
 class CardStore:
     """Name -> CardInfo with a JSON file cache shared across processes."""
 
@@ -151,7 +209,8 @@ class CardStore:
         self.cache_path = Path(cache_path)
         self.offline = offline
         self._mem: dict[str, CardInfo] = {}
-        self._aliases: dict[str, str] = {}  # lowercased query -> canonical name
+        self._aliases: dict[str, str] = {}  # lowercased query -> canonical name (learned)
+        self.nicknames = load_aliases()
         self._load()
 
     # ── cache ─────────────────────────────────────────────────────────────
@@ -240,6 +299,92 @@ class CardStore:
         async with httpx.AsyncClient() as client:
             for n in dict.fromkeys(names):
                 out[n] = await self.get(n, client)
+        return out
+
+    # ── resolving names the player typed ─────────────────────────────────
+    def _short_name_match(self, query: str) -> CardInfo | None:
+        """'Urborg' -> 'Urborg, Tomb of Yawgmoth' when exactly one cached card has that short name."""
+        q = _fold(query)
+        hits = [c for n, c in self._mem.items() if "," in n and _fold(n.split(",")[0]) == q]
+        return hits[0] if len(hits) == 1 else None
+
+    async def _autocomplete(self, client: httpx.AsyncClient, query: str) -> list[str]:
+        try:
+            r = await self._get(client, f"{SCRYFALL}/cards/autocomplete", {"q": query})
+            if r.status_code == 200:
+                return list(r.json().get("data", []))[:5]
+        except httpx.HTTPError:
+            pass
+        return []
+
+    async def resolve(self, query: str, client: httpx.AsyncClient | None = None) -> Resolution:
+        """Match a name to a card: nickname, exact, face, short name, then Scryfall (exact, fuzzy)."""
+        key = query.strip().lower()
+        if key in self.nicknames:
+            card = await self.get(self.nicknames[key], client)
+            if card:
+                return Resolution(query, card, "alias")
+        hit = self.cached(query)
+        if hit is not None:
+            exact = hit.name.lower() == key
+            if self.offline or time.time() - hit.fetched_at < CACHE_TTL_S:
+                return Resolution(query, hit, "exact" if exact else "face")
+        if self.offline:
+            # Offline (tests, retrieval check) the cache is all we have; online, Scryfall decides,
+            # because a short name like "Narset" can match several real cards.
+            short = self._short_name_match(query)
+            if short is not None:
+                return Resolution(query, short, "short")
+            return Resolution(query, None, "not_found")
+
+        own = client is None
+        client = client or httpx.AsyncClient()
+        try:
+            r = await self._get(client, f"{SCRYFALL}/cards/named", {"exact": query})
+            if r.status_code == 200:
+                return Resolution(query, await self._store_from_json(client, r.json(), query), "exact")
+            r = await self._get(client, f"{SCRYFALL}/cards/named", {"fuzzy": query})
+            if r.status_code == 200:
+                data = r.json()
+                sim = name_similarity(query, data["name"])
+                card = await self._store_from_json(client, data, query if sim >= FUZZY_ACCEPT else None)
+                if sim >= FUZZY_ACCEPT:
+                    return Resolution(query, card, "fuzzy")
+                options = [data["name"]] + [o for o in await self._autocomplete(client, query) if o != data["name"]]
+                return Resolution(query, card, "uncertain", options[:4])
+            details = {}
+            try:
+                details = r.json()
+            except Exception:
+                pass
+            if details.get("type") == "ambiguous":
+                return Resolution(query, None, "ambiguous", await self._autocomplete(client, query))
+            return Resolution(query, None, "not_found", await self._autocomplete(client, query))
+        except httpx.HTTPError:
+            return Resolution(query, hit, "exact" if hit else "not_found")
+        finally:
+            if own:
+                await client.aclose()
+
+    async def _store_from_json(self, client: httpx.AsyncClient, card_json: dict, alias: str | None) -> CardInfo:
+        card = _parse(card_json)
+        rr = await self._get(client, f"{SCRYFALL}/cards/{card_json['id']}/rulings")
+        if rr.status_code == 200:
+            card.rulings = [
+                {"published_at": x.get("published_at", ""), "comment": x.get("comment", ""), "source": x.get("source", "")}
+                for x in rr.json().get("data", [])
+            ]
+        card.fetched_at = time.time()
+        self._mem[card.name] = card
+        if alias:
+            self._aliases[alias.strip().lower()] = card.name
+        return card
+
+    async def resolve_many(self, names: list[str]) -> dict[str, Resolution]:
+        out: dict[str, Resolution] = {}
+        async with httpx.AsyncClient() as client:
+            for n in dict.fromkeys(names):
+                out[n] = await self.resolve(n, client)
         return out
 
 

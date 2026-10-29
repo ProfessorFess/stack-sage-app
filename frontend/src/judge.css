@@ -246,6 +246,13 @@
 
 .ruling--question .verdict .ruling-para { color: hsl(var(--j-paper)); }
 
+.card-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
 .ruling--error {
   padding: 0.9rem 1rem;
   border: 1px solid hsl(var(--destructive) / 0.45);

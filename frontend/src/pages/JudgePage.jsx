@@ -247,7 +247,11 @@ export default function JudgePage() {
                       )}
                     </div>
                   ) : (
-                    <RulingCard key={`${activeId || "new"}-${i}`} ruling={m.ruling} />
+                    <RulingCard
+                      key={`${activeId || "new"}-${i}`}
+                      ruling={m.ruling}
+                      onAsk={i === messages.length - 1 && !busy ? ask : undefined}
+                    />
                   ),
                 )}
               </>

@@ -30,7 +30,7 @@ from openai import AsyncOpenAI
 
 from stack_sage.config import get_settings
 from stack_sage.core.logging import get_logger
-from stack_sage.judge.cards import CardInfo, CardStore, get_store
+from stack_sage.judge.cards import CardInfo, CardStore, get_store, named_in
 from stack_sage.judge.cr import ComprehensiveRules, get_cr
 from stack_sage.judge.usage import record_openai
 
@@ -79,6 +79,7 @@ class JudgeResult:
     clarifying_question: str = ""
     assumptions: list[str] = field(default_factory=list)
     confidence: str = "high"
+    card_options: list[dict] = field(default_factory=list)  # [{query, options}] when a card name is unclear
     trace: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
@@ -425,10 +426,17 @@ class Judge:
         cr = self.cr
         card_names = [c for c in plan.get("cards", []) if c.strip()][:8]
         queries = [question] + [q for q in plan.get("queries", []) if q.strip()][:4]
-        cards_task = asyncio.create_task(self.cards.get_many(card_names))
+        cards_task = asyncio.create_task(self.cards.resolve_many(card_names))
         embed_task = asyncio.create_task(self._embed_search(queries))
-        found = await cards_task
-        cards = [c for c in found.values() if c is not None]
+        resolved = await cards_task
+        found = {n: (r.card if r.confident else None) for n, r in resolved.items()}
+        cards = list({c.name: c for c in found.values() if c is not None}.values())
+        # A name the player actually typed that we can't match confidently: ask instead of guessing.
+        unclear = [
+            {"query": n, "options": r.options}
+            for n, r in resolved.items()
+            if r.match in ("ambiguous", "uncertain") and named_in(n, question)
+        ]
         if any(c is not None and c.fetched_at > time.time() - 30 for c in found.values()):
             try:
                 self.cards.save()
@@ -521,9 +529,20 @@ class Judge:
             for rid in cr.bm25_in(sec_query, cr.section_rules(sec), k=6):
                 add(rid, f"section {sec}")
 
+        # search with card names replaced by what the cards do, so rules about that text match
+        rewritten = question
+        for c in cards:
+            names = {c.name, *c.name.split(" // "), c.name.split(",")[0]}
+            for nm in sorted(names, key=len, reverse=True):
+                if len(nm) >= 3:
+                    rewritten = re.sub(re.escape(nm), f"{nm} ({(c.oracle_text or '')[:240]})", rewritten, count=1, flags=re.I)
+        search_texts = queries + [" ".join(plan.get("concepts", []))]
+        if rewritten != question:
+            search_texts.append(rewritten)
+
         # fused BM25 + embedding ranking (reciprocal rank fusion)
         scores: dict[str, float] = {}
-        for qtext in queries + [" ".join(plan.get("concepts", []))]:
+        for qtext in search_texts:
             for rank, (doc_id, _s) in enumerate(cr.bm25(qtext, k=10)):
                 scores[doc_id] = scores.get(doc_id, 0) + 1 / (60 + rank)
         for hits in embed_hits:
@@ -546,7 +565,13 @@ class Judge:
                 continue
             out.append(rid)
             used += len(t)
-        trace = {"retrieved": len(out), "retrieval_chars": used, "cards_missing": [n for n, c in found.items() if c is None]}
+        trace = {
+            "retrieved": len(out),
+            "retrieval_chars": used,
+            "cards_missing": [n for n, c in found.items() if c is None],
+            "card_matches": {n: r.match for n, r in resolved.items()},
+            "unclear_cards": unclear,
+        }
         return cards, out, trace
 
     # ── stage 3 ─────────────────────────────────────────────────────────
@@ -646,6 +671,24 @@ class Judge:
                 problems.append(f"{n} (mentioned in the answer) is not a rule in the Comprehensive Rules")
         return cites, sorted(set(invented)), list(dict.fromkeys(problems))
 
+    def _ask_which_card(self, unclear, plan, gtrace, t0, t_plan, t_gather) -> JudgeResult:
+        return JudgeResult(
+            ruling="",
+            explanation="",
+            needs_clarification=True,
+            clarifying_question=_which_card_question(unclear),
+            card_options=unclear,
+            confidence="high",
+            trace={
+                "plan": plan,
+                **gtrace,
+                "passes": 0,
+                "timing_s": {"plan": round(t_plan - t0, 2), "gather": round(t_gather - t_plan, 2), "reason": 0},
+                "model": self.model,
+                "effort": self.reasoning_effort,
+            },
+        )
+
     # ── entry point ─────────────────────────────────────────────────────
     async def answer(
         self,
@@ -680,6 +723,8 @@ class Judge:
                 "rules": len(rule_ids),
             },
         )
+        if gtrace.get("unclear_cards"):
+            return self._ask_which_card(gtrace["unclear_cards"], plan, gtrace, t0, t_plan, t_gather)
         context = self._context(cards, rule_ids)
         out = await self.reason(question, history, context, self.reasoning_effort)
         cites, invented, problems = self.verify(out, rule_ids)
@@ -749,6 +794,19 @@ def _quote_in(quote: str, text: str) -> bool:
     """Does the quote appear in the rule text, ignoring case, punctuation and curly quotes?"""
     q = _norm_text(quote.strip(" .\"'"))
     return bool(q) and q in _norm_text(text)
+
+
+def _which_card_question(unclear: list[dict]) -> str:
+    parts = []
+    for u in unclear:
+        opts = u.get("options") or []
+        if not opts:
+            parts.append(f"I couldn't find a card called “{u['query']}”. Can you give its full name?")
+        elif len(opts) == 1:
+            parts.append(f"By “{u['query']}”, do you mean {opts[0]}?")
+        else:
+            parts.append(f"By “{u['query']}”, which card do you mean: {', '.join(opts[:-1])} or {opts[-1]}?")
+    return " ".join(parts)
 
 
 def _rule_sort_key(r: str) -> tuple:
