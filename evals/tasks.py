@@ -156,6 +156,20 @@ def api_smoke() -> None:
     asyncio.run(go())
 
 
+def scryfall_index() -> None:
+    """Show Scryfall's bulk-data index response with and without the required headers."""
+    import httpx
+
+    from stack_sage.services.scryfall_seed import SCRYFALL_HEADERS
+
+    url = "https://api.scryfall.com/bulk-data/oracle-cards"
+    bare = httpx.get(url, timeout=20)
+    print("without headers:", bare.status_code, bare.text[:300])
+    ok = httpx.get(url, headers=SCRYFALL_HEADERS, timeout=20)
+    data = ok.json()
+    print("with headers:", ok.status_code, {k: data.get(k) for k in ("type", "updated_at", "download_uri", "size")})
+
+
 if __name__ == "__main__":
     # The runner passes a single token, so arguments ride along as "task:arg1:arg2".
     token = sys.argv[1] if len(sys.argv) > 1 else "ping"

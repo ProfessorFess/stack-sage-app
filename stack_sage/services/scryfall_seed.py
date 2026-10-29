@@ -26,6 +26,10 @@ logger = get_logger(__name__)
 
 BATCH_SIZE = 500
 
+# Scryfall rejects API requests without a descriptive User-Agent and an Accept header
+# (it answers with a small error object instead of the bulk-data index).
+SCRYFALL_HEADERS = {"User-Agent": "StackSage/0.2 (MTG rules judge; class project)", "Accept": "application/json"}
+
 
 def _parse_card(data: dict) -> dict:
     image_uri = None
@@ -65,10 +69,13 @@ async def seed() -> None:
     factory = get_session_factory()
 
     logger.info("seed: fetching bulk data index from Scryfall")
-    async with httpx.AsyncClient(timeout=30) as client:
+    async with httpx.AsyncClient(timeout=30, headers=SCRYFALL_HEADERS) as client:
         index_resp = await client.get(settings.SCRYFALL_BULK_DATA_URL)
         index_resp.raise_for_status()
-        download_url = index_resp.json()["download_uri"]
+        index = index_resp.json()
+        download_url = index.get("download_uri")
+        if not download_url:
+            raise RuntimeError(f"Scryfall didn't return a bulk-data download link: {index}")
 
         logger.info("seed: downloading bulk data", url=download_url)
         bulk_resp = await client.get(download_url, timeout=120)
