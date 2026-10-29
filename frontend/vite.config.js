@@ -12,7 +12,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '^/(auth|users|conversations|health|chat|decks|cards)': {
+      '^/(auth|users|conversations|health|chat|judge|decks|cards)': {
         target: 'http://localhost:8000',
         changeOrigin: true,
         bypass(req) {

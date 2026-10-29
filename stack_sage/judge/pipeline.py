@@ -23,6 +23,7 @@ import asyncio
 import json
 import re
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass, field
 
 from openai import AsyncOpenAI
@@ -281,16 +282,17 @@ class Judge:
 
     @classmethod
     async def shared(cls, model: str | None = None, effort: str | None = None) -> "Judge":
-        model = model or JUDGE_MODEL
-        effort = effort or JUDGE_EFFORT
+        settings = get_settings()
+        model = model or settings.JUDGE_MODEL or JUDGE_MODEL
+        effort = effort or settings.JUDGE_REASONING_EFFORT or JUDGE_EFFORT
         key = f"{model}:{effort}"
         if key not in cls._shared:
-            settings = get_settings()
             cls._shared[key] = cls(
                 get_cr(),
                 get_store(),
                 AsyncOpenAI(api_key=settings.OPENAI_API_KEY),
                 model=model,
+                planner_model=settings.JUDGE_PLANNER_MODEL or PLANNER_MODEL,
                 reasoning_effort=effort,
             )
         return cls._shared[key]
@@ -500,18 +502,45 @@ class Judge:
         return cites, sorted(set(invented))
 
     # ── entry point ─────────────────────────────────────────────────────
-    async def answer(self, question: str, history: list[dict] | None = None) -> JudgeResult:
+    async def answer(
+        self,
+        question: str,
+        history: list[dict] | None = None,
+        on_stage: Callable[[str, dict], Awaitable[None]] | None = None,
+    ) -> JudgeResult:
+        """Answer one question. `history` is prior turns as {role, content}; `on_stage` reports progress."""
         history = history or []
+
+        async def stage(name: str, data: dict | None = None) -> None:
+            if on_stage is not None:
+                try:
+                    await on_stage(name, data or {})
+                except Exception:  # progress reporting must never break a ruling
+                    pass
+
         t0 = time.monotonic()
+        await stage("reading")
         plan = await self.plan(question, history)
         t_plan = time.monotonic()
+        await stage("gathering", {"cards": plan.get("cards", [])})
         cards, rule_ids, gtrace = await self.gather(question, plan)
         t_gather = time.monotonic()
+        await stage(
+            "ruling",
+            {
+                "cards": [
+                    asdict(CardRef(c.name, c.mana_cost, c.type_line, c.oracle_text, c.image, c.scryfall_uri))
+                    for c in cards
+                ],
+                "rules": len(rule_ids),
+            },
+        )
         context = self._context(cards, rule_ids)
         out = await self.reason(question, history, context, self.reasoning_effort)
         cites, invented = self.verify(out, rule_ids)
         passes = 1
         if invented or out.get("confidence") == "low":
+            await stage("double-checking")
             # second look with more effort; keep it if it is at least as confident and clean
             out2 = await self.reason(question, history, context, "high")
             cites2, invented2 = self.verify(out2, rule_ids)

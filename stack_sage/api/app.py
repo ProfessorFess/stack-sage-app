@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 
 from stack_sage.api.middleware.logging import RequestLoggingMiddleware
 from stack_sage.api.middleware.rate_limit import RateLimitMiddleware
-from stack_sage.api.routers import auth, cards, chat, conversations, decks, health, users
+from stack_sage.api.routers import auth, cards, chat, conversations, decks, health, judge, users
 from stack_sage.core.logging import configure_logging, get_logger
 from stack_sage.exceptions import StackSageError
 
@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Stack Sage",
-    description="MTG AI companion — rules judge, card search, deck builder, meta analyst",
+    description="Magic: The Gathering rules judge, card search and deck tools",
     version="0.1.0",
     lifespan=lifespan,
 )
@@ -62,5 +62,6 @@ app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(conversations.router)
 app.include_router(chat.router)
+app.include_router(judge.router)
 app.include_router(decks.router)
 app.include_router(cards.router)
