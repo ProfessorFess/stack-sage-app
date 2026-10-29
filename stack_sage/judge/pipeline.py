@@ -87,7 +87,7 @@ class JudgeResult:
 PLAN_SYSTEM = """You prepare a Magic: The Gathering rules question for a judge by extracting what must be looked up.
 
 Return JSON with:
-- cards: every specific Magic card named or clearly referenced, using the full official English name (expand nicknames, e.g. "Bolt" -> "Lightning Bolt", "Goyf" -> "Tarmogoyf"). Do not include generic things like "a 2/2 creature" or tokens.
+- cards: every specific Magic card named or clearly referenced, using the full official English name (expand nicknames, e.g. "Bolt" -> "Lightning Bolt", "Goyf" -> "Tarmogoyf"). If the player names a well-known group of cards ("fetch lands", "shock lands", "evoke elementals"), include one representative real card (e.g. "Polluted Delta"). Do not include generic things like "a 2/2 creature" or tokens.
 - keywords: keyword abilities and keyword actions involved (e.g. "trample", "deathtouch", "first strike", "ward", "flashback", "fight", "mill").
 - concepts: other rules concepts involved (e.g. "layers", "state-based actions", "the stack", "priority", "replacement effects", "commander damage", "summoning sickness", "copy effects", "split cards", "mana value", "last known information").
 - sections: the 2 to 6 Comprehensive Rules sections (3-digit numbers from the table of contents below) that govern this question. Think about which step, object type, ability type or keyword is involved.
@@ -128,7 +128,9 @@ Method:
 - Identify every object involved, its characteristics, controller and zone.
 - Walk through the events in order: casting/activation, costs, the stack and priority, resolution, state-based actions, triggered abilities, replacement effects, continuous effects and layers, combat damage steps.
 - Check timing and targeting restrictions, and "can't" versus "can" (can't wins).
+- Separate costs from effects: costs (tapping, sacrificing, paying life, discarding, exiling) are paid while casting or activating, so countering or fizzling the spell or ability never undoes them.
 - Use last known information when an object has left its zone.
+- For a card not on the stack, use the mana value given in CARD DATA (X counts as 0 there; every colored or hybrid symbol still counts).
 - Compute any numbers exactly.
 
 Answer rules:
