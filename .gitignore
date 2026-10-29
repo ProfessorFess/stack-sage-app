@@ -52,3 +52,6 @@ pnpm-debug.log*
 
 # Private Claude instructions
 CLAUDE.local.md
+
+# overnight job runner (local only)
+.overnight/
