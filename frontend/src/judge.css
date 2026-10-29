@@ -327,6 +327,14 @@
   font: 400 0.9688rem/1.65 var(--j-serif);
   color: hsl(var(--j-paper) / 0.92);
 }
+.rule-quote {
+  color: inherit;
+  background: hsl(var(--j-rule) / 0.22);
+  border-radius: 3px;
+  padding: 0 0.1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
 .rule-panel-text.muted { color: hsl(var(--j-ink-soft)); font-family: var(--j-sans); }
 
 .rule-panel-subs {

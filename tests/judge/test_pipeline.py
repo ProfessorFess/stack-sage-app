@@ -145,3 +145,37 @@ def test_concept_matching_uses_stems():
     assert "509.1" in _concept_rules("declaring blockers")
     assert "613.1" in _concept_rules("Layers")
     assert "608.2g" in _concept_rules("casting during resolution")
+
+
+async def test_wrong_quote_triggers_retry_with_feedback(cr, cards):
+    wrong = _ruling(citations=[{"rule": "305.7", "quote": "lands can never be Mountains", "why": "x"}])
+    right = _ruling(
+        citations=[{"rule": "305.7", "quote": "the land no longer has its old land type", "why": "sets land type"}]
+    )
+    judge, client = make_judge(cr, cards, [_completion(PLAN), _completion(wrong), _completion(right)])
+    res = await judge.answer("Blood Moon and Urborg?")
+    assert len(client.requests) == 3
+    feedback = client.requests[2]["messages"][-1]["content"]
+    assert "does not appear in rule 305.7" in feedback
+    assert [c.rule for c in res.citations] == ["305.7"]
+    assert res.citations[0].quote.startswith("the land no longer")
+    assert res.trace["citation_problems"] == []
+
+
+async def test_citation_outside_context_is_dropped(cr, cards):
+    # 903.8 (commander tax) is a real rule but isn't retrieved for a Blood Moon question
+    off = _ruling(citations=[{"rule": "903.8", "quote": "costs an additional {2}", "why": "x"}])
+    judge, _ = make_judge(cr, cards, [_completion(PLAN), _completion(off), _completion(off)])
+    res = await judge.answer("Blood Moon and Urborg?")
+    assert res.citations == []
+    assert any("903.8 was not in the excerpts" in p for p in res.trace["citation_problems"])
+
+
+def test_quote_matching_ignores_case_quotes_and_punctuation():
+    from stack_sage.judge.pipeline import _quote_in
+
+    text = "A creature or planeswalker “dies” if it is put into a graveyard from the battlefield."
+    assert _quote_in('a creature or planeswalker "dies" if it is put into a graveyard', text)
+    assert _quote_in("Put into a graveyard from the battlefield.", text)
+    assert not _quote_in("is exiled from the battlefield", text)
+    assert not _quote_in("", text)

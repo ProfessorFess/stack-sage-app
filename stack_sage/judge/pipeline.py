@@ -56,6 +56,7 @@ class Citation:
     rule: str
     text: str
     why: str = ""
+    quote: str = ""
 
 
 @dataclass
@@ -139,7 +140,7 @@ Answer rules:
 - Make sure the verdict answers the question exactly as the player phrased it. "Does X stop Y?" is answered "Yes" if Y is stopped. Re-read the question before committing, and make sure the ruling and explanation agree.
 - If something can't happen by default but there's a standard, legal way a player can make it happen (responding to a trigger, flickering, holding priority, a specific card type), give the default answer and then name that way.
 - If the outcome genuinely depends on something the player didn't say (which card, what state), set needs_clarification and ask one short, specific question. Don't ask for clarification when a reasonable default reading exists; instead answer and state the assumption.
-- Cite the specific rules that decide the question, using only rule numbers that appear in the COMPREHENSIVE RULES section. Never invent rule numbers or rule text.
+- Cite the specific rules that decide the question, using only rule numbers that appear in the COMPREHENSIVE RULES or CORE RULES excerpts. For each, copy a short exact quote from that rule's text that supports your point. Never invent rule numbers or rule text.
 - Keep the explanation short and concrete: the steps that decide the outcome, in order.
 - confidence: "high" if the rules clearly decide it, "medium" if it relies on rules not shown or an interpretation, "low" if you are unsure."""
 
@@ -161,9 +162,13 @@ JUDGE_SCHEMA = {
                     "additionalProperties": False,
                     "properties": {
                         "rule": {"type": "string", "description": "A rule number from the provided excerpts, e.g. 702.19b"},
+                        "quote": {
+                            "type": "string",
+                            "description": "5 to 25 consecutive words copied exactly from that rule's text in the excerpts, supporting the point. No ellipses.",
+                        },
                         "why": {"type": "string", "description": "What this rule establishes, in a few words."},
                     },
-                    "required": ["rule", "why"],
+                    "required": ["rule", "quote", "why"],
                 },
             },
             "assumptions": {"type": "array", "items": {"type": "string"}},
@@ -559,13 +564,24 @@ class Judge:
         parts += [self.cr.doc_text(g) for g in gloss]
         return "\n".join(parts)
 
-    async def reason(self, question: str, history: list[dict], context: str, effort: str) -> dict:
+    async def reason(
+        self, question: str, history: list[dict], context: str, effort: str, feedback: list[str] | None = None
+    ) -> dict:
         system = JUDGE_SYSTEM.format(cr_date=self.cr.effective_date)
         system += "\n\nCORE RULES (always apply; part of the COMPREHENSIVE RULES excerpts)\n" + self.core_block
         messages = [{"role": "system", "content": system}]
         for m in history[-6:]:
             messages.append({"role": m["role"], "content": m["content"]})
         messages.append({"role": "user", "content": f"{context}\n\nQUESTION\n{question}"})
+        if feedback:
+            messages.append(
+                {
+                    "role": "user",
+                    "content": "Your previous answer had citation problems:\n- "
+                    + "\n- ".join(feedback)
+                    + "\nAnswer again. Cite only rules from the excerpts, with quotes copied exactly from them.",
+                }
+            )
         kwargs: dict = {
             "model": self.model,
             "messages": messages,
@@ -591,10 +607,17 @@ class Judge:
         raise JudgeUnavailable(f"The judge couldn't produce a valid answer: {last_exc}")
 
     # ── stage 4 ─────────────────────────────────────────────────────────
-    def verify(self, out: dict, rule_ids: list[str]) -> tuple[list[Citation], list[str]]:
-        """Keep only real rule numbers; return citations with their text, plus any invented numbers."""
-        provided = set(rule_ids)
-        cites, invented = [], []
+    def verify(self, out: dict, rule_ids: list[str]) -> tuple[list[Citation], list[str], list[str]]:
+        """Check every citation against the rules text.
+
+        Returns (citations that check out, invented rule numbers, problems). A citation
+        checks out if the rule exists, was in the judge's context (core block or
+        retrieved), and its quote really appears in that rule.
+        """
+        provided = set(rule_ids) | set(self.core_ids)
+        cites: list[Citation] = []
+        invented: list[str] = []
+        problems: list[str] = []
         seen = set()
         for c in out.get("citations", []):
             n = self.cr.normalize(c.get("rule", ""))
@@ -602,17 +625,26 @@ class Judge:
             n = m.group(1) if m else n
             if not self.cr.exists(n):
                 invented.append(n)
+                problems.append(f"{n} is not a rule in the Comprehensive Rules")
                 continue
             if n in seen:
                 continue
             seen.add(n)
             rule = self.cr.get(n)
-            cites.append(Citation(rule=n, text=rule.full if rule else self.cr.format(n), why=c.get("why", "")))
+            text = rule.full if rule else self.cr.format(n)
+            quote = (c.get("quote") or "").strip()
+            if n not in provided:
+                problems.append(f"{n} was not in the excerpts you were given; cite only rules shown to you")
+                continue
+            if quote and not _quote_in(quote, text):
+                problems.append(f'the quote given for {n} ("{quote[:80]}") does not appear in rule {n}')
+                continue
+            cites.append(Citation(rule=n, text=text, why=c.get("why", ""), quote=quote))
         for n in _RULE_NUM.findall(out.get("ruling", "") + " " + out.get("explanation", "")):
             if not self.cr.exists(n):
                 invented.append(n)
-        del provided
-        return cites, sorted(set(invented))
+                problems.append(f"{n} (mentioned in the answer) is not a rule in the Comprehensive Rules")
+        return cites, sorted(set(invented)), list(dict.fromkeys(problems))
 
     # ── entry point ─────────────────────────────────────────────────────
     async def answer(
@@ -650,17 +682,26 @@ class Judge:
         )
         context = self._context(cards, rule_ids)
         out = await self.reason(question, history, context, self.reasoning_effort)
-        cites, invented = self.verify(out, rule_ids)
+        cites, invented, problems = self.verify(out, rule_ids)
         passes = 1
-        if invented or out.get("confidence") == "low":
+        first_problems = list(problems)
+        if problems:
+            # citation problems: one retry at the same effort, told exactly what was wrong
+            await stage("double-checking")
+            out2 = await self.reason(question, history, context, self.reasoning_effort, feedback=problems)
+            cites2, invented2, problems2 = self.verify(out2, rule_ids)
+            passes += 1
+            if len(problems2) <= len(problems):
+                out, cites, invented, problems = out2, cites2, invented2, problems2
+        if out.get("confidence") == "low":
             await stage("double-checking")
             # second look with more effort; keep it if it is at least as confident and clean
             out2 = await self.reason(question, history, context, "high")
-            cites2, invented2 = self.verify(out2, rule_ids)
-            passes = 2
+            cites2, invented2, problems2 = self.verify(out2, rule_ids)
+            passes += 1
             rank = {"high": 2, "medium": 1, "low": 0}
             if not invented2 and rank.get(out2.get("confidence"), 0) >= rank.get(out.get("confidence"), 0):
-                out, cites, invented = out2, cites2, invented2
+                out, cites, invented, problems = out2, cites2, invented2, problems2
         if invented:
             out["explanation"] = _strip_numbers(out.get("explanation", ""), invented)
             out["ruling"] = _strip_numbers(out.get("ruling", ""), invented)
@@ -681,6 +722,8 @@ class Judge:
                 **gtrace,
                 "rules": rule_ids,
                 "invented_citations": invented,
+                "citation_problems": problems,
+                "first_pass_citation_problems": first_problems,
                 "passes": passes,
                 "timing_s": {
                     "plan": round(t_plan - t0, 2),
@@ -691,6 +734,21 @@ class Judge:
                 "effort": self.reasoning_effort,
             },
         )
+
+
+_QUOTE_NORM = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "—": "-", "–": "-"})
+
+
+def _norm_text(s: str) -> str:
+    s = s.translate(_QUOTE_NORM).lower()
+    s = re.sub(r"[^a-z0-9{}/+\-' ]+", " ", s)
+    return " ".join(s.split())
+
+
+def _quote_in(quote: str, text: str) -> bool:
+    """Does the quote appear in the rule text, ignoring case, punctuation and curly quotes?"""
+    q = _norm_text(quote.strip(" .\"'"))
+    return bool(q) and q in _norm_text(text)
 
 
 def _rule_sort_key(r: str) -> tuple:

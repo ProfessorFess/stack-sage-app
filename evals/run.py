@@ -309,6 +309,14 @@ async def main(opts: dict) -> None:
         "accuracy": round(correct / n, 4) if n else 0,
         "by_category": {k: f"{v[0]}/{v[1]}" for k, v in sorted(by_cat.items())},
         "bad_citation_items": sum(1 for r in results if r["bad_citations"]),
+        "citations_per_answer": round(sum(len(r["answer"]["citations"]) for r in results) / n, 2) if n else 0,
+        "answers_with_citation_problems_first_pass": sum(
+            1 for r in results if (r["answer"].get("trace") or {}).get("first_pass_citation_problems")
+        ),
+        "answers_with_citation_problems_final": sum(
+            1 for r in results if (r["answer"].get("trace") or {}).get("citation_problems")
+        ),
+        "avg_passes": round(sum((r["answer"].get("trace") or {}).get("passes", 1) for r in results) / n, 2) if n else 0,
         "errors": sum(1 for r in results if r["error"]),
         "cost_usd": round(sum(r["total_cost_usd"] for r in results), 4),
         "bot_cost_per_q": round(sum(r["bot_cost_usd"] for r in results) / n, 5) if n else 0,

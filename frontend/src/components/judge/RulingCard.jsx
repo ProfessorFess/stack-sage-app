@@ -26,7 +26,13 @@ export default function RulingCard({ ruling }) {
             <RichText text={ruling.ruling} cards={cards} onRule={setOpenRule} activeRule={openRule} />
           </div>
         )}
-        {openRule && <RulePanel number={openRule} onClose={() => setOpenRule(null)} />}
+        {openRule && (
+          <RulePanel
+            number={openRule}
+            quote={citations.find((c) => c.rule === openRule)?.quote}
+            onClose={() => setOpenRule(null)}
+          />
+        )}
       </article>
     )
   }
@@ -43,7 +49,13 @@ export default function RulingCard({ ruling }) {
         </div>
       )}
 
-      {openRule && <RulePanel number={openRule} onClose={() => setOpenRule(null)} />}
+      {openRule && (
+        <RulePanel
+          number={openRule}
+          quote={citations.find((c) => c.rule === openRule)?.quote}
+          onClose={() => setOpenRule(null)}
+        />
+      )}
 
       {ruling.assumptions?.length > 0 && (
         <p className="assumptions">
@@ -120,7 +132,23 @@ function sum(t) {
   return Object.values(t || {}).reduce((a, b) => a + (Number(b) || 0), 0)
 }
 
-function RulePanel({ number, onClose }) {
+// Highlight the part of the rule the ruling relies on (matching ignores curly quotes and case).
+function Highlighted({ text, quote }) {
+  if (!quote) return text
+  const fold = (s) => s.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').toLowerCase()
+  const q = fold(quote).replace(/^[\s."']+|[\s."']+$/g, '')
+  const at = q ? fold(text).indexOf(q) : -1
+  if (at < 0) return text
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark className="rule-quote">{text.slice(at, at + q.length)}</mark>
+      {text.slice(at + q.length)}
+    </>
+  )
+}
+
+function RulePanel({ number, quote, onClose }) {
   const [state, setState] = useState({ loading: true })
 
   useEffect(() => {
@@ -146,7 +174,9 @@ function RulePanel({ number, onClose }) {
       {state.error && <p className="rule-panel-text muted">Rule {number} isn't in the current Comprehensive Rules.</p>}
       {state.rule && (
         <>
-          <p className="rule-panel-text">{state.rule.text}</p>
+          <p className="rule-panel-text">
+            <Highlighted text={state.rule.text} quote={quote} />
+          </p>
           {state.rule.subrules?.length > 0 && (
             <ul className="rule-panel-subs">
               {state.rule.subrules.slice(0, 8).map((s) => (
