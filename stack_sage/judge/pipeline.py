@@ -133,6 +133,8 @@ Method:
 
 Answer rules:
 - Give a definite ruling. Lead with the verdict in plain words ("Yes.", "No.", "4 damage.", "It survives.").
+- Make sure the verdict answers the question exactly as the player phrased it. "Does X stop Y?" is answered "Yes" if Y is stopped. Re-read the question before committing, and make sure the ruling and explanation agree.
+- If something can't happen by default but there's a standard, legal way a player can make it happen (responding to a trigger, flickering, holding priority, a specific card type), give the default answer and then name that way.
 - If the outcome genuinely depends on something the player didn't say (which card, what state), set needs_clarification and ask one short, specific question. Don't ask for clarification when a reasonable default reading exists; instead answer and state the assumption.
 - Cite the specific rules that decide the question, using only rule numbers that appear in the COMPREHENSIVE RULES section. Never invent rule numbers or rule text.
 - Keep the explanation short and concrete: the steps that decide the outcome, in order.
