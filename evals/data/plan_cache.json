@@ -1,0 +1,4852 @@
+{
+ "1b00f934e77a": {
+  "A 1/4 creature gets +2/+0 until end of turn, then an effect switches its power and toughness. What is it?": {
+   "cards": [],
+   "concepts": [
+    "layers",
+    "continuous effects",
+    "power and toughness modification",
+    "switching power and toughness"
+   ],
+   "keywords": [
+    "until end of turn"
+   ],
+   "queries": [
+    "how to apply multiple continuous effects modifying power and toughness",
+    "order of applying continuous effects on power and toughness",
+    "switching power and toughness effect interaction with other power/toughness modifications",
+    "layers for power and toughness modifications"
+   ],
+   "rules": [
+    "611.1",
+    "611.2",
+    "611.3",
+    "611.4",
+    "613.1",
+    "613.4"
+   ],
+   "sections": [
+    "611",
+    "613"
+   ]
+  },
+  "A triggered ability needs a target but there's no legal target. What happens?": {
+   "cards": [],
+   "concepts": [
+    "the stack",
+    "priority",
+    "illegal targets",
+    "replacement effects"
+   ],
+   "keywords": [
+    "triggered ability",
+    "target"
+   ],
+   "queries": [
+    "what happens if a triggered ability has no legal targets",
+    "can a triggered ability be put on the stack without legal targets",
+    "what happens when a triggered ability's target becomes illegal",
+    "when does a triggered ability get removed from the stack due to no legal targets"
+   ],
+   "rules": [
+    "113.3",
+    "115.3",
+    "608.2b",
+    "608.2c"
+   ],
+   "sections": [
+    "113",
+    "115",
+    "405",
+    "608"
+   ]
+  },
+  "After I cast a spell, can I cast another instant before my opponent gets a chance to respond?": {
+   "cards": [],
+   "concepts": [
+    "the stack",
+    "priority"
+   ],
+   "keywords": [
+    "instant",
+    "cast"
+   ],
+   "queries": [
+    "When does a player receive priority after casting a spell?",
+    "Can a player cast multiple instants in a row without passing priority?",
+    "What happens after a player casts a spell on the stack?",
+    "How does priority pass between players during spell casting?"
+   ],
+   "rules": [
+    "117.3",
+    "117.4",
+    "117.5",
+    "601.2"
+   ],
+   "sections": [
+    "117",
+    "601"
+   ]
+  },
+  "After combat damage is dealt, do players get priority in the combat damage step before moving on?": {
+   "cards": [],
+   "concepts": [
+    "combat damage step",
+    "priority",
+    "turn structure",
+    "state-based actions"
+   ],
+   "keywords": [
+    "priority",
+    "combat damage"
+   ],
+   "queries": [
+    "When do players receive priority during the combat damage step?",
+    "Do players get priority after combat damage is dealt?",
+    "What happens after combat damage is assigned and dealt?",
+    "Are state-based actions checked before moving on from the combat damage step?"
+   ],
+   "rules": [
+    "506.4",
+    "510.4",
+    "117.4",
+    "704.5"
+   ],
+   "sections": [
+    "506",
+    "510",
+    "117",
+    "704"
+   ]
+  },
+  "Are the copies made by storm 'cast'? Would they trigger my prowess?": {
+   "cards": [
+    "Storm"
+   ],
+   "concepts": [
+    "copy effects",
+    "triggered abilities"
+   ],
+   "keywords": [
+    "cast",
+    "prowess"
+   ],
+   "queries": [
+    "Are copies of spells considered cast?",
+    "Does casting a copy of a spell trigger prowess?",
+    "How does storm create copies of spells?",
+    "When does prowess trigger on casting spells?"
+   ],
+   "rules": [
+    "707.3",
+    "113.3",
+    "702.35",
+    "701.12"
+   ],
+   "sections": [
+    "113",
+    "701",
+    "702",
+    "707"
+   ]
+  },
+  "Blood Artist and three other creatures die at the same time to a board wipe. How many times does Blood Artist trigger?": {
+   "cards": [
+    "Blood Artist"
+   ],
+   "concepts": [
+    "state-based actions",
+    "simultaneous events",
+    "triggered abilities"
+   ],
+   "keywords": [
+    "triggered abilities"
+   ],
+   "queries": [
+    "how many times does Blood Artist trigger when multiple creatures die simultaneously",
+    "interaction of multiple triggered abilities from the same source",
+    "state-based actions and simultaneous creature deaths",
+    "triggered abilities on simultaneous events"
+   ],
+   "rules": [
+    "704.5",
+    "704.5f",
+    "704.5g",
+    "704.5h",
+    "704.5j"
+   ],
+   "sections": [
+    "704",
+    "705"
+   ]
+  },
+  "Blood Moon is on the battlefield with Urborg, Tomb of Yawgmoth. Are all lands Swamps?": {
+   "cards": [
+    "Blood Moon",
+    "Urborg, Tomb of Yawgmoth"
+   ],
+   "concepts": [
+    "continuous effects",
+    "land types",
+    "layer system",
+    "interaction of continuous effects"
+   ],
+   "keywords": [
+    ""
+   ],
+   "queries": [
+    "interaction of Blood Moon and Urborg, Tomb of Yawgmoth",
+    "are lands Swamps under Urborg effect",
+    "does Blood Moon change land types",
+    "layer system for continuous effects on lands"
+   ],
+   "rules": [
+    "110.1",
+    "611.1",
+    "613.3"
+   ],
+   "sections": [
+    "110",
+    "611",
+    "613"
+   ]
+  },
+  "Both players go to 0 life at the same time. Who wins?": {
+   "cards": [],
+   "concepts": [
+    "life total",
+    "state-based actions",
+    "simultaneous life loss",
+    "game loss conditions"
+   ],
+   "keywords": [],
+   "queries": [
+    "what happens when a player's life total is 0 or less",
+    "state-based actions and simultaneous life loss",
+    "who wins if both players reach 0 life simultaneously",
+    "game loss conditions when multiple players lose simultaneously"
+   ],
+   "rules": [
+    "119.3",
+    "704.5f"
+   ],
+   "sections": [
+    "119",
+    "704"
+   ]
+  },
+  "Both players have abilities that trigger at the same time. Whose resolves first?": {
+   "cards": [],
+   "concepts": [
+    "the stack",
+    "priority",
+    "active player",
+    "nonactive player",
+    "turn order"
+   ],
+   "keywords": [
+    "triggered abilities"
+   ],
+   "queries": [
+    "how to order triggered abilities that trigger simultaneously",
+    "who controls the stack when multiple triggered abilities trigger at the same time",
+    "priority rules for triggered abilities",
+    "order of resolving triggered abilities"
+   ],
+   "rules": [
+    "113.1",
+    "405.3",
+    "117.4"
+   ],
+   "sections": [
+    "113",
+    "405",
+    "117"
+   ]
+  },
+  "Can Counterspell counter a triggered ability?": {
+   "cards": [
+    "Counterspell"
+   ],
+   "concepts": [
+    "triggered abilities",
+    "the stack",
+    "casting spells",
+    "priority"
+   ],
+   "keywords": [
+    "counter"
+   ],
+   "queries": [
+    "Can Counterspell counter triggered abilities?",
+    "What objects can be targeted by Counterspell?",
+    "Are triggered abilities spells?",
+    "How does the stack handle triggered abilities and spells?"
+   ],
+   "rules": [
+    "113.1",
+    "113.3",
+    "405.1",
+    "601.2",
+    "603.1",
+    "117.4"
+   ],
+   "sections": [
+    "113",
+    "405",
+    "601",
+    "603",
+    "117"
+   ]
+  },
+  "Can I Stifle my opponent's fetch land ability?": {
+   "cards": [
+    "Fetch land"
+   ],
+   "concepts": [
+    "the stack",
+    "activated abilities",
+    "countering abilities"
+   ],
+   "keywords": [
+    "stifle",
+    "activated ability"
+   ],
+   "queries": [
+    "Can Stifle counter activated abilities?",
+    "Are fetch land abilities activated abilities?",
+    "How does Stifle interact with activated abilities?",
+    "Can you counter land abilities with Stifle?"
+   ],
+   "rules": [
+    "113.1",
+    "113.3",
+    "608.2b",
+    "405.2"
+   ],
+   "sections": [
+    "113",
+    "405",
+    "608"
+   ]
+  },
+  "Can I activate my planeswalker's loyalty ability in response to my opponent's spell?": {
+   "cards": [],
+   "concepts": [
+    "the stack",
+    "priority",
+    "timing"
+   ],
+   "keywords": [
+    "loyalty ability",
+    "activated ability"
+   ],
+   "queries": [
+    "when can loyalty abilities be activated",
+    "timing for activated abilities",
+    "priority and the stack interaction"
+   ],
+   "rules": [
+    "606.3",
+    "117.4",
+    "405.1"
+   ],
+   "sections": [
+    "606",
+    "117",
+    "405"
+   ]
+  },
+  "Can I activate ninjutsu during the declare attackers step?": {
+   "cards": [],
+   "concepts": [
+    "timing",
+    "priority",
+    "activated abilities",
+    "combat phase",
+    "steps of a turn"
+   ],
+   "keywords": [
+    "ninjutsu",
+    "declare attackers step"
+   ],
+   "queries": [
+    "when can activated abilities be activated",
+    "can ninjutsu be activated during declare attackers step",
+    "timing restrictions on ninjutsu",
+    "priority during declare attackers step"
+   ],
+   "rules": [
+    "117.2",
+    "117.3",
+    "506.1",
+    "508.1",
+    "602.2"
+   ],
+   "sections": [
+    "117",
+    "506",
+    "508"
+   ]
+  },
+  "Can I cast Counterspell targeting Carnage Tyrant?": {
+   "cards": [
+    "Counterspell",
+    "Carnage Tyrant"
+   ],
+   "concepts": [
+    "casting spells",
+    "targeting",
+    "the stack",
+    "spell types"
+   ],
+   "keywords": [
+    "counter"
+   ],
+   "queries": [
+    "Can I cast Counterspell targeting a creature spell?",
+    "What are the legal targets for Counterspell?",
+    "Does Carnage Tyrant have any protection or restriction from being targeted?",
+    "How does the stack handle countering spells?"
+   ],
+   "rules": [
+    "601.2",
+    "115.1",
+    "112.2",
+    "405.3"
+   ],
+   "sections": [
+    "601",
+    "115",
+    "112",
+    "405"
+   ]
+  },
+  "Can I cast a sorcery while my opponent's spell is on the stack?": {
+   "cards": [],
+   "concepts": [
+    "the stack",
+    "priority"
+   ],
+   "keywords": [
+    "sorcery"
+   ],
+   "queries": [
+    "when can I cast a sorcery",
+    "casting spells on the stack",
+    "priority and casting sorceries",
+    "casting restrictions for sorceries"
+   ],
+   "rules": [
+    "112.2",
+    "117.3",
+    "117.4"
+   ],
+   "sections": [
+    "112",
+    "117"
+   ]
+  },
+  "Can I cast a spell using two alternative costs at once, like evoke and 'without paying its mana cost'?": {
+   "cards": [],
+   "concepts": [
+    "casting spells",
+    "alternative costs",
+    "replacement effects",
+    "the stack"
+   ],
+   "keywords": [
+    "evoke",
+    "alternative cost"
+   ],
+   "queries": [
+    "Can a spell be cast using two alternative costs simultaneously?",
+    "How do replacement effects interact when choosing alternative costs?",
+    "What are the rules for casting a spell without paying its mana cost?",
+    "How does evoke as an alternative cost work when casting a spell?"
+   ],
+   "rules": [
+    "601.2",
+    "601.2a",
+    "601.2b",
+    "601.2c",
+    "601.2d",
+    "601.2e",
+    "601.2f",
+    "601.2g",
+    "601.2h",
+    "614.1"
+   ],
+   "sections": [
+    "601",
+    "602",
+    "608",
+    "614"
+   ]
+  },
+  "Can I control two different Jace planeswalkers at the same time?": {
+   "cards": [
+    "Jace, the Mind Sculptor",
+    "Jace, Architect of Thought",
+    "Jace, Vryn's Prodigy",
+    "Jace Beleren",
+    "Jace, Cunning Castaway",
+    "Jace, Unraveler of Secrets",
+    "Jace, Wielder of Mysteries"
+   ],
+   "concepts": [
+    "planeswalker uniqueness rule",
+    "control",
+    "legend rule"
+   ],
+   "keywords": [
+    "planeswalker"
+   ],
+   "queries": [
+    "Can a player control two different planeswalkers with the same subtype?",
+    "How does the planeswalker uniqueness rule apply to different planeswalkers named Jace?",
+    "Can a player control multiple planeswalkers with different names?",
+    "What happens if a player controls two planeswalkers with the same name?"
+   ],
+   "rules": [
+    "704.5k",
+    "704.5m",
+    "722.3",
+    "114.3"
+   ],
+   "sections": [
+    "306",
+    "722"
+   ]
+  },
+  "Can I crew a Vehicle with a creature I cast this turn? Can the Vehicle attack if it also came out this turn?": {
+   "cards": [
+    "Vehicle"
+   ],
+   "concepts": [
+    "summoning sickness",
+    "tapping",
+    "attacking",
+    "timing and priority"
+   ],
+   "keywords": [
+    "crew",
+    "summoning sickness"
+   ],
+   "queries": [
+    "Can a creature that was cast this turn crew a Vehicle?",
+    "Does summoning sickness prevent a creature from crewing a Vehicle?",
+    "Can a Vehicle attack the turn it enters the battlefield?",
+    "What are the timing restrictions for crewing a Vehicle?"
+   ],
+   "rules": [
+    "110.4",
+    "117.3",
+    "506.1",
+    "506.3",
+    "601.2"
+   ],
+   "sections": [
+    "110",
+    "117",
+    "506",
+    "601"
+   ]
+  },
+  "Can I do that in response?": {
+   "cards": [],
+   "concepts": [
+    "the stack",
+    "priority",
+    "timing"
+   ],
+   "keywords": [
+    "response"
+   ],
+   "queries": [
+    "when can a player cast a spell or activate an ability in response",
+    "how does priority pass between players",
+    "what is the definition of 'in response' in Magic rules",
+    "how does the stack handle responses"
+   ],
+   "rules": [
+    "117.1",
+    "117.2",
+    "405.1",
+    "405.2"
+   ],
+   "sections": [
+    "117",
+    "405"
+   ]
+  },
+  "Can I equip at instant speed, or equip my opponent's creature?": {
+   "cards": [],
+   "concepts": [
+    "activated abilities",
+    "timing restrictions",
+    "control of permanents"
+   ],
+   "keywords": [
+    "equip",
+    "instant speed"
+   ],
+   "queries": [
+    "When can I activate equip abilities?",
+    "Can I activate equip abilities on creatures I don't control?",
+    "Are equip abilities instant speed?",
+    "Who controls an equip ability?"
+   ],
+   "rules": [
+    "602.2b",
+    "117.2",
+    "113.3"
+   ],
+   "sections": [
+    "113",
+    "117",
+    "602"
+   ]
+  },
+  "Can I ever cast an instant during the cleanup step?": {
+   "cards": [],
+   "concepts": [
+    "timing",
+    "priority",
+    "phases and steps",
+    "casting spells"
+   ],
+   "keywords": [
+    "instant",
+    "cleanup step"
+   ],
+   "queries": [
+    "when can you cast an instant",
+    "casting spells during the cleanup step",
+    "priority during the cleanup step",
+    "actions allowed in the cleanup step"
+   ],
+   "rules": [
+    "117.2",
+    "117.3",
+    "514.1",
+    "514.2",
+    "117.4"
+   ],
+   "sections": [
+    "117",
+    "514",
+    "514",
+    "514"
+   ]
+  },
+  "Can I pay 2 life for something when I'm at 1 life?": {
+   "cards": [],
+   "concepts": [
+    "life total",
+    "state-based actions",
+    "priority"
+   ],
+   "keywords": [
+    "pay life"
+   ],
+   "queries": [
+    "Can a player pay life if it would reduce their life total to 0 or less?",
+    "What happens if a player has 1 life and tries to pay 2 life?",
+    "Are there restrictions on paying life as a cost or effect?",
+    "When is a player eliminated due to life total?"
+   ],
+   "rules": [
+    "119.1",
+    "119.2",
+    "117.3",
+    "704.5k"
+   ],
+   "sections": [
+    "119",
+    "117",
+    "704"
+   ]
+  },
+  "Can I respond to Cyclonic Rift's overload by sacrificing my creatures for value?": {
+   "cards": [
+    "Cyclonic Rift"
+   ],
+   "concepts": [
+    "the stack",
+    "priority",
+    "triggered abilities",
+    "replacement effects"
+   ],
+   "keywords": [
+    "overload",
+    "sacrifice"
+   ],
+   "queries": [
+    "Can I respond to a spell with overload?",
+    "When does overload change the spell's text?",
+    "Can I sacrifice creatures in response to Cyclonic Rift's overload?",
+    "How does priority work when casting spells with overload?"
+   ],
+   "rules": [
+    "112.6",
+    "113.3",
+    "115.1",
+    "117.3",
+    "614.3"
+   ],
+   "sections": [
+    "112",
+    "113",
+    "115",
+    "117",
+    "614"
+   ]
+  },
+  "Can I respond when my opponent taps a land for mana?": {
+   "cards": [],
+   "concepts": [
+    "priority",
+    "the stack",
+    "mana abilities"
+   ],
+   "keywords": [
+    "mana abilities"
+   ],
+   "queries": [
+    "when does priority pass after activating a mana ability",
+    "can you respond to mana abilities",
+    "are mana abilities put on the stack",
+    "when does mana ability resolve",
+    "can you respond to a land being tapped for mana"
+   ],
+   "rules": [
+    "117.3",
+    "117.4",
+    "117.5",
+    "605.1",
+    "605.2",
+    "406.3"
+   ],
+   "sections": [
+    "117",
+    "605",
+    "406"
+   ]
+  },
+  "Can I tap a creature that came out this turn to help pay for a convoke spell?": {
+   "cards": [],
+   "concepts": [
+    "summoning sickness",
+    "casting spells",
+    "mana payment"
+   ],
+   "keywords": [
+    "convoke",
+    "tap"
+   ],
+   "queries": [
+    "can a creature with summoning sickness tap to pay convoke cost",
+    "convoke ability rules",
+    "casting spells and paying costs",
+    "summoning sickness and tapping creatures"
+   ],
+   "rules": [
+    "703.7",
+    "601.2",
+    "602.2a",
+    "110.4"
+   ],
+   "sections": [
+    "601",
+    "602",
+    "703"
+   ]
+  },
+  "Can Lightning Bolt target a planeswalker directly?": {
+   "cards": [
+    "Lightning Bolt"
+   ],
+   "concepts": [
+    "the stack",
+    "targets",
+    "planeswalker"
+   ],
+   "keywords": [
+    "target"
+   ],
+   "queries": [
+    "Can Lightning Bolt target a planeswalker?",
+    "What can Lightning Bolt target?",
+    "Are planeswalkers legal targets for Lightning Bolt?",
+    "How do targets work for spells like Lightning Bolt?"
+   ],
+   "rules": [
+    "115.1",
+    "115.2",
+    "112.2",
+    "405.3"
+   ],
+   "sections": [
+    "115",
+    "112",
+    "405"
+   ]
+  },
+  "Can Swords to Plowshares target my own creature?": {
+   "cards": [
+    "Swords to Plowshares"
+   ],
+   "concepts": [
+    "targeting",
+    "legal targets",
+    "spell casting"
+   ],
+   "keywords": [
+    "target"
+   ],
+   "queries": [
+    "Can Swords to Plowshares target a creature you control?",
+    "What are the legal targets for Swords to Plowshares?",
+    "Does Swords to Plowshares have any restriction on targeting your own creatures?"
+   ],
+   "rules": [
+    "601.2",
+    "115.1",
+    "112.2"
+   ],
+   "sections": [
+    "601",
+    "115",
+    "112"
+   ]
+  },
+  "Can Wrath of God destroy a creature with hexproof?": {
+   "cards": [
+    "Wrath of God"
+   ],
+   "concepts": [
+    "replacement effects",
+    "state-based actions",
+    "the stack",
+    "targeting"
+   ],
+   "keywords": [
+    "hexproof",
+    "destroy"
+   ],
+   "queries": [
+    "does Wrath of God target?",
+    "can Wrath of God destroy a creature with hexproof?",
+    "how does hexproof prevent spells or abilities?",
+    "interaction of destroy effects and hexproof"
+   ],
+   "rules": [
+    "110.4",
+    "112.10",
+    "113.8",
+    "115.3",
+    "614.1",
+    "704.5k"
+   ],
+   "sections": [
+    "110",
+    "112",
+    "113",
+    "114",
+    "115",
+    "614"
+   ]
+  },
+  "Can a creature I just cast this turn block?": {
+   "cards": [],
+   "concepts": [
+    "summoning sickness",
+    "timing",
+    "combat phase",
+    "priority"
+   ],
+   "keywords": [
+    "summoning sickness"
+   ],
+   "queries": [
+    "can a creature block the turn it enters the battlefield",
+    "summoning sickness and blocking",
+    "timing for declaring blockers",
+    "when does summoning sickness prevent blocking"
+   ],
+   "rules": [
+    "302.6",
+    "117.4",
+    "506.1",
+    "508.1",
+    "509.1"
+   ],
+   "sections": [
+    "117",
+    "506",
+    "508",
+    "509"
+   ]
+  },
+  "Can a creature with reach block a flyer? Can a creature without flying or reach block a flyer?": {
+   "cards": [],
+   "concepts": [
+    "blocking",
+    "creature types",
+    "combat damage"
+   ],
+   "keywords": [
+    "reach",
+    "flying",
+    "block"
+   ],
+   "queries": [
+    "Can a creature with reach block a creature with flying?",
+    "Can a creature without flying or reach block a creature with flying?",
+    "Rules for blocking creatures with flying",
+    "Interaction of reach and flying in blocking"
+   ],
+   "rules": [
+    "702.3",
+    "508.1",
+    "509.1"
+   ],
+   "sections": [
+    "702",
+    "508",
+    "509"
+   ]
+  },
+  "Can a tapped creature block?": {
+   "cards": [],
+   "concepts": [
+    "combat",
+    "declaring blockers",
+    "summoning sickness",
+    "state-based actions"
+   ],
+   "keywords": [
+    "tapped",
+    "block",
+    "blocking"
+   ],
+   "queries": [
+    "can a tapped creature block",
+    "tapped creatures and blocking",
+    "declaring blockers with tapped creatures",
+    "state-based actions and blocking"
+   ],
+   "rules": [
+    "506.2",
+    "508.1",
+    "704.5c"
+   ],
+   "sections": [
+    "506",
+    "508",
+    "704"
+   ]
+  },
+  "Can delve pay for colored mana?": {
+   "cards": [],
+   "concepts": [
+    "mana payment",
+    "color requirements",
+    "alternative costs"
+   ],
+   "keywords": [
+    "delve"
+   ],
+   "queries": [
+    "Can delve pay colored mana costs?",
+    "How does delve interact with colored mana requirements?",
+    "Are cards exiled for delve considered mana payment?",
+    "Does delve reduce generic or colored mana costs?"
+   ],
+   "rules": [
+    "118.3",
+    "601.2a",
+    "118.4"
+   ],
+   "sections": [
+    "106",
+    "118",
+    "601"
+   ]
+  },
+  "Can my opponent respond to me playing a land?": {
+   "cards": [],
+   "concepts": [
+    "priority",
+    "the stack",
+    "playing lands",
+    "turn structure"
+   ],
+   "keywords": [
+    "playing a land"
+   ],
+   "queries": [
+    "Can a player respond to another player playing a land?",
+    "When does priority pass after playing a land?",
+    "Is playing a land a spell or an ability?",
+    "Does playing a land use the stack?"
+   ],
+   "rules": [
+    "117.2",
+    "117.5",
+    "601.2b",
+    "502.4"
+   ],
+   "sections": [
+    "117",
+    "601",
+    "502"
+   ]
+  },
+  "Can one creature block a creature with menace?": {
+   "cards": [],
+   "concepts": [
+    "combat damage",
+    "blocking restrictions",
+    "combat damage assignment"
+   ],
+   "keywords": [
+    "menace",
+    "block",
+    "blocking"
+   ],
+   "queries": [
+    "how does menace affect blocking",
+    "can one creature block a creature with menace",
+    "blocking restrictions for menace",
+    "combat damage assignment with menace"
+   ],
+   "rules": [
+    "509.1",
+    "509.1a",
+    "510.1",
+    "701.11",
+    "702.11"
+   ],
+   "sections": [
+    "506",
+    "508",
+    "509",
+    "510",
+    "701",
+    "702"
+   ]
+  },
+  "Can red creatures block my creature that has protection from red? Does damage from them get through?": {
+   "cards": [],
+   "concepts": [
+    "blocking",
+    "damage",
+    "protection from color"
+   ],
+   "keywords": [
+    "protection"
+   ],
+   "queries": [
+    "Can creatures with protection from red be blocked by red creatures?",
+    "Does damage from creatures with protection from red deal damage to that creature?",
+    "How does protection from red affect blocking and damage?"
+   ],
+   "rules": [
+    "110.5",
+    "120.3",
+    "702.19"
+   ],
+   "sections": [
+    "110",
+    "120",
+    "702"
+   ]
+  },
+  "Chalice of the Void has two charge counters. My opponent casts Fireball with X=1. Is it countered?": {
+   "cards": [
+    "Chalice of the Void",
+    "Fireball"
+   ],
+   "concepts": [
+    "replacement effects",
+    "the stack",
+    "casting spells",
+    "charge counters"
+   ],
+   "keywords": [
+    "counter"
+   ],
+   "queries": [
+    "how does Chalice of the Void counter spells",
+    "interaction of replacement effects with countering spells",
+    "does Chalice of the Void counter Fireball with X=1",
+    "how do charge counters affect Chalice of the Void"
+   ],
+   "rules": [
+    "112.4",
+    "113.7",
+    "115.1",
+    "614.3"
+   ],
+   "sections": [
+    "112",
+    "113",
+    "115",
+    "614"
+   ]
+  },
+  "Clone copies another Clone that is copying Tarmogoyf. What does the second Clone become?": {
+   "cards": [
+    "Clone",
+    "Tarmogoyf"
+   ],
+   "concepts": [
+    "copy effects",
+    "layers",
+    "continuous effects"
+   ],
+   "keywords": [
+    "copy"
+   ],
+   "queries": [
+    "What happens when a Clone copies another Clone?",
+    "How do copy effects interact when one copy effect copies another copy effect?",
+    "What characteristics does a Clone have when copying a creature that is itself a copy?",
+    "How is Tarmogoyf's power and toughness determined?"
+   ],
+   "rules": [
+    "707.3",
+    "707.4",
+    "611.1",
+    "613.1"
+   ],
+   "sections": [
+    "707",
+    "611",
+    "613"
+   ]
+  },
+  "Clone copies my opponent's creature that has two +1/+1 counters and an Aura giving +2/+2. What does Clone copy?": {
+   "cards": [
+    "Clone"
+   ],
+   "concepts": [
+    "copy effects",
+    "counters",
+    "continuous effects",
+    "aura",
+    "layers"
+   ],
+   "keywords": [
+    "enchant"
+   ],
+   "queries": [
+    "what characteristics does Clone copy",
+    "interaction of copy effects and counters",
+    "interaction of copy effects and auras",
+    "layers for continuous effects from auras and counters"
+   ],
+   "rules": [
+    "110.3",
+    "122.1",
+    "113.5",
+    "611.1",
+    "613.1"
+   ],
+   "sections": [
+    "110",
+    "122",
+    "113",
+    "611",
+    "613"
+   ]
+  },
+  "Containment Priest is out. I cast Ephemerate on my creature. What happens?": {
+   "cards": [
+    "Containment Priest",
+    "Ephemerate"
+   ],
+   "concepts": [
+    "replacement effects",
+    "triggered abilities",
+    "the stack",
+    "state-based actions"
+   ],
+   "keywords": [
+    "exile",
+    "enter the battlefield",
+    "blink"
+   ],
+   "queries": [
+    "What replacement effect does Containment Priest apply when a creature would enter the battlefield?",
+    "How does Ephemerate's blink effect work with creatures?",
+    "What happens when a creature is exiled and then returned to the battlefield?",
+    "How do state-based actions handle creatures that are exiled and returned?"
+   ],
+   "rules": [
+    "110.5",
+    "112.7",
+    "113.6",
+    "405.3",
+    "704.5k"
+   ],
+   "sections": [
+    "110",
+    "112",
+    "113",
+    "405",
+    "704"
+   ]
+  },
+  "Do I get a free mulligan in a multiplayer Commander game?": {
+   "cards": [],
+   "concepts": [
+    "Commander format",
+    "multiplayer games",
+    "starting the game",
+    "mulligan rules"
+   ],
+   "keywords": [
+    "mulligan"
+   ],
+   "queries": [
+    "mulligan rules in Commander format",
+    "starting hand size in multiplayer Commander",
+    "does Commander format allow free mulligans",
+    "Commander multiplayer mulligan rules"
+   ],
+   "rules": [
+    "103.1",
+    "903.10"
+   ],
+   "sections": [
+    "903",
+    "103"
+   ]
+  },
+  "Does Leyline of Sanctity stop my opponent from making me discard with Thoughtseize?": {
+   "cards": [
+    "Leyline of Sanctity",
+    "Thoughtseize"
+   ],
+   "concepts": [
+    "replacement effects",
+    "targeting",
+    "the stack",
+    "priority"
+   ],
+   "keywords": [
+    "hexproof",
+    "discard"
+   ],
+   "queries": [
+    "Does Leyline of Sanctity's hexproof prevent Thoughtseize from targeting you?",
+    "How does hexproof interact with discard effects?",
+    "Can a spell that targets a player be cast if that player has hexproof?",
+    "Does Thoughtseize's discard effect require targeting the player?"
+   ],
+   "rules": [
+    "113.5",
+    "115.1",
+    "405.3",
+    "608.2",
+    "614.3"
+   ],
+   "sections": [
+    "113",
+    "115",
+    "405",
+    "608",
+    "614"
+   ]
+  },
+  "Does Path to Exile give me a land if I target my opponent's creature?": {
+   "cards": [
+    "Path to Exile"
+   ],
+   "concepts": [
+    "replacement effects",
+    "targeting",
+    "state-based actions"
+   ],
+   "keywords": [
+    "exile"
+   ],
+   "queries": [
+    "Path to Exile exile replacement effect",
+    "Path to Exile land search effect",
+    "targeting opponent's creature with Path to Exile"
+   ],
+   "rules": [
+    "110.3",
+    "115.1",
+    "614.1"
+   ],
+   "sections": [
+    "110",
+    "114",
+    "115",
+    "614"
+   ]
+  },
+  "Does Rest in Peace stop my Kitchen Finks from persisting?": {
+   "cards": [
+    "Rest in Peace",
+    "Kitchen Finks"
+   ],
+   "concepts": [
+    "replacement effects",
+    "state-based actions"
+   ],
+   "keywords": [
+    "persist"
+   ],
+   "queries": [
+    "interaction of Rest in Peace with persist",
+    "does Rest in Peace prevent persist",
+    "replacement effects and persist",
+    "state-based actions and persist"
+   ],
+   "rules": [
+    "114.6",
+    "704.5k",
+    "704.5m",
+    "704.5n"
+   ],
+   "sections": [
+    "110",
+    "114",
+    "704"
+   ]
+  },
+  "Does a changeling creature count as an Elf for 'Elves you control get +1/+1'?": {
+   "cards": [
+    "Changeling"
+   ],
+   "concepts": [
+    "creature types",
+    "continuous effects",
+    "static abilities",
+    "characteristic-defining abilities"
+   ],
+   "keywords": [
+    "changeling"
+   ],
+   "queries": [
+    "does changeling have all creature types",
+    "how do changelings interact with creature type-based effects",
+    "do changelings count as elves",
+    "interaction of changeling and static abilities that affect elves"
+   ],
+   "rules": [
+    "112.6",
+    "113.8",
+    "604.3",
+    "611.2"
+   ],
+   "sections": [
+    "112",
+    "113",
+    "604",
+    "611"
+   ]
+  },
+  "Does a copy of an instant made by Twincast trigger prowess?": {
+   "cards": [
+    "Twincast"
+   ],
+   "concepts": [
+    "copy effects",
+    "triggered abilities",
+    "the stack",
+    "spell casting"
+   ],
+   "keywords": [
+    "prowess",
+    "copy"
+   ],
+   "queries": [
+    "Does copying an instant spell trigger prowess?",
+    "How do copy effects interact with triggered abilities?",
+    "When does prowess trigger in relation to casting spells?",
+    "Are copied spells considered cast for triggering prowess?"
+   ],
+   "rules": [
+    "707.2",
+    "113.5",
+    "117.6",
+    "112.7"
+   ],
+   "sections": [
+    "112",
+    "113",
+    "117",
+    "707"
+   ]
+  },
+  "Does a token creature 'die' if it's destroyed, for 'whenever a creature dies' triggers?": {
+   "cards": [],
+   "concepts": [
+    "tokens",
+    "state-based actions",
+    "triggered abilities"
+   ],
+   "keywords": [
+    "dies",
+    "destroyed"
+   ],
+   "queries": [
+    "definition of 'dies'",
+    "interaction of tokens and 'dies' triggers",
+    "state-based actions removing destroyed tokens",
+    "when does a creature count as dying"
+   ],
+   "rules": [
+    "110.5",
+    "404.4",
+    "405.2",
+    "704.5k"
+   ],
+   "sections": [
+    "110",
+    "404",
+    "405",
+    "704"
+   ]
+  },
+  "Does an indestructible creature die from damage from a deathtouch creature?": {
+   "cards": [],
+   "concepts": [
+    "damage",
+    "lethal damage",
+    "state-based actions"
+   ],
+   "keywords": [
+    "indestructible",
+    "deathtouch"
+   ],
+   "queries": [
+    "does indestructible prevent lethal damage",
+    "interaction of deathtouch and indestructible",
+    "state-based actions and damage removal",
+    "does deathtouch cause death to indestructible creatures"
+   ],
+   "rules": [
+    "120.3",
+    "120.4",
+    "704.5f"
+   ],
+   "sections": [
+    "120",
+    "121",
+    "704"
+   ]
+  },
+  "Does an indestructible creature with 0 toughness die?": {
+   "cards": [],
+   "concepts": [
+    "toughness",
+    "state-based actions",
+    "lethal damage",
+    "destroy",
+    "die"
+   ],
+   "keywords": [
+    "indestructible"
+   ],
+   "queries": [
+    "Does a creature with 0 toughness die?",
+    "How does indestructible affect destruction?",
+    "What are state-based actions related to toughness?",
+    "When does a creature die due to toughness?"
+   ],
+   "rules": [
+    "704.5k",
+    "704.5m",
+    "704.5n",
+    "120.3",
+    "110.3b"
+   ],
+   "sections": [
+    "110",
+    "120",
+    "704"
+   ]
+  },
+  "Does anyone get priority during the untap step? Could I cast an instant there?": {
+   "cards": [],
+   "concepts": [
+    "priority",
+    "phases and steps",
+    "casting spells",
+    "the stack"
+   ],
+   "keywords": [
+    "priority",
+    "instant"
+   ],
+   "queries": [
+    "when do players receive priority during the untap step",
+    "can a player cast an instant spell during the untap step",
+    "does the stack exist during the untap step",
+    "when does priority pass during phases and steps"
+   ],
+   "rules": [
+    "502.2",
+    "117.4",
+    "601.2",
+    "405.1"
+   ],
+   "sections": [
+    "502",
+    "117",
+    "601",
+    "405"
+   ]
+  },
+  "Does damage on my creature go away at the end of the turn?": {
+   "cards": [],
+   "concepts": [
+    "damage",
+    "end of turn"
+   ],
+   "keywords": [
+    "damage"
+   ],
+   "queries": [
+    "when does damage on creatures wear off",
+    "does damage on creatures remove at end step",
+    "damage removal timing",
+    "end of turn damage cleanup"
+   ],
+   "rules": [
+    "120.3",
+    "120.6",
+    "512.1"
+   ],
+   "sections": [
+    "120",
+    "512"
+   ]
+  },
+  "Does deathtouch work when my creature fights another creature?": {
+   "cards": [],
+   "concepts": [
+    "combat damage",
+    "damage assignment",
+    "state-based actions"
+   ],
+   "keywords": [
+    "deathtouch",
+    "fight"
+   ],
+   "queries": [
+    "does deathtouch cause any special effect when a creature fights",
+    "interaction of deathtouch with fight keyword action",
+    "how is damage assigned when creatures fight",
+    "state-based actions and deathtouch"
+   ],
+   "rules": [
+    "120.3",
+    "120.5",
+    "701.11",
+    "702.7",
+    "704.5k"
+   ],
+   "sections": [
+    "120",
+    "701",
+    "702",
+    "704"
+   ]
+  },
+  "Does exalted trigger if I attack with two creatures?": {
+   "cards": [],
+   "concepts": [
+    "triggered abilities",
+    "combat phase",
+    "multiple attackers"
+   ],
+   "keywords": [
+    "exalted",
+    "attack"
+   ],
+   "queries": [
+    "when does exalted trigger",
+    "does exalted trigger for each attacking creature",
+    "how does exalted interact with multiple attackers",
+    "exalted triggered ability timing"
+   ],
+   "rules": [
+    "113.1",
+    "113.3",
+    "506.1",
+    "508.1"
+   ],
+   "sections": [
+    "113",
+    "506",
+    "508"
+   ]
+  },
+  "Does infect damage make a player lose life?": {
+   "cards": [],
+   "concepts": [
+    "life",
+    "damage",
+    "player"
+   ],
+   "keywords": [
+    "infect",
+    "damage"
+   ],
+   "queries": [
+    "does infect damage cause life loss",
+    "interaction of infect and life total",
+    "definition of infect damage",
+    "does damage always cause life loss"
+   ],
+   "rules": [
+    "119.1",
+    "120.1",
+    "120.5",
+    "120.6"
+   ],
+   "sections": [
+    "119",
+    "120"
+   ]
+  },
+  "Does my creature die?": {
+   "cards": [],
+   "concepts": [
+    "state-based actions",
+    "leaves the battlefield",
+    "last known information"
+   ],
+   "keywords": [
+    "dies"
+   ],
+   "queries": [
+    "when does a creature die",
+    "state-based actions and creature death",
+    "conditions for a creature to die",
+    "last known information for creatures that die"
+   ],
+   "rules": [
+    "704.5f",
+    "704.5g",
+    "704.5k"
+   ],
+   "sections": [
+    "704",
+    "704.5",
+    "704.5f",
+    "704.5g",
+    "704.5k"
+   ]
+  },
+  "Does noncombat damage from a commander count toward the 21 commander damage?": {
+   "cards": [
+    "Commander"
+   ],
+   "concepts": [
+    "commander damage",
+    "noncombat damage",
+    "damage",
+    "state-based actions"
+   ],
+   "keywords": [
+    "commander damage"
+   ],
+   "queries": [
+    "commander damage definition",
+    "does noncombat damage count as commander damage",
+    "tracking commander damage from noncombat sources",
+    "commander damage and noncombat damage interaction"
+   ],
+   "rules": [
+    "903.4",
+    "120.3",
+    "704.5k"
+   ],
+   "sections": [
+    "903",
+    "120",
+    "704"
+   ]
+  },
+  "Does paying kicker increase a spell's mana value?": {
+   "cards": [],
+   "concepts": [
+    "mana value",
+    "casting a spell",
+    "replacement effects"
+   ],
+   "keywords": [
+    "kicker"
+   ],
+   "queries": [
+    "Does paying kicker increase a spell's mana value?",
+    "How is mana value calculated for spells with kicker?",
+    "Are additional costs like kicker included in mana value?"
+   ],
+   "rules": [
+    "107.4",
+    "601.2b",
+    "613.1"
+   ],
+   "sections": [
+    "107",
+    "601",
+    "613"
+   ]
+  },
+  "Does protection from white save a creature from Wrath of God?": {
+   "cards": [
+    "Wrath of God"
+   ],
+   "concepts": [
+    "damage",
+    "destroy",
+    "replacement effects",
+    "state-based actions"
+   ],
+   "keywords": [
+    "protection from white"
+   ],
+   "queries": [
+    "does protection from white prevent destruction effects",
+    "interaction of protection and destroy effects",
+    "does Wrath of God destroy creatures with protection from white",
+    "how does protection from white interact with Wrath of God"
+   ],
+   "rules": [
+    "110.5",
+    "120.3",
+    "614.3",
+    "704.5k"
+   ],
+   "sections": [
+    "110",
+    "120",
+    "614",
+    "704"
+   ]
+  },
+  "Does reminder text or a hybrid symbol count toward a card's color identity?": {
+   "cards": [],
+   "concepts": [
+    "color identity",
+    "reminder text",
+    "hybrid mana symbols",
+    "color of mana symbols",
+    "color indicator"
+   ],
+   "keywords": [
+    "color identity"
+   ],
+   "queries": [
+    "Does reminder text affect a card's color identity?",
+    "Do hybrid mana symbols in a card's mana cost affect color identity?",
+    "Are hybrid mana symbols in rules text counted for color identity?",
+    "How is color identity determined for cards with hybrid mana symbols?"
+   ],
+   "rules": [
+    "202.1",
+    "207.3",
+    "903.3"
+   ],
+   "sections": [
+    "105",
+    "202",
+    "207"
+   ]
+  },
+  "Does storm count spells my opponents cast this turn?": {
+   "cards": [],
+   "concepts": [
+    "turn",
+    "spells cast this turn",
+    "opponents"
+   ],
+   "keywords": [
+    "storm"
+   ],
+   "queries": [
+    "storm counts spells cast this turn",
+    "does storm count opponents' spells",
+    "storm and spells cast by opponents",
+    "storm and turn-based spell count"
+   ],
+   "rules": [
+    "113.5",
+    "117.6"
+   ],
+   "sections": [
+    "113",
+    "117"
+   ]
+  },
+  "Doubling Season is out and I cast a spell that creates two Treasure tokens. How many do I get?": {
+   "cards": [
+    "Doubling Season",
+    "Treasure"
+   ],
+   "concepts": [
+    "token creation",
+    "replacement effects"
+   ],
+   "keywords": [
+    "token"
+   ],
+   "queries": [
+    "how does Doubling Season affect token creation",
+    "interaction of Doubling Season with tokens",
+    "replacement effects that double tokens created",
+    "how many tokens are created when a spell creates multiple tokens with Doubling Season"
+   ],
+   "rules": [
+    "111.4",
+    "613.1",
+    "614.3"
+   ],
+   "sections": [
+    "111",
+    "613",
+    "614"
+   ]
+  },
+  "Drannith Magistrate is on the battlefield. Can my opponent cast their commander?": {
+   "cards": [
+    "Drannith Magistrate"
+   ],
+   "concepts": [
+    "commander damage",
+    "casting spells",
+    "replacement effects",
+    "the stack",
+    "priority"
+   ],
+   "keywords": [
+    "commander"
+   ],
+   "queries": [
+    "Drannith Magistrate effect on casting spells",
+    "commander casting rules",
+    "replacement effects preventing casting",
+    "interaction of Drannith Magistrate with commander",
+    "can commander be cast if Drannith Magistrate is on battlefield"
+   ],
+   "rules": [
+    "903.3",
+    "903.4",
+    "903.5",
+    "604.3",
+    "601.2",
+    "608.2b",
+    "603.7"
+   ],
+   "sections": [
+    "601",
+    "603",
+    "604",
+    "605",
+    "606",
+    "608",
+    "903"
+   ]
+  },
+  "Fireball has X in its cost. What is its mana value in my hand versus on the stack when I cast it with X=4?": {
+   "cards": [
+    "Fireball"
+   ],
+   "concepts": [
+    "mana value",
+    "casting spells",
+    "the stack"
+   ],
+   "keywords": [],
+   "queries": [
+    "mana value of a card with X in its mana cost in hand",
+    "mana value of a spell on the stack with X=4",
+    "how to determine mana value when casting a spell with variable cost",
+    "interaction of X in mana cost and mana value on stack"
+   ],
+   "rules": [
+    "202.4",
+    "601.2",
+    "112.2",
+    "405.3"
+   ],
+   "sections": [
+    "108",
+    "112",
+    "601",
+    "405"
+   ]
+  },
+  "Grafdigger's Cage is out. Can I flashback a spell or unearth a creature?": {
+   "cards": [
+    "Grafdigger's Cage"
+   ],
+   "concepts": [
+    "casting spells",
+    "casting spells from graveyard",
+    "casting spells from exile",
+    "casting spells from outside the battlefield",
+    "replacement effects",
+    "static abilities",
+    "the stack"
+   ],
+   "keywords": [
+    "flashback",
+    "unearth"
+   ],
+   "queries": [
+    "Does Grafdigger's Cage prevent casting spells from graveyard?",
+    "Does Grafdigger's Cage prevent casting spells with flashback?",
+    "Does Grafdigger's Cage prevent casting spells with unearth?",
+    "How does Grafdigger's Cage interact with flashback and unearth abilities?"
+   ],
+   "rules": [
+    "112.6",
+    "113.10",
+    "405.3",
+    "406.3",
+    "601.2",
+    "604.3"
+   ],
+   "sections": [
+    "112",
+    "113",
+    "405",
+    "406",
+    "601",
+    "604"
+   ]
+  },
+  "How does the Kiki-Jiki, Mirror Breaker and Zealous Conscripts combo work?": {
+   "cards": [
+    "Kiki-Jiki, Mirror Breaker",
+    "Zealous Conscripts"
+   ],
+   "concepts": [
+    "copy effects",
+    "triggered abilities",
+    "stack",
+    "combat damage",
+    "state-based actions"
+   ],
+   "keywords": [
+    "haste",
+    "untap"
+   ],
+   "queries": [
+    "how does Kiki-Jiki, Mirror Breaker's ability work",
+    "how does Zealous Conscripts' ability work",
+    "interaction of copy effects and triggered abilities",
+    "what happens when a creature gains haste and untaps"
+   ],
+   "rules": [
+    "110.3",
+    "112.7",
+    "113.5",
+    "117.10",
+    "613.4",
+    "704.5"
+   ],
+   "sections": [
+    "110",
+    "112",
+    "113",
+    "117",
+    "613",
+    "704"
+   ]
+  },
+  "Humility and Opalescence are both on the battlefield, and Opalescence came in after Humility. What are they and the other creatures?": {
+   "cards": [
+    "Humility",
+    "Opalescence"
+   ],
+   "concepts": [
+    "continuous effects",
+    "layers",
+    "timestamp order",
+    "interaction of continuous effects"
+   ],
+   "keywords": [
+    "static abilities"
+   ],
+   "queries": [
+    "interaction of Humility and Opalescence continuous effects",
+    "timestamp order for continuous effects",
+    "layers for continuous effects Humility and Opalescence",
+    "how does Humility affect other creatures' abilities",
+    "how does Opalescence affect other creatures"
+   ],
+   "rules": [
+    "111.3",
+    "113.3",
+    "604.3",
+    "611.1",
+    "613.1",
+    "613.4"
+   ],
+   "sections": [
+    "111",
+    "113",
+    "604",
+    "611",
+    "613"
+   ]
+  },
+  "I Giant Growth my 2/2, then sacrifice it to Fling. How much damage does Fling deal?": {
+   "cards": [
+    "Giant Growth",
+    "Fling"
+   ],
+   "concepts": [
+    "last known information",
+    "damage"
+   ],
+   "keywords": [
+    "sacrifice"
+   ],
+   "queries": [
+    "How is the value of X determined for Fling?",
+    "What happens when a creature is sacrificed as part of a spell's cost?",
+    "How much damage does Fling deal when sacrificing a creature that received Giant Growth?",
+    "Does Giant Growth's effect persist after the creature is sacrificed?"
+   ],
+   "rules": [
+    "110.5",
+    "120.3",
+    "601.2",
+    "608.2b"
+   ],
+   "sections": [
+    "110",
+    "120",
+    "601",
+    "608"
+   ]
+  },
+  "I animate my Mutavault the same turn I played it. Can it attack? What if it was on the battlefield since my turn started?": {
+   "cards": [
+    "Mutavault"
+   ],
+   "concepts": [
+    "summoning sickness",
+    "attacking",
+    "turns",
+    "phases",
+    "tapping",
+    "untapping"
+   ],
+   "keywords": [
+    "summoning sickness"
+   ],
+   "queries": [
+    "Does Mutavault have summoning sickness when animated the same turn it was played?",
+    "Can a creature that was animated from a land attack the same turn it was animated?",
+    "What are the conditions for a creature to attack regarding summoning sickness?",
+    "Does Mutavault lose summoning sickness if it was on the battlefield since the start of the turn?"
+   ],
+   "rules": [
+    "302.6",
+    "117.4",
+    "302.7",
+    "117.5",
+    "723.1"
+   ],
+   "sections": [
+    "110",
+    "117",
+    "723"
+   ]
+  },
+  "I attack with a 4/4 that has deathtouch and trample and it's blocked by a 5/5. How much can I trample over?": {
+   "cards": [],
+   "concepts": [
+    "combat damage assignment",
+    "damage assignment order",
+    "damage assignment to blockers",
+    "excess damage",
+    "state-based actions"
+   ],
+   "keywords": [
+    "deathtouch",
+    "trample",
+    "block",
+    "combat damage"
+   ],
+   "queries": [
+    "how is combat damage assigned when a creature with deathtouch and trample is blocked",
+    "how much damage can trample creatures assign to defending player",
+    "interaction of deathtouch and trample in damage assignment",
+    "damage assignment order with multiple blockers and trample"
+   ],
+   "rules": [
+    "510.1",
+    "510.1a",
+    "510.1b",
+    "510.1c",
+    "510.1d",
+    "120.3",
+    "613.1"
+   ],
+   "sections": [
+    "110",
+    "120",
+    "506",
+    "510",
+    "613"
+   ]
+  },
+  "I cast Walking Ballista for X=2 with Hardened Scales and Doubling Season out. How many counters does it enter with?": {
+   "cards": [
+    "Walking Ballista",
+    "Hardened Scales",
+    "Doubling Season"
+   ],
+   "concepts": [
+    "replacement effects",
+    "continuous effects",
+    "entering the battlefield",
+    "counters"
+   ],
+   "keywords": [
+    "+1/+1 counters"
+   ],
+   "queries": [
+    "how replacement effects modify counters placed on entering the battlefield",
+    "interaction of multiple replacement effects modifying counters",
+    "how Hardened Scales affects counters placed on a permanent",
+    "how Doubling Season affects counters placed on a permanent"
+   ],
+   "rules": [
+    "122.3",
+    "611.1",
+    "613.1",
+    "613.10"
+   ],
+   "sections": [
+    "122",
+    "611",
+    "613"
+   ]
+  },
+  "I control several abilities that trigger at the beginning of my upkeep. Who decides the order?": {
+   "cards": [],
+   "concepts": [
+    "triggered abilities",
+    "priority",
+    "active player",
+    "active player stack",
+    "stack order"
+   ],
+   "keywords": [
+    "triggered abilities",
+    "upkeep"
+   ],
+   "queries": [
+    "order of triggered abilities controlled by the same player",
+    "who orders triggered abilities on the stack",
+    "triggered abilities at the beginning of upkeep",
+    "stack order for multiple triggered abilities"
+   ],
+   "rules": [
+    "603.3b",
+    "603.3c",
+    "117.4",
+    "703.3"
+   ],
+   "sections": [
+    "113",
+    "117",
+    "703"
+   ]
+  },
+  "I control two copies of the same legendary creature. One is indestructible. Can I keep both?": {
+   "cards": [],
+   "concepts": [
+    "legend rule",
+    "state-based actions"
+   ],
+   "keywords": [
+    "indestructible",
+    "legendary"
+   ],
+   "queries": [
+    "legend rule and multiple legendary permanents",
+    "interaction of indestructible and state-based actions",
+    "state-based actions and legendary permanents",
+    "can two legendary creatures exist under one control if one is indestructible"
+   ],
+   "rules": [
+    "704.5k",
+    "704.5m",
+    "704.5n",
+    "704.5o",
+    "704.5p"
+   ],
+   "sections": [
+    "110",
+    "114",
+    "704"
+   ]
+  },
+  "I evoke Solitude. Can I keep it on the battlefield?": {
+   "cards": [
+    "Solitude"
+   ],
+   "concepts": [
+    "replacement effects",
+    "state-based actions",
+    "the stack",
+    "continuous effects"
+   ],
+   "keywords": [
+    "evoke"
+   ],
+   "queries": [
+    "what happens when a card with evoke enters the battlefield",
+    "does Solitude remain on the battlefield if evoked",
+    "interaction of evoke and replacement effects",
+    "state-based actions for cards with evoke"
+   ],
+   "rules": [
+    "702.31",
+    "112.4",
+    "614.1",
+    "704.5k",
+    "110.5"
+   ],
+   "sections": [
+    "110",
+    "112",
+    "113",
+    "614",
+    "704"
+   ]
+  },
+  "I gained control of my opponent's creature this turn with an effect that doesn't give haste. Can I attack with it?": {
+   "cards": [],
+   "concepts": [
+    "summoning sickness",
+    "control change",
+    "turn"
+   ],
+   "keywords": [
+    "haste",
+    "attack"
+   ],
+   "queries": [
+    "can a creature attack the turn it gains control",
+    "does summoning sickness apply when gaining control",
+    "does haste allow attacking the turn a creature is controlled",
+    "interaction of summoning sickness and control change"
+   ],
+   "rules": [
+    "302.6",
+    "117.4",
+    "603.10",
+    "702.11"
+   ],
+   "sections": [
+    "110",
+    "117",
+    "702",
+    "703"
+   ]
+  },
+  "I make a token copy of my legendary creature. Do I have to get rid of one?": {
+   "cards": [],
+   "concepts": [
+    "legend rule",
+    "tokens",
+    "copy effects",
+    "state-based actions"
+   ],
+   "keywords": [
+    "legendary"
+   ],
+   "queries": [
+    "legend rule and tokens",
+    "copying a legendary creature",
+    "state-based actions for legendary permanents",
+    "interaction of tokens and legendary rule"
+   ],
+   "rules": [
+    "704.5k",
+    "704.5m",
+    "704.5n",
+    "704.5o",
+    "111.5",
+    "613.7"
+   ],
+   "sections": [
+    "110",
+    "111",
+    "613",
+    "704"
+   ]
+  },
+  "I'm at 3 life. My opponent attacks with a 5/5 and a 3/3. I don't block the 5/5 but block the 3/3 with my 3/3 lifelink creature. Do I survive combat?": {
+   "cards": [],
+   "concepts": [
+    "combat damage",
+    "damage assignment",
+    "life total",
+    "state-based actions"
+   ],
+   "keywords": [
+    "lifelink",
+    "block"
+   ],
+   "queries": [
+    "how is combat damage assigned when blocking",
+    "how does lifelink affect life total",
+    "what happens when a creature with lifelink deals damage",
+    "when are state-based actions checked during combat",
+    "does blocking a creature prevent damage from unblocked creatures"
+   ],
+   "rules": [
+    "119.1",
+    "120.6",
+    "510.1",
+    "510.4",
+    "704.5"
+   ],
+   "sections": [
+    "110",
+    "120",
+    "119",
+    "506",
+    "509",
+    "510",
+    "704"
+   ]
+  },
+  "I'm attacking a planeswalker and my opponent removes it from the battlefield before damage. Does my unblocked creature's damage go to my opponent instead?": {
+   "cards": [],
+   "concepts": [
+    "planeswalker damage",
+    "combat damage assignment",
+    "state-based actions",
+    "the stack",
+    "priority"
+   ],
+   "keywords": [
+    "unblocked",
+    "damage",
+    "combat damage"
+   ],
+   "queries": [
+    "What happens to combat damage assigned to a planeswalker if it leaves the battlefield before damage?",
+    "Does unblocked creature damage assigned to a planeswalker redirect to the defending player if the planeswalker is removed?",
+    "How is combat damage assigned when the defending planeswalker is removed before damage?",
+    "When a planeswalker is removed before damage, does the attacking creature deal damage to the player instead?"
+   ],
+   "rules": [
+    "510.1",
+    "510.1a",
+    "510.1b",
+    "704.5",
+    "704.5f"
+   ],
+   "sections": [
+    "110",
+    "406",
+    "510",
+    "704"
+   ]
+  },
+  "I'm casting my commander from the command zone for the third time this game. How much extra does it cost?": {
+   "cards": [
+    "Commander"
+   ],
+   "concepts": [
+    "command zone",
+    "casting from command zone",
+    "commander damage",
+    "replacement effects",
+    "additional costs"
+   ],
+   "keywords": [
+    "commander tax"
+   ],
+   "queries": [
+    "casting a commander from the command zone",
+    "commander tax additional cost",
+    "how to calculate commander tax",
+    "replacement effects for commander casting cost"
+   ],
+   "rules": [
+    "903.4",
+    "903.4a",
+    "903.4b",
+    "601.2",
+    "118.3"
+   ],
+   "sections": [
+    "903",
+    "601",
+    "118"
+   ]
+  },
+  "If Clone copies a token, is the Clone a token?": {
+   "cards": [
+    "Clone"
+   ],
+   "concepts": [
+    "tokens",
+    "copy effects",
+    "object types"
+   ],
+   "keywords": [
+    "copy"
+   ],
+   "queries": [
+    "If a copy effect copies a token, does the copy become a token?",
+    "Does Clone copying a token create a token or a non-token permanent?",
+    "What determines whether a permanent is a token when it is a copy?"
+   ],
+   "rules": [
+    "110.5",
+    "111.5",
+    "707.7"
+   ],
+   "sections": [
+    "110",
+    "111",
+    "707"
+   ]
+  },
+  "If Clone enters as a copy of a creature with an 'enters' ability, does that ability trigger for the Clone?": {
+   "cards": [
+    "Clone"
+   ],
+   "concepts": [
+    "copy effects",
+    "triggered abilities",
+    "enter the battlefield"
+   ],
+   "keywords": [
+    "enters the battlefield triggered ability"
+   ],
+   "queries": [
+    "Does a copy of a creature copy its triggered abilities?",
+    "When does an enters-the-battlefield triggered ability trigger?",
+    "Does Clone trigger the enters-the-battlefield ability of the creature it copies?"
+   ],
+   "rules": [
+    "110.5",
+    "113.6",
+    "607.2"
+   ],
+   "sections": [
+    "110",
+    "113",
+    "607"
+   ]
+  },
+  "If I Ephemerate my Thassa's Oracle with an empty library, do I win?": {
+   "cards": [
+    "Ephemerate",
+    "Thassa's Oracle"
+   ],
+   "concepts": [
+    "library",
+    "state-based actions",
+    "the stack",
+    "replacement effects",
+    "winning the game"
+   ],
+   "keywords": [
+    "replace draw",
+    "exile",
+    "triggered ability"
+   ],
+   "queries": [
+    "What happens when a card is exiled with Ephemerate?",
+    "How does Thassa's Oracle's triggered ability work?",
+    "What is the interaction between drawing a card and winning the game with Thassa's Oracle?",
+    "When are state-based actions checked after Ephemerate resolves?"
+   ],
+   "rules": [
+    "401.4",
+    "404.5",
+    "405.7",
+    "608.2",
+    "704.5k"
+   ],
+   "sections": [
+    "401",
+    "404",
+    "405",
+    "608",
+    "704"
+   ]
+  },
+  "If I block, who wins?": {
+   "cards": [],
+   "concepts": [
+    "combat damage assignment",
+    "state-based actions",
+    "winning and losing the game"
+   ],
+   "keywords": [
+    "block",
+    "combat damage"
+   ],
+   "queries": [
+    "how is combat damage assigned when blocking",
+    "what happens when a creature is blocked",
+    "how do state-based actions determine if a player loses the game",
+    "who wins if a player is dealt lethal damage during combat"
+   ],
+   "rules": [
+    "506.1",
+    "510.1",
+    "704.5"
+   ],
+   "sections": [
+    "506",
+    "510",
+    "704"
+   ]
+  },
+  "If I copy a spell that was cast with X=5 or that was kicked, does the copy keep X and kicker?": {
+   "cards": [],
+   "concepts": [
+    "copy effects",
+    "X spells",
+    "casting spells",
+    "replacement effects"
+   ],
+   "keywords": [
+    "kicker",
+    "copy"
+   ],
+   "queries": [
+    "Does a copy of a spell keep the value of X chosen when the original spell was cast?",
+    "Does a copy of a spell keep the kicker cost paid on the original spell?",
+    "How are copy effects applied to spells with variable costs like X or kicker?",
+    "What characteristics does a copy of a spell have regarding costs and chosen values?"
+   ],
+   "rules": [
+    "601.2a",
+    "601.2e",
+    "607.2",
+    "707.3"
+   ],
+   "sections": [
+    "601",
+    "607"
+   ]
+  },
+  "If I discard a creature with madness, can I cast it during my opponent's turn?": {
+   "cards": [],
+   "concepts": [
+    "casting spells",
+    "priority",
+    "the stack",
+    "timing restrictions"
+   ],
+   "keywords": [
+    "madness",
+    "discard"
+   ],
+   "queries": [
+    "how does madness allow casting a card",
+    "when can you cast a card with madness",
+    "can you cast a madness card during an opponent's turn",
+    "timing restrictions for casting spells with madness"
+   ],
+   "rules": [
+    "702.86",
+    "601.2",
+    "117.4",
+    "112.7"
+   ],
+   "sections": [
+    "601",
+    "117",
+    "405",
+    "112"
+   ]
+  },
+  "If I flicker a creature with Equipment attached, what happens to the Equipment?": {
+   "cards": [],
+   "concepts": [
+    "attachment",
+    "equipment",
+    "leaves the battlefield",
+    "enter the battlefield",
+    "state-based actions"
+   ],
+   "keywords": [
+    "flicker"
+   ],
+   "queries": [
+    "what happens to equipment when the equipped creature leaves the battlefield",
+    "rules for flickering a creature with equipment attached",
+    "does equipment stay attached when creature leaves and returns",
+    "interaction of equipment and flicker effects"
+   ],
+   "rules": [
+    "110.5",
+    "110.7",
+    "113.2f",
+    "403.3f",
+    "704.5k"
+   ],
+   "sections": [
+    "110",
+    "113",
+    "403"
+   ]
+  },
+  "If I flicker my creature that has an Aura and +1/+1 counters on it, what happens to them?": {
+   "cards": [],
+   "concepts": [
+    "exile",
+    "return to battlefield",
+    "attached",
+    "counters",
+    "continuous effects"
+   ],
+   "keywords": [
+    "flicker",
+    "aura",
+    "+1/+1 counters"
+   ],
+   "queries": [
+    "what happens to auras when the enchanted creature leaves and returns to the battlefield",
+    "what happens to +1/+1 counters when a creature leaves and returns to the battlefield",
+    "does flickering a creature cause it to lose counters",
+    "does flickering a creature cause attached auras to leave the battlefield"
+   ],
+   "rules": [
+    "110.5",
+    "111.4",
+    "122.3",
+    "613.7"
+   ],
+   "sections": [
+    "110",
+    "111",
+    "122",
+    "613"
+   ]
+  },
+  "If I gain control of my opponent's creature that has their Aura on it, who controls the Aura?": {
+   "cards": [],
+   "concepts": [
+    "control of objects",
+    "enchantments",
+    "attached objects"
+   ],
+   "keywords": [
+    "aura",
+    "control"
+   ],
+   "queries": [
+    "who controls an aura attached to a creature I control",
+    "control of enchantments attached to permanents",
+    "control rules for auras attached to creatures"
+   ],
+   "rules": [
+    "110.5",
+    "303.4",
+    "115.5"
+   ],
+   "sections": [
+    "110",
+    "303",
+    "115"
+   ]
+  },
+  "If I have to draw a card from an empty library, do I lose right away?": {
+   "cards": [],
+   "concepts": [
+    "drawing a card",
+    "losing the game",
+    "state-based actions"
+   ],
+   "keywords": [
+    "draw"
+   ],
+   "queries": [
+    "What happens when a player attempts to draw a card from an empty library?",
+    "When does a player lose the game due to drawing from an empty library?",
+    "How do state-based actions handle drawing from an empty library?",
+    "Does a player lose the game immediately upon attempting to draw from an empty library?"
+   ],
+   "rules": [
+    "401.4",
+    "404.3",
+    "405.3",
+    "704.5k"
+   ],
+   "sections": [
+    "401",
+    "404",
+    "405",
+    "704"
+   ]
+  },
+  "If I sacrifice a creature as a cost, do its 'when this dies' abilities trigger?": {
+   "cards": [],
+   "concepts": [
+    "triggered abilities",
+    "costs",
+    "state-based actions",
+    "the stack"
+   ],
+   "keywords": [
+    "sacrifice",
+    "dies"
+   ],
+   "queries": [
+    "when does a triggered ability trigger if a creature dies",
+    "does sacrificing a creature as a cost cause 'when this dies' abilities to trigger",
+    "interaction of costs and triggered abilities",
+    "state-based actions and triggered abilities on sacrifice"
+   ],
+   "rules": [
+    "113.2",
+    "113.3",
+    "117.6",
+    "704.5f",
+    "704.5k"
+   ],
+   "sections": [
+    "113",
+    "114",
+    "117",
+    "704"
+   ]
+  },
+  "If I target a creature with ward 2 and don't pay, what happens?": {
+   "cards": [],
+   "concepts": [
+    "replacement effects",
+    "targets",
+    "casting spells",
+    "activated abilities",
+    "priority",
+    "the stack"
+   ],
+   "keywords": [
+    "ward"
+   ],
+   "queries": [
+    "what happens if you don't pay a ward cost",
+    "replacement effect for ward",
+    "when do you pay ward cost",
+    "what happens if a spell or ability's target is illegal",
+    "what happens if you don't pay an additional cost"
+   ],
+   "rules": [
+    "115.4",
+    "117.6",
+    "601.2",
+    "602.2",
+    "614.5"
+   ],
+   "sections": [
+    "115",
+    "117",
+    "601",
+    "602",
+    "614"
+   ]
+  },
+  "If Platinum Angel is on my battlefield and I'm at 0 life, do I lose?": {
+   "cards": [
+    "Platinum Angel"
+   ],
+   "concepts": [
+    "state-based actions",
+    "losing the game",
+    "replacement effects"
+   ],
+   "keywords": [
+    "indestructible"
+   ],
+   "queries": [
+    "Does Platinum Angel's effect prevent losing the game?",
+    "What happens when a player is at 0 life with Platinum Angel on the battlefield?",
+    "How do state-based actions interact with Platinum Angel's effect?"
+   ],
+   "rules": [
+    "104.3",
+    "110.3",
+    "704.5k"
+   ],
+   "sections": [
+    "104",
+    "110",
+    "704"
+   ]
+  },
+  "If a blocking creature stops being a creature before damage, is it still blocking?": {
+   "cards": [],
+   "concepts": [
+    "combat damage step",
+    "state-based actions",
+    "creature type",
+    "blocking"
+   ],
+   "keywords": [
+    "blocking"
+   ],
+   "queries": [
+    "What happens if a blocking creature stops being a creature before combat damage?",
+    "Is a creature still considered blocking if it loses creature type before damage?",
+    "How does losing creature type affect blocking status?",
+    "Does state-based actions remove blocking status if the blocker is no longer a creature?"
+   ],
+   "rules": [
+    "110.5",
+    "510.1",
+    "704.5k"
+   ],
+   "sections": [
+    "110",
+    "510",
+    "704"
+   ]
+  },
+  "If a creature is put onto the battlefield tapped and attacking, do its 'whenever this creature attacks' abilities trigger?": {
+   "cards": [],
+   "concepts": [
+    "attacking",
+    "triggered abilities",
+    "the stack",
+    "state-based actions",
+    "timing and priority"
+   ],
+   "keywords": [
+    "attacking",
+    "attack trigger"
+   ],
+   "queries": [
+    "when does a creature become attacking",
+    "when do 'whenever this creature attacks' abilities trigger",
+    "does a creature entering the battlefield tapped and attacking trigger attack triggers",
+    "timing of triggered abilities for attacking creatures"
+   ],
+   "rules": [
+    "506.1",
+    "506.2",
+    "113.3",
+    "113.6",
+    "117.10"
+   ],
+   "sections": [
+    "110",
+    "113",
+    "405",
+    "506",
+    "117"
+   ]
+  },
+  "If a creature spell gets countered, does its 'when this creature enters' ability trigger?": {
+   "cards": [],
+   "concepts": [
+    "the stack",
+    "triggered abilities",
+    "countering spells",
+    "state-based actions",
+    "last known information"
+   ],
+   "keywords": [
+    "enters the battlefield trigger"
+   ],
+   "queries": [
+    "does a triggered ability trigger if the spell is countered",
+    "when does an 'enters the battlefield' triggered ability trigger",
+    "what happens to triggered abilities of a spell that is countered",
+    "does a creature spell that is countered enter the battlefield"
+   ],
+   "rules": [
+    "112.4",
+    "113.7",
+    "405.3",
+    "704.5k"
+   ],
+   "sections": [
+    "112",
+    "113",
+    "405",
+    "704"
+   ]
+  },
+  "If a flashback spell gets countered, where does the card go?": {
+   "cards": [],
+   "concepts": [
+    "the stack",
+    "replacement effects",
+    "state-based actions"
+   ],
+   "keywords": [
+    "flashback",
+    "counter"
+   ],
+   "queries": [
+    "what happens to a card when a flashback spell is countered",
+    "where does a flashback card go after being countered",
+    "interaction of flashback and countering a spell",
+    "replacement effect for flashback when spell is countered"
+   ],
+   "rules": [
+    "112.6",
+    "117.6",
+    "608.2",
+    "614.5",
+    "704.5k"
+   ],
+   "sections": [
+    "112",
+    "117",
+    "608",
+    "614",
+    "704"
+   ]
+  },
+  "If damage from my lifelink creature is prevented, do I still gain life?": {
+   "cards": [],
+   "concepts": [
+    "life gain",
+    "damage prevention",
+    "replacement effects"
+   ],
+   "keywords": [
+    "lifelink",
+    "damage",
+    "damage prevention"
+   ],
+   "queries": [
+    "Does lifelink cause life gain if damage is prevented?",
+    "How does damage prevention interact with lifelink?",
+    "When is life gained from lifelink damage?",
+    "Are replacement effects applied before lifelink life gain?"
+   ],
+   "rules": [
+    "119.3",
+    "120.6",
+    "614.1",
+    "614.2",
+    "119.3a"
+   ],
+   "sections": [
+    "120",
+    "119",
+    "613",
+    "614"
+   ]
+  },
+  "If my library is empty and I resolve Thassa's Oracle, do I win?": {
+   "cards": [
+    "Thassa's Oracle"
+   ],
+   "concepts": [
+    "library",
+    "drawing a card",
+    "state-based actions",
+    "win the game",
+    "last known information"
+   ],
+   "keywords": [
+    "replace draw"
+   ],
+   "queries": [
+    "What happens when a player attempts to draw a card from an empty library?",
+    "How does Thassa's Oracle's replacement effect work when drawing a card?",
+    "When does a player win the game according to state-based actions?",
+    "How is last known information used when a player draws from an empty library?"
+   ],
+   "rules": [
+    "401.4",
+    "405.7",
+    "604.3",
+    "704.5k",
+    "704.5m"
+   ],
+   "sections": [
+    "401",
+    "405",
+    "604",
+    "704"
+   ]
+  },
+  "If something creates a delayed trigger 'at the beginning of the next end step' during the end step, when does it trigger?": {
+   "cards": [],
+   "concepts": [
+    "turn structure",
+    "phases and steps",
+    "triggered abilities",
+    "delayed triggered abilities",
+    "end step",
+    "priority"
+   ],
+   "keywords": [
+    "delayed triggered ability",
+    "triggered ability"
+   ],
+   "queries": [
+    "when does a delayed triggered ability that triggers at the beginning of the next end step trigger if created during the end step",
+    "timing of delayed triggered abilities created during the end step",
+    "interaction of delayed triggered abilities and the end step",
+    "definition and timing of the beginning of the end step"
+   ],
+   "rules": [
+    "603.6",
+    "603.7",
+    "507.1",
+    "512.1",
+    "723.1"
+   ],
+   "sections": [
+    "507",
+    "512",
+    "513",
+    "603",
+    "723"
+   ]
+  },
+  "In Commander, my commander dies. Does its 'when this dies' ability trigger if I put it back into the command zone?": {
+   "cards": [
+    "Commander"
+   ],
+   "concepts": [
+    "commander damage",
+    "replacement effects",
+    "the stack",
+    "last known information",
+    "command zone"
+   ],
+   "keywords": [
+    "dies trigger"
+   ],
+   "queries": [
+    "when does a 'dies' triggered ability trigger",
+    "interaction of replacement effects with triggered abilities",
+    "commander replacement effect when commander would go to graveyard",
+    "does putting commander into command zone prevent 'dies' triggers",
+    "timing of triggered abilities and last known information"
+   ],
+   "rules": [
+    "903.10",
+    "603.8",
+    "604.5",
+    "405.3",
+    "406.3"
+   ],
+   "sections": [
+    "903",
+    "604",
+    "603",
+    "405",
+    "406"
+   ]
+  },
+  "In Commander, my commander would be put into my library. What can I do?": {
+   "cards": [],
+   "concepts": [
+    "commander zone",
+    "replacement effects",
+    "replacement effect for commander going to library",
+    "commander ownership and control",
+    "commander replacement effect"
+   ],
+   "keywords": [
+    "commander damage"
+   ],
+   "queries": [
+    "replacement effect for commander going to library",
+    "commander replacement effect",
+    "commander zone rules",
+    "what happens when commander would go to library"
+   ],
+   "rules": [
+    "903.8",
+    "903.9",
+    "406.3",
+    "406.4",
+    "108.4",
+    "109.7"
+   ],
+   "sections": [
+    "903",
+    "406",
+    "108",
+    "109"
+   ]
+  },
+  "Is 'enters tapped' a triggered ability I can respond to before the permanent taps?": {
+   "cards": [],
+   "concepts": [
+    "triggered abilities",
+    "the stack",
+    "priority",
+    "state-based actions"
+   ],
+   "keywords": [
+    "enters tapped"
+   ],
+   "queries": [
+    "Is 'enters tapped' a triggered ability?",
+    "When does a permanent enter the battlefield tapped?",
+    "Can you respond to a permanent entering the battlefield tapped before it becomes tapped?",
+    "How do triggered abilities work with permanents entering the battlefield?"
+   ],
+   "rules": [
+    "113.1",
+    "113.3",
+    "405.1",
+    "117.4",
+    "704.5f"
+   ],
+   "sections": [
+    "113",
+    "405",
+    "117",
+    "704"
+   ]
+  },
+  "Is cycling a card 'casting' it?": {
+   "cards": [],
+   "concepts": [
+    "casting spells",
+    "activated abilities",
+    "the stack"
+   ],
+   "keywords": [
+    "cycling"
+   ],
+   "queries": [
+    "Is cycling considered casting a spell?",
+    "Does cycling use the casting process?",
+    "Are cycling abilities activated abilities?",
+    "What is the difference between cycling and casting a spell?"
+   ],
+   "rules": [
+    "113.1",
+    "601.2",
+    "602.2",
+    "405.1"
+   ],
+   "sections": [
+    "113",
+    "601",
+    "602",
+    "405"
+   ]
+  },
+  "Is there still mana burn? What happens to mana I don't use?": {
+   "cards": [],
+   "concepts": [
+    "mana pool",
+    "unused mana",
+    "state-based actions"
+   ],
+   "keywords": [
+    "mana burn"
+   ],
+   "queries": [
+    "Is mana burn still a rule in Magic: The Gathering?",
+    "What happens to unused mana in a player's mana pool?",
+    "Are there any state-based actions related to mana burn?",
+    "How is mana pool emptied at the end of steps and phases?"
+   ],
+   "rules": [
+    "106.4",
+    "117.6",
+    "117.7",
+    "117.8"
+   ],
+   "sections": [
+    "106",
+    "117",
+    "724"
+   ]
+  },
+  "Is this combo legal?": {
+   "cards": [],
+   "concepts": [
+    "combo",
+    "legality of actions",
+    "the stack",
+    "priority",
+    "state-based actions"
+   ],
+   "keywords": [],
+   "queries": [
+    "Can a player perform multiple actions in a combo sequence?",
+    "How does priority pass during a combo?",
+    "What state-based actions apply during a combo?",
+    "Are there any restrictions on combo legality in Magic rules?"
+   ],
+   "rules": [
+    "117.1",
+    "117.2",
+    "704.5"
+   ],
+   "sections": [
+    "117",
+    "704"
+   ]
+  },
+  "My 2/2 deathtouch creature is blocked by three 3/3s. Can it kill more than one of them?": {
+   "cards": [],
+   "concepts": [
+    "combat damage assignment",
+    "damage assignment order",
+    "state-based actions"
+   ],
+   "keywords": [
+    "deathtouch",
+    "blocking",
+    "combat damage"
+   ],
+   "queries": [
+    "how does deathtouch affect combat damage assignment",
+    "can a creature with deathtouch assign lethal damage to multiple blockers",
+    "how is combat damage assigned when a creature is blocked by multiple creatures",
+    "does deathtouch allow killing multiple blockers with one damage"
+   ],
+   "rules": [
+    "510.1",
+    "510.1d",
+    "510.1e",
+    "704.5f"
+   ],
+   "sections": [
+    "506",
+    "510",
+    "704"
+   ]
+  },
+  "My 2/2 first strike creature is blocked by a 2/2 with deathtouch. What happens?": {
+   "cards": [],
+   "concepts": [
+    "combat damage",
+    "damage assignment",
+    "state-based actions"
+   ],
+   "keywords": [
+    "first strike",
+    "deathtouch"
+   ],
+   "queries": [
+    "interaction of first strike and deathtouch",
+    "combat damage assignment with deathtouch",
+    "state-based actions after combat damage",
+    "what happens when a first strike creature is blocked by a deathtouch creature"
+   ],
+   "rules": [
+    "120.3",
+    "120.5",
+    "506.4",
+    "510.1",
+    "704.5k"
+   ],
+   "sections": [
+    "110",
+    "120",
+    "506",
+    "510",
+    "704"
+   ]
+  },
+  "My 2/2 got Giant Growth (+3/+3). Then my opponent cast Turn to Frog on it. What is its power and toughness?": {
+   "cards": [
+    "Giant Growth",
+    "Turn to Frog"
+   ],
+   "concepts": [
+    "continuous effects",
+    "layers",
+    "timestamp order",
+    "characteristics",
+    "power and toughness"
+   ],
+   "keywords": [
+    "boost",
+    "hexproof"
+   ],
+   "queries": [
+    "how do continuous effects from spells affect power and toughness",
+    "interaction of boost effects and set power/toughness effects",
+    "layers for power and toughness",
+    "timestamp order for continuous effects"
+   ],
+   "rules": [
+    "611.1",
+    "611.2",
+    "611.3",
+    "613.1",
+    "613.4",
+    "613.5",
+    "110.1"
+   ],
+   "sections": [
+    "611",
+    "613",
+    "110"
+   ]
+  },
+  "My 2/2 was just dealt 2 damage by a spell. Can I give it +0/+1 after the spell resolves to save it?": {
+   "cards": [],
+   "concepts": [
+    "damage assignment",
+    "state-based actions",
+    "priority",
+    "continuous effects",
+    "modifying power and toughness"
+   ],
+   "keywords": [
+    "damage"
+   ],
+   "queries": [
+    "Can I modify a creature's toughness after damage is dealt?",
+    "When do state-based actions check for lethal damage?",
+    "Does increasing toughness after damage prevent the creature from dying?",
+    "When can I give a creature +0/+1 after a spell resolves?"
+   ],
+   "rules": [
+    "120.3",
+    "120.5",
+    "117.3",
+    "611.1",
+    "704.5"
+   ],
+   "sections": [
+    "120",
+    "117",
+    "611",
+    "704"
+   ]
+  },
+  "My 3/3 with double strike and trample is blocked by a 2/2. How much damage does the defending player take?": {
+   "cards": [],
+   "concepts": [
+    "combat damage assignment",
+    "damage assignment order",
+    "combat damage",
+    "state-based actions"
+   ],
+   "keywords": [
+    "double strike",
+    "trample"
+   ],
+   "queries": [
+    "how is combat damage assigned with double strike",
+    "how does trample damage assignment work",
+    "how much damage does trample deal to defending player",
+    "interaction of double strike and trample damage assignment"
+   ],
+   "rules": [
+    "510.1",
+    "510.1a",
+    "510.1b",
+    "510.1d",
+    "510.1e",
+    "510.2",
+    "120.3",
+    "704.5"
+   ],
+   "sections": [
+    "506",
+    "510",
+    "120",
+    "704"
+   ]
+  },
+  "My 4/4 without trample is blocked by a 2/2 and a 3/3. Can I put all 4 damage on the 3/3, or do I have to order blockers and kill the first one?": {
+   "cards": [],
+   "concepts": [
+    "combat damage assignment",
+    "multiple blockers",
+    "damage assignment order",
+    "state-based actions"
+   ],
+   "keywords": [
+    "trample",
+    "assigning combat damage",
+    "blocking"
+   ],
+   "queries": [
+    "how to assign combat damage when blocked by multiple creatures",
+    "combat damage assignment order without trample",
+    "can I assign all damage to one blocker when blocked by multiple creatures",
+    "rules for assigning combat damage to blockers"
+   ],
+   "rules": [
+    "510.1",
+    "510.1a",
+    "510.1b",
+    "510.1c",
+    "510.1d",
+    "704.5"
+   ],
+   "sections": [
+    "110",
+    "506",
+    "510",
+    "704"
+   ]
+  },
+  "My 5/5 trample attacker is blocked by two 2/2s. How much damage can I assign to the defending player?": {
+   "cards": [],
+   "concepts": [
+    "combat damage assignment",
+    "damage assignment order",
+    "damage assignment to blockers and defending player"
+   ],
+   "keywords": [
+    "trample",
+    "block"
+   ],
+   "queries": [
+    "how to assign combat damage with trample",
+    "damage assignment order when multiple blockers",
+    "minimum damage assignment to blockers with trample",
+    "damage assignment to defending player with trample"
+   ],
+   "rules": [
+    "510.1",
+    "510.1a",
+    "510.1b",
+    "510.1c",
+    "510.1d",
+    "510.1e",
+    "115.5"
+   ],
+   "sections": [
+    "506",
+    "510",
+    "115"
+   ]
+  },
+  "My attacker was blocked but the blocker was destroyed before damage. Does my creature deal damage to the player? It doesn't have trample.": {
+   "cards": [],
+   "concepts": [
+    "combat damage",
+    "blocking",
+    "state-based actions",
+    "the stack"
+   ],
+   "keywords": [
+    "trample"
+   ],
+   "queries": [
+    "What happens when a blocker is destroyed before combat damage?",
+    "Does a creature without trample deal damage to the defending player if its blocker is destroyed before damage?",
+    "How is combat damage assigned and dealt when blockers are removed?",
+    "When does state-based actions check for destroyed creatures during combat?"
+   ],
+   "rules": [
+    "506.4",
+    "510.1",
+    "704.5"
+   ],
+   "sections": [
+    "506",
+    "510",
+    "704"
+   ]
+  },
+  "My creature came out this turn. Can it use an ability that doesn't have the tap symbol in its cost?": {
+   "cards": [],
+   "concepts": [
+    "summoning sickness",
+    "activated abilities",
+    "tap symbol",
+    "timing restrictions"
+   ],
+   "keywords": [
+    "summoning sickness"
+   ],
+   "queries": [
+    "Can a creature use activated abilities without the tap symbol the turn it enters the battlefield?",
+    "What is summoning sickness and how does it affect activated abilities?",
+    "Does summoning sickness prevent using activated abilities without a tap symbol?"
+   ],
+   "rules": [
+    "302.6",
+    "117.4",
+    "602.2a"
+   ],
+   "sections": [
+    "110",
+    "117",
+    "602"
+   ]
+  },
+  "My creature has a +1/+1 counter. An effect says it 'has base power and toughness 0/1'. What is it?": {
+   "cards": [],
+   "concepts": [
+    "power and toughness",
+    "continuous effects",
+    "layers",
+    "interaction of continuous effects"
+   ],
+   "keywords": [
+    "+1/+1 counter",
+    "base power and toughness"
+   ],
+   "queries": [
+    "how do +1/+1 counters affect power and toughness",
+    "what does base power and toughness mean",
+    "how do continuous effects that set base power and toughness interact with counters",
+    "in which layer are base power and toughness effects applied"
+   ],
+   "rules": [
+    "110.1",
+    "110.3",
+    "122.1",
+    "611.1",
+    "613.1",
+    "613.4"
+   ],
+   "sections": [
+    "110",
+    "122",
+    "611",
+    "613"
+   ]
+  },
+  "My creature has an Aura from my opponent and then gains protection from that Aura's color. What happens to the Aura?": {
+   "cards": [],
+   "concepts": [
+    "aura attachment",
+    "continuous effects",
+    "state-based actions"
+   ],
+   "keywords": [
+    "protection"
+   ],
+   "queries": [
+    "what happens when a creature gains protection from the color of an attached Aura",
+    "interaction of protection and auras attached to a creature",
+    "state-based actions involving illegal attachments",
+    "when does an Aura become unattached and go to graveyard"
+   ],
+   "rules": [
+    "111.3",
+    "113.5",
+    "604.3",
+    "704.5k"
+   ],
+   "sections": [
+    "111",
+    "113",
+    "604",
+    "704"
+   ]
+  },
+  "My creature has two +1/+1 counters and one -1/-1 counter. What happens to the counters?": {
+   "cards": [],
+   "concepts": [
+    "counters",
+    "state-based actions",
+    "layers"
+   ],
+   "keywords": [
+    "+1/+1 counters",
+    "-1/-1 counters"
+   ],
+   "queries": [
+    "what happens when a permanent has both +1/+1 and -1/-1 counters",
+    "interaction of +1/+1 counters and -1/-1 counters",
+    "state-based actions removing counters",
+    "layers applying counters to power and toughness"
+   ],
+   "rules": [
+    "122.3",
+    "704.5f",
+    "611.3"
+   ],
+   "sections": [
+    "122",
+    "704",
+    "611"
+   ]
+  },
+  "My creature with first strike already dealt damage in the first-strike step. If I give it double strike now, does it deal damage again in the regular step?": {
+   "cards": [],
+   "concepts": [
+    "combat damage steps",
+    "timing",
+    "layers",
+    "state-based actions"
+   ],
+   "keywords": [
+    "first strike",
+    "double strike",
+    "combat damage"
+   ],
+   "queries": [
+    "when does a creature with first strike deal combat damage",
+    "interaction of first strike and double strike",
+    "does granting double strike after first strike damage cause second damage",
+    "combat damage steps and timing of damage assignment"
+   ],
+   "rules": [
+    "510.1",
+    "510.2",
+    "510.3",
+    "611.2",
+    "613.10"
+   ],
+   "sections": [
+    "506",
+    "510",
+    "611",
+    "613"
+   ]
+  },
+  "My creature's 'when this enters' trigger is on the stack and my opponent kills the creature in response. Does the trigger still resolve?": {
+   "cards": [],
+   "concepts": [
+    "triggered abilities",
+    "the stack",
+    "state-based actions",
+    "priority"
+   ],
+   "keywords": [
+    "triggered ability",
+    "stack"
+   ],
+   "queries": [
+    "does a triggered ability on the stack resolve if its source is no longer on the battlefield",
+    "what happens to triggered abilities on the stack when their source leaves the battlefield",
+    "interaction of triggered abilities and state-based actions",
+    "does killing a creature remove its triggered abilities from the stack"
+   ],
+   "rules": [
+    "113.1",
+    "405.1",
+    "704.5f",
+    "704.5g",
+    "704.5j"
+   ],
+   "sections": [
+    "113",
+    "405",
+    "704"
+   ]
+  },
+  "My opponent casts Lightning Bolt on my creature and I sacrifice that creature in response. What happens to the Bolt?": {
+   "cards": [
+    "Lightning Bolt"
+   ],
+   "concepts": [
+    "the stack",
+    "state-based actions",
+    "priority",
+    "replacement effects"
+   ],
+   "keywords": [
+    "sacrifice"
+   ],
+   "queries": [
+    "What happens to a spell on the stack if its target is no longer legal?",
+    "When does a player receive priority to cast spells or activate abilities?",
+    "What are state-based actions related to creatures that have left the battlefield?",
+    "How do replacement effects interact with spells on the stack?"
+   ],
+   "rules": [
+    "117.4",
+    "405.1",
+    "704.5f",
+    "704.5k",
+    "704.5m"
+   ],
+   "sections": [
+    "405",
+    "406",
+    "704",
+    "117"
+   ]
+  },
+  "My opponent gains control of my creature that has my Equipment attached. What happens to the Equipment?": {
+   "cards": [],
+   "concepts": [
+    "control change",
+    "attachment",
+    "aura and equipment control rules"
+   ],
+   "keywords": [
+    "equipment",
+    "attach",
+    "control"
+   ],
+   "queries": [
+    "what happens to equipment when its creature changes controller",
+    "rules for control change of equipment and attached creature",
+    "attachment rules for equipment when controller changes",
+    "does equipment stay attached when creature changes controller"
+   ],
+   "rules": [
+    "110.5",
+    "113.3",
+    "722.3"
+   ],
+   "sections": [
+    "110",
+    "113",
+    "722"
+   ]
+  },
+  "My opponent has Ensnaring Bridge and 0 cards in hand. Can my 0-power creature attack?": {
+   "cards": [
+    "Ensnaring Bridge"
+   ],
+   "concepts": [
+    "power",
+    "attacking",
+    "state-based actions"
+   ],
+   "keywords": [
+    "attack"
+   ],
+   "queries": [
+    "Does Ensnaring Bridge prevent creatures from attacking if controller has zero cards in hand?",
+    "Can a creature with 0 power attack?",
+    "How does Ensnaring Bridge's effect interact with creatures attacking?",
+    "Are state-based actions relevant to creatures attacking with 0 power?"
+   ],
+   "rules": [
+    "110.3",
+    "506.1",
+    "704.5"
+   ],
+   "sections": [
+    "110",
+    "506",
+    "704"
+   ]
+  },
+  "My opponent steals my commander and attacks me with it. Does that damage count as commander damage to me?": {
+   "cards": [
+    "Commander"
+   ],
+   "concepts": [
+    "commander damage",
+    "damage assignment",
+    "combat damage",
+    "control of a permanent"
+   ],
+   "keywords": [
+    "commander damage"
+   ],
+   "queries": [
+    "commander damage rules",
+    "damage dealt by a stolen commander",
+    "does damage from a commander I don't control count as commander damage",
+    "commander damage and control change"
+   ],
+   "rules": [
+    "903.4",
+    "903.5",
+    "120.3",
+    "510.1"
+   ],
+   "sections": [
+    "903",
+    "120",
+    "510"
+   ]
+  },
+  "My opponent targets my face-down morph creature with a removal spell. Can I turn it face up in response, and can they respond to that?": {
+   "cards": [
+    "Morph"
+   ],
+   "concepts": [
+    "the stack",
+    "priority",
+    "turning face up",
+    "targeting",
+    "response windows"
+   ],
+   "keywords": [
+    "morph",
+    "face-down"
+   ],
+   "queries": [
+    "Can you activate a morph ability in response to a spell targeting a face-down creature?",
+    "When can a player turn a morph creature face up?",
+    "Can an opponent respond to a morph creature being turned face up?",
+    "What happens when a face-down morph creature is targeted by a removal spell?"
+   ],
+   "rules": [
+    "708.1",
+    "708.2",
+    "117.4",
+    "117.5",
+    "601.2",
+    "603.1"
+   ],
+   "sections": [
+    "708",
+    "117",
+    "601",
+    "603"
+   ]
+  },
+  "My persist creature came back with a -1/-1 counter. Then I put a +1/+1 counter on it. If it dies again, does persist bring it back?": {
+   "cards": [
+    "Persist"
+   ],
+   "concepts": [
+    "counters",
+    "state-based actions",
+    "replacement effects"
+   ],
+   "keywords": [
+    "persist",
+    "+1/+1 counter",
+    "-1/-1 counter"
+   ],
+   "queries": [
+    "How does persist work with -1/-1 counters?",
+    "What happens when a creature with persist dies with +1/+1 counters?",
+    "Does persist trigger if the creature has both +1/+1 and -1/-1 counters?",
+    "Interaction between persist and counters on creatures"
+   ],
+   "rules": [
+    "702.45",
+    "122.3",
+    "704.5f"
+   ],
+   "sections": [
+    "122",
+    "704"
+   ]
+  },
+  "Narset, Parter of Veils is on the battlefield and my opponent already drew for their turn. What happens if they cast Brainstorm?": {
+   "cards": [
+    "Narset, Parter of Veils",
+    "Brainstorm"
+   ],
+   "concepts": [
+    "drawing a card",
+    "turn structure",
+    "casting a spell",
+    "replacement effects"
+   ],
+   "keywords": [
+    "draw"
+   ],
+   "queries": [
+    "What replacement effect does Narset, Parter of Veils apply to drawing cards?",
+    "When does a player draw a card during their turn?",
+    "How does Brainstorm's draw effect work?",
+    "What happens if a replacement effect modifies a draw effect after the draw step?"
+   ],
+   "rules": [
+    "117.4",
+    "117.5",
+    "603.3",
+    "604.3"
+   ],
+   "sections": [
+    "117",
+    "601",
+    "603",
+    "604"
+   ]
+  },
+  "Phyrexian Obliterator is blocked by my 2/2 deathtouch creature. What happens?": {
+   "cards": [
+    "Phyrexian Obliterator"
+   ],
+   "concepts": [
+    "combat damage",
+    "blocking",
+    "state-based actions"
+   ],
+   "keywords": [
+    "deathtouch",
+    "trample"
+   ],
+   "queries": [
+    "how does deathtouch affect combat damage assignment",
+    "what happens when Phyrexian Obliterator is dealt damage",
+    "how does blocking work with deathtouch creatures",
+    "state-based actions for creatures with damage marked"
+   ],
+   "rules": [
+    "120.3",
+    "120.5",
+    "506.4",
+    "510.1",
+    "704.5k"
+   ],
+   "sections": [
+    "110",
+    "120",
+    "506",
+    "510",
+    "704"
+   ]
+  },
+  "Sheoldred, the Apocalypse is on my side. On their turn my opponent casts Brainstorm in their upkeep and then draws for the turn. How much life do they lose in total?": {
+   "cards": [
+    "Sheoldred, the Apocalypse",
+    "Brainstorm"
+   ],
+   "concepts": [
+    "turn structure",
+    "life loss",
+    "triggered abilities",
+    "state-based actions"
+   ],
+   "keywords": [
+    "upkeep"
+   ],
+   "queries": [
+    "When does Sheoldred, the Apocalypse's triggered ability trigger?",
+    "Does Sheoldred's ability cause life loss during upkeep or draw step?",
+    "How does Brainstorm affect the turn structure and life loss?",
+    "How to calculate total life loss from Sheoldred's triggered ability during opponent's turn?"
+   ],
+   "rules": [
+    "502.1",
+    "603.7",
+    "119.1",
+    "117.4"
+   ],
+   "sections": [
+    "502",
+    "603",
+    "119",
+    "117"
+   ]
+  },
+  "Tarmogoyf gets hit by Turn to Frog. What is it?": {
+   "cards": [
+    "Tarmogoyf",
+    "Turn to Frog"
+   ],
+   "concepts": [
+    "layers",
+    "continuous effects",
+    "characteristics",
+    "types",
+    "subtypes",
+    "state-based actions"
+   ],
+   "keywords": [
+    "transform"
+   ],
+   "queries": [
+    "What characteristics does Turn to Frog set on the affected creature?",
+    "How do continuous effects from Turn to Frog interact with Tarmogoyf's characteristic-defining ability?",
+    "What is the resulting type, power, and toughness of Tarmogoyf after Turn to Frog resolves?",
+    "How do layers apply to the effect of Turn to Frog on Tarmogoyf?"
+   ],
+   "rules": [
+    "110.3",
+    "611.1",
+    "611.2",
+    "613.1",
+    "613.3"
+   ],
+   "sections": [
+    "110",
+    "611",
+    "613"
+   ]
+  },
+  "Teferi, Time Raveler is on my side. Can my opponent cast instants during my turn?": {
+   "cards": [
+    "Teferi, Time Raveler"
+   ],
+   "concepts": [
+    "the stack",
+    "timing",
+    "priority",
+    "instant spells",
+    "turn structure"
+   ],
+   "keywords": [
+    "flash"
+   ],
+   "queries": [
+    "can opponent cast instants during my turn",
+    "effects of Teferi, Time Raveler on casting spells",
+    "timing restrictions on casting instants",
+    "priority and casting spells during another player's turn"
+   ],
+   "rules": [
+    "117.3",
+    "117.4",
+    "112.2",
+    "113.10"
+   ],
+   "sections": [
+    "117",
+    "112",
+    "113"
+   ]
+  },
+  "Two effects set a creature's base power and toughness: first one made it 1/1, then a later one made it 4/4. What is it?": {
+   "cards": [],
+   "concepts": [
+    "layers",
+    "continuous effects",
+    "timestamp order",
+    "base power and toughness"
+   ],
+   "keywords": [],
+   "queries": [
+    "how to apply multiple continuous effects that set base power and toughness",
+    "interaction of continuous effects setting base power and toughness",
+    "timestamp order for continuous effects",
+    "layers for power and toughness modifications"
+   ],
+   "rules": [
+    "611.1",
+    "611.2",
+    "611.3",
+    "613.1",
+    "613.4"
+   ],
+   "sections": [
+    "611",
+    "613"
+   ]
+  },
+  "Two replacement effects would apply to my creature being destroyed. Who decides which applies first?": {
+   "cards": [],
+   "concepts": [
+    "replacement effects",
+    "layers",
+    "timestamp order",
+    "continuous effects"
+   ],
+   "keywords": [
+    "replacement effects"
+   ],
+   "queries": [
+    "replacement effects on a permanent being destroyed",
+    "order of applying replacement effects",
+    "timestamp order for replacement effects",
+    "interaction of multiple replacement effects"
+   ],
+   "rules": [
+    "614.3",
+    "613.7"
+   ],
+   "sections": [
+    "613",
+    "614"
+   ]
+  },
+  "What does a creature 'phased out' mean for tokens and Auras? Does a phased-out token cease to exist?": {
+   "cards": [],
+   "concepts": [
+    "phasing",
+    "tokens",
+    "auras",
+    "existence",
+    "continuous effects",
+    "state-based actions"
+   ],
+   "keywords": [
+    "phasing",
+    "token",
+    "aura"
+   ],
+   "queries": [
+    "What happens to tokens when they phase out?",
+    "How does phasing affect Auras attached to permanents?",
+    "Does a phased-out token cease to exist?",
+    "Interaction of phasing with continuous effects and state-based actions"
+   ],
+   "rules": [
+    "110.5",
+    "111.4",
+    "113.6",
+    "614.3",
+    "704.5m"
+   ],
+   "sections": [
+    "110",
+    "111",
+    "113",
+    "614",
+    "704"
+   ]
+  },
+  "What happens if Clone copies a face-down morph creature?": {
+   "cards": [
+    "Clone"
+   ],
+   "concepts": [
+    "copy effects",
+    "face-down spells and permanents",
+    "continuous effects",
+    "layers"
+   ],
+   "keywords": [
+    "morph",
+    "face-down"
+   ],
+   "queries": [
+    "Clone copying a face-down morph creature",
+    "interaction of copy effects with face-down permanents",
+    "layers for face-down creatures",
+    "continuous effects and face-down morph creatures"
+   ],
+   "rules": [
+    "707.6",
+    "708.2",
+    "611.1",
+    "613.1"
+   ],
+   "sections": [
+    "708",
+    "707",
+    "611",
+    "613"
+   ]
+  },
+  "What happens to Dryad Arbor under Blood Moon?": {
+   "cards": [
+    "Dryad Arbor",
+    "Blood Moon"
+   ],
+   "concepts": [
+    "land types",
+    "continuous effects",
+    "type-changing effects",
+    "interaction of continuous effects"
+   ],
+   "keywords": [
+    "landwalk"
+   ],
+   "queries": [
+    "What type changes does Blood Moon cause?",
+    "How does Dryad Arbor's land and creature type interact?",
+    "How do continuous effects from Blood Moon affect lands?",
+    "What happens when a land becomes a nonbasic land due to Blood Moon?"
+   ],
+   "rules": [
+    "108.3",
+    "110.2",
+    "611.1",
+    "613.1"
+   ],
+   "sections": [
+    "108",
+    "110",
+    "611",
+    "613"
+   ]
+  },
+  "What happens to a token that's bounced to my hand?": {
+   "cards": [],
+   "concepts": [
+    "tokens",
+    "returning to hand",
+    "object identity",
+    "state-based actions"
+   ],
+   "keywords": [
+    "token",
+    "bounce"
+   ],
+   "queries": [
+    "what happens when a token is returned to hand",
+    "does a token exist in hand",
+    "token object identity when leaving battlefield",
+    "state-based actions for tokens leaving battlefield"
+   ],
+   "rules": [
+    "111.4",
+    "111.5",
+    "405.2",
+    "704.5k"
+   ],
+   "sections": [
+    "111",
+    "403",
+    "405",
+    "704"
+   ]
+  },
+  "What happens with Solemnity and a persist creature?": {
+   "cards": [
+    "Solemnity"
+   ],
+   "concepts": [
+    "replacement effects",
+    "state-based actions"
+   ],
+   "keywords": [
+    "persist"
+   ],
+   "queries": [
+    "replacement effects involving persist and Solemnity",
+    "interaction of persist and effects that prevent counters",
+    "state-based actions and creatures with persist",
+    "how does Solemnity affect persist triggers"
+   ],
+   "rules": [
+    "611.1",
+    "614.5",
+    "704.5k"
+   ],
+   "sections": [
+    "110",
+    "611",
+    "614",
+    "704"
+   ]
+  },
+  "What is the mana value of a card with a Phyrexian mana symbol like {W/P}?": {
+   "cards": [],
+   "concepts": [
+    "mana value",
+    "mana cost",
+    "colorless mana",
+    "replacement effects"
+   ],
+   "keywords": [
+    "Phyrexian mana"
+   ],
+   "queries": [
+    "definition of mana value",
+    "how to calculate mana value with Phyrexian mana",
+    "does Phyrexian mana affect mana value",
+    "mana cost and mana value interaction"
+   ],
+   "rules": [
+    "202.4",
+    "106.4",
+    "601.2a"
+   ],
+   "sections": [
+    "106",
+    "202",
+    "601"
+   ]
+  },
+  "What is the mana value of a card with a {2/W} hybrid symbol?": {
+   "cards": [],
+   "concepts": [
+    "mana value",
+    "mana cost",
+    "hybrid mana symbols"
+   ],
+   "keywords": [
+    "hybrid mana"
+   ],
+   "queries": [
+    "definition of mana value",
+    "how to calculate mana value with hybrid mana symbols",
+    "mana value of a card with {2/W} hybrid mana symbol"
+   ],
+   "rules": [
+    "202.4",
+    "107.4",
+    "106.4"
+   ],
+   "sections": [
+    "106",
+    "107",
+    "202"
+   ]
+  },
+  "What is the mana value of a modal double-faced card played as its back face land, like a pathway or MDFC land?": {
+   "cards": [
+    "Westvale Abbey",
+    "Shelter Thicket",
+    "Scavenger Grounds",
+    "Lavaclaw Reaches",
+    "Barkchannel Pathway",
+    "Clearwater Pathway",
+    "Cragcrown Pathway",
+    "Darkbore Pathway",
+    "Needleverge Pathway",
+    "Ridgewood Pathway",
+    "Shelter Thicket",
+    "Stone Quarry",
+    "Sungrass Prairie",
+    "Woodland Cemetery"
+   ],
+   "concepts": [
+    "mana value",
+    "modal double-faced cards",
+    "back face",
+    "face-down cards",
+    "card types"
+   ],
+   "keywords": [
+    "modal double-faced card",
+    "land"
+   ],
+   "queries": [
+    "mana value of modal double-faced card",
+    "mana value of back face of MDFC",
+    "how to determine mana value of land face of MDFC",
+    "does mana value change when MDFC is played as back face"
+   ],
+   "rules": [
+    "108.3",
+    "108.4",
+    "712.4",
+    "205.1",
+    "206.1",
+    "207.3"
+   ],
+   "sections": [
+    "108",
+    "712",
+    "205",
+    "206",
+    "207",
+    "108.3",
+    "108.4"
+   ]
+  },
+  "What is the mana value of the back face of a transformed double-faced card?": {
+   "cards": [
+    "double-faced card"
+   ],
+   "concepts": [
+    "mana value",
+    "double-faced cards",
+    "transform"
+   ],
+   "keywords": [
+    "transform"
+   ],
+   "queries": [
+    "mana value of transformed double-faced card",
+    "mana value of back face of double-faced card",
+    "how to determine mana value of transformed card face",
+    "does mana value change when a card is transformed"
+   ],
+   "rules": [
+    "202.4",
+    "712.6"
+   ],
+   "sections": [
+    "108",
+    "712"
+   ]
+  },
+  "What's the difference between shroud and hexproof? Can I target my own hexproof creature?": {
+   "cards": [],
+   "concepts": [
+    "targeting",
+    "abilities"
+   ],
+   "keywords": [
+    "shroud",
+    "hexproof",
+    "target"
+   ],
+   "queries": [
+    "difference between shroud and hexproof",
+    "can you target your own hexproof creature",
+    "what does shroud prevent",
+    "what does hexproof prevent"
+   ],
+   "rules": [
+    "702.6",
+    "702.7",
+    "115.1",
+    "115.2"
+   ],
+   "sections": [
+    "702",
+    "115"
+   ]
+  },
+  "What's the mana value of Fire // Ice in my graveyard? And while I'm casting Ice?": {
+   "cards": [
+    "Fire // Ice"
+   ],
+   "concepts": [
+    "mana value",
+    "split cards",
+    "casting spells",
+    "zones"
+   ],
+   "keywords": [],
+   "queries": [
+    "mana value of split card in graveyard",
+    "mana value of Fire // Ice",
+    "mana value of split card while casting one half",
+    "casting Ice from Fire // Ice"
+   ],
+   "rules": [
+    "202.4",
+    "601.2a",
+    "601.2b",
+    "601.2c",
+    "112.7"
+   ],
+   "sections": [
+    "108",
+    "601"
+   ]
+  },
+  "What's the mana value of a face-down creature?": {
+   "cards": [],
+   "concepts": [
+    "mana value",
+    "face-down spells and permanents"
+   ],
+   "keywords": [
+    "face-down"
+   ],
+   "queries": [
+    "mana value of a face-down permanent",
+    "mana value of a face-down creature",
+    "how to determine mana value of face-down cards",
+    "does a face-down creature have mana value"
+   ],
+   "rules": [
+    "708.2",
+    "107.4"
+   ],
+   "sections": [
+    "708",
+    "107"
+   ]
+  },
+  "When I cast Bonecrusher Giant's adventure Stomp, what is the spell's mana value?": {
+   "cards": [
+    "Bonecrusher Giant"
+   ],
+   "concepts": [
+    "mana value",
+    "split cards",
+    "casting spells"
+   ],
+   "keywords": [
+    "adventure"
+   ],
+   "queries": [
+    "mana value of an adventure spell",
+    "how to determine mana value of split cards",
+    "casting adventure spells mana value",
+    "definition of mana value for adventure cards"
+   ],
+   "rules": [
+    "108.3",
+    "601.2",
+    "709.1",
+    "709.2"
+   ],
+   "sections": [
+    "108",
+    "601",
+    "709"
+   ]
+  },
+  "When both players pass priority in succession with two spells on the stack, does everything resolve at once?": {
+   "cards": [],
+   "concepts": [
+    "the stack",
+    "priority",
+    "spell resolution"
+   ],
+   "keywords": [
+    "priority",
+    "stack",
+    "resolve"
+   ],
+   "queries": [
+    "what happens when both players pass priority with multiple spells on the stack",
+    "does the stack resolve all spells at once or one at a time",
+    "how does priority passing affect spell resolution",
+    "order of resolving spells on the stack"
+   ],
+   "rules": [
+    "405.1",
+    "405.2",
+    "405.3",
+    "608.2",
+    "117.4"
+   ],
+   "sections": [
+    "405",
+    "406",
+    "608",
+    "117"
+   ]
+  },
+  "When does a planeswalker with 0 loyalty go to the graveyard?": {
+   "cards": [],
+   "concepts": [
+    "state-based actions",
+    "loyalty counters",
+    "planeswalker"
+   ],
+   "keywords": [
+    "loyalty"
+   ],
+   "queries": [
+    "planeswalker loyalty 0",
+    "state-based actions planeswalker loyalty",
+    "when does planeswalker go to graveyard",
+    "planeswalker loyalty counters removal"
+   ],
+   "rules": [
+    "704.5j",
+    "704.5k",
+    "704.5m",
+    "704.5n"
+   ],
+   "sections": [
+    "109",
+    "306",
+    "704"
+   ]
+  },
+  "When is an intervening 'if' clause checked?": {
+   "cards": [],
+   "concepts": [
+    "triggered abilities",
+    "trigger conditions",
+    "timing of triggered abilities"
+   ],
+   "keywords": [
+    "intervening if"
+   ],
+   "queries": [
+    "when is an intervening if clause checked",
+    "timing of triggered abilities with intervening if",
+    "trigger conditions for triggered abilities",
+    "603.3b triggered abilities timing"
+   ],
+   "rules": [
+    "603.3b",
+    "603.3c",
+    "603.3d"
+   ],
+   "sections": [
+    "603",
+    "113"
+   ]
+  },
+  "While a spell with split second is on the stack, can I tap a land for mana or turn a morph face up?": {
+   "cards": [],
+   "concepts": [
+    "the stack",
+    "activated abilities",
+    "mana abilities",
+    "priority"
+   ],
+   "keywords": [
+    "split second",
+    "morph"
+   ],
+   "queries": [
+    "can activated abilities be activated while a spell with split second is on the stack",
+    "can mana abilities be activated while a spell with split second is on the stack",
+    "can you turn a morph face up while a spell with split second is on the stack",
+    "does split second prevent activating mana abilities or turning morph face up"
+   ],
+   "rules": [
+    "702.11",
+    "117.3",
+    "602.2",
+    "605.2",
+    "708.3"
+   ],
+   "sections": [
+    "117",
+    "602",
+    "605",
+    "702",
+    "708"
+   ]
+  },
+  "With Doubling Season, does my planeswalker enter with double loyalty? Is the +1 from its loyalty ability doubled?": {
+   "cards": [
+    "Doubling Season"
+   ],
+   "concepts": [
+    "loyalty counters",
+    "replacement effects",
+    "planeswalker abilities"
+   ],
+   "keywords": [
+    "loyalty"
+   ],
+   "queries": [
+    "Doubling Season interaction with loyalty counters",
+    "Does Doubling Season double loyalty counters placed on planeswalkers",
+    "Are loyalty counters from planeswalker abilities doubled by Doubling Season",
+    "How does Doubling Season affect planeswalker entering the battlefield"
+   ],
+   "rules": [
+    "110.5",
+    "206.3",
+    "209.1",
+    "613.4",
+    "614.3"
+   ],
+   "sections": [
+    "110",
+    "206",
+    "209",
+    "613",
+    "614"
+   ]
+  },
+  "With Laboratory Maniac on the battlefield, what happens if I draw from an empty library?": {
+   "cards": [
+    "Laboratory Maniac"
+   ],
+   "concepts": [
+    "drawing a card",
+    "library",
+    "losing the game due to drawing from an empty library",
+    "replacement effects",
+    "state-based actions"
+   ],
+   "keywords": [
+    "draw"
+   ],
+   "queries": [
+    "what happens when a player draws a card from an empty library",
+    "how does Laboratory Maniac affect drawing from an empty library",
+    "losing the game due to drawing from an empty library",
+    "replacement effects that modify drawing a card"
+   ],
+   "rules": [
+    "121.1",
+    "121.2",
+    "704.5k",
+    "704.5m",
+    "704.5n",
+    "704.5o"
+   ],
+   "sections": [
+    "401",
+    "404",
+    "405",
+    "121",
+    "704"
+   ]
+  },
+  "With Painter's Servant naming blue on the battlefield, what does Grindstone do?": {
+   "cards": [
+    "Painter's Servant",
+    "Grindstone"
+   ],
+   "concepts": [
+    "color changing effects",
+    "replacement effects",
+    "the stack",
+    "state-based actions"
+   ],
+   "keywords": [
+    "mill"
+   ],
+   "queries": [
+    "how does Painter's Servant affect card colors",
+    "how does Grindstone's mill ability work",
+    "interaction of color changing effects with mill",
+    "state-based actions for cards put into graveyard"
+   ],
+   "rules": [
+    "111.4",
+    "113.5",
+    "405.3",
+    "406.3",
+    "614.3",
+    "704.5k"
+   ],
+   "sections": [
+    "111",
+    "113",
+    "405",
+    "406",
+    "614",
+    "704"
+   ]
+  },
+  "With Panharmonicon out, I play Dryad Arbor. Does my landfall ability trigger twice?": {
+   "cards": [
+    "Panharmonicon",
+    "Dryad Arbor"
+   ],
+   "concepts": [
+    "triggered abilities",
+    "replacement effects",
+    "the stack",
+    "state-based actions"
+   ],
+   "keywords": [
+    "landfall"
+   ],
+   "queries": [
+    "Does Panharmonicon double triggered abilities?",
+    "Does Dryad Arbor have a landfall ability?",
+    "How does Panharmonicon interact with landfall triggers?",
+    "When Dryad Arbor enters the battlefield, does it trigger landfall twice with Panharmonicon?"
+   ],
+   "rules": [
+    "113.5",
+    "604.3",
+    "704.5m",
+    "704.5n"
+   ],
+   "sections": [
+    "113",
+    "405",
+    "604",
+    "704"
+   ]
+  },
+  "With Panharmonicon out, does my landfall ability trigger twice when I play a land?": {
+   "cards": [
+    "Panharmonicon"
+   ],
+   "concepts": [
+    "replacement effects",
+    "triggered abilities",
+    "the stack"
+   ],
+   "keywords": [
+    "landfall",
+    "triggered ability"
+   ],
+   "queries": [
+    "Does Panharmonicon double triggered abilities?",
+    "How does Panharmonicon interact with landfall abilities?",
+    "When does a landfall ability trigger?",
+    "Are triggered abilities triggered twice with Panharmonicon?"
+   ],
+   "rules": [
+    "113.5",
+    "113.6",
+    "405.2",
+    "406.3"
+   ],
+   "sections": [
+    "113",
+    "405",
+    "406"
+   ]
+  },
+  "With Rest in Peace out, do 'when this creature dies' abilities trigger?": {
+   "cards": [
+    "Rest in Peace"
+   ],
+   "concepts": [
+    "triggered abilities",
+    "replacement effects",
+    "state-based actions",
+    "the stack"
+   ],
+   "keywords": [
+    "dies"
+   ],
+   "queries": [
+    "do triggered abilities trigger when a creature dies under Rest in Peace",
+    "interaction of replacement effects with triggered abilities",
+    "state-based actions and creatures exiled by Rest in Peace",
+    "does Rest in Peace prevent death triggers"
+   ],
+   "rules": [
+    "113.3",
+    "404.7",
+    "405.2",
+    "704.5f"
+   ],
+   "sections": [
+    "113",
+    "404",
+    "405",
+    "704"
+   ]
+  },
+  "With Torpor Orb out, does Thassa's Oracle still win me the game with an empty library?": {
+   "cards": [
+    "Torpor Orb",
+    "Thassa's Oracle"
+   ],
+   "concepts": [
+    "replacement effects",
+    "state-based actions",
+    "the stack",
+    "triggered abilities",
+    "library"
+   ],
+   "keywords": [
+    "enter the battlefield"
+   ],
+   "queries": [
+    "Does Torpor Orb prevent enter the battlefield triggered abilities?",
+    "How does Thassa's Oracle's triggered ability work?",
+    "What happens when a triggered ability tries to trigger but is prevented?",
+    "Does Thassa's Oracle's ability cause you to win if the library is empty and Torpor Orb is on the battlefield?"
+   ],
+   "rules": [
+    "110.4",
+    "112.10",
+    "113.3",
+    "405.3",
+    "704.5k"
+   ],
+   "sections": [
+    "110",
+    "112",
+    "113",
+    "405",
+    "704"
+   ]
+  },
+  "With cascade from a mana value 3 spell, can I cast Fire // Ice if I reveal it?": {
+   "cards": [
+    "Fire // Ice"
+   ],
+   "concepts": [
+    "split cards",
+    "casting spells",
+    "mana value"
+   ],
+   "keywords": [
+    "cascade"
+   ],
+   "queries": [
+    "cascade ability casting restrictions",
+    "casting split cards with cascade",
+    "mana value of split cards",
+    "can cascade cast either half of a split card"
+   ],
+   "rules": [
+    "601.2",
+    "712.4",
+    "601.2a",
+    "601.2b",
+    "601.2c",
+    "601.2d"
+   ],
+   "sections": [
+    "601",
+    "712"
+   ]
+  }
+ }
+}
