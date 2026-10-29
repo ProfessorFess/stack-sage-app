@@ -1,4 +1,5 @@
 .PHONY: dev fe fe-install migrate migrate-create migrate-downgrade seed seed-cards ingest-cr \
+        update-rules update-rules-check update-data \
         test lint format typecheck docker-up docker-down docker-logs clean
 
 # ── Dev servers ───────────────────────────────────────────────────────────────
@@ -29,6 +30,18 @@ seed-cards:
 
 ingest-cr:
 	uv run python -m stack_sage.services.cr_ingestor
+
+# Download the newest Comprehensive Rules if there is one, show what changed, and
+# re-embed only the changed rules. Safe to run any time. Optional: URL=<txt link>
+update-rules:
+	uv run python -m stack_sage.services.rules_update $(if $(URL),--url "$(URL)",)
+
+# Report whether Wizards has published a newer Comprehensive Rules; changes nothing
+update-rules-check:
+	uv run python -m stack_sage.services.rules_update --check
+
+# Rules plus a fresh Scryfall card table
+update-data: update-rules seed-cards
 
 # ── Tests ─────────────────────────────────────────────────────────────────────
 test:

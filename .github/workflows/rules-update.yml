@@ -1,0 +1,67 @@
+# Weekly check for a new Magic: The Gathering Comprehensive Rules release.
+#
+# If Wizards has published a newer version, this downloads and validates it,
+# writes the change report, and opens a pull request. Merging the PR updates
+# the judge's keyword search immediately; the search embeddings refresh the
+# next time the app starts or someone runs `make update-rules`.
+#
+# One-time setup: Settings → Actions → General → Workflow permissions →
+# "Allow GitHub Actions to create and approve pull requests".
+name: Comprehensive Rules update
+
+on:
+  schedule:
+    - cron: "37 15 * * 1" # Mondays, 15:37 UTC (10:37 a.m. Central)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: rules-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The update script needs only httpx; no database or OpenAI key.
+      - run: pip install "httpx==0.28.0"
+
+      - name: Check for a new rules release
+        id: rules
+        run: python -m stack_sage.services.rules_update --no-embed
+
+      - name: Open a pull request
+        if: steps.rules.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EFFECTIVE: ${{ steps.rules.outputs.effective_date }}
+          REPORT: ${{ steps.rules.outputs.report }}
+        run: |
+          branch="rules-update/${EFFECTIVE}"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "Branch $branch already exists; a pull request for this release is already open."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data/comprehensive_rules.txt data/rules_version.json data/rules_changes/
+          git commit -m "Update Comprehensive Rules to ${EFFECTIVE}"
+          git push origin "$branch"
+          # PR bodies are capped at 65,536 characters; the full report is in the commit.
+          head -c 60000 "$REPORT" > "$RUNNER_TEMP/pr-body.md"
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "Update Comprehensive Rules to ${EFFECTIVE}" \
+            --body-file "$RUNNER_TEMP/pr-body.md"

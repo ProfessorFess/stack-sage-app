@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -13,6 +14,29 @@ from stack_sage.exceptions import StackSageError
 logger = get_logger(__name__)
 
 
+async def _refresh_rules_index() -> None:
+    """If the rules file is newer than the search embeddings, re-embed what changed in the background.
+
+    Keyword search reads the rules file directly, so answers already use the new rules
+    while this runs; only the embedding half of retrieval lags until it finishes.
+    """
+    from stack_sage.judge.cr import get_cr
+    from stack_sage.services.rules_update import embedded_version, sync_embeddings, version_tag
+
+    try:
+        cr = get_cr()
+        current = await embedded_version()
+        if current == version_tag(cr):
+            logger.info("rules: search index matches the rules file", effective=cr.effective_iso)
+            return
+        logger.warning("rules: search index is out of date, re-embedding changed rules", effective=cr.effective_iso, indexed=current)
+        await sync_embeddings(cr, log=lambda m: logger.info("rules: " + m))
+    except asyncio.CancelledError:
+        raise
+    except Exception as exc:  # never block startup on this
+        logger.warning("rules: couldn't refresh the search index", error=str(exc)[:300])
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     configure_logging()
@@ -26,7 +50,14 @@ async def lifespan(app: FastAPI):
         app.state.graph = await build_graph(checkpointer)
         logger.info("stack_sage: graph compiled")
 
+        rules_task = None
+        if get_settings().ENVIRONMENT != "test":
+            rules_task = asyncio.create_task(_refresh_rules_index())
+
         yield
+
+        if rules_task is not None and not rules_task.done():
+            rules_task.cancel()
 
     logger.info("stack_sage: shutting down")
 

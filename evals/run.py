@@ -36,14 +36,14 @@ from pathlib import Path
 from openai import AsyncOpenAI
 
 from stack_sage.config import get_settings
+from stack_sage.judge import budget
 from stack_sage.judge.cr import ComprehensiveRules
 from stack_sage.judge.usage import Ledger, record_openai, start_ledger
 
 ROOT = Path(__file__).resolve().parent.parent
 QUESTIONS = ROOT / "evals" / "data" / "questions.jsonl"
 RESULTS = ROOT / "evals" / "results"
-SPEND = ROOT / ".overnight" / "spend.json"
-CAP_USD = 5.00
+# Spend is tracked in the shared round ledger (stack_sage.judge.budget); the cap comes from there.
 GRADER_MODEL = "gpt-4.1-mini"
 
 
@@ -182,17 +182,11 @@ def bad_citations(cr: ComprehensiveRules, ans: BotAnswer) -> list[str]:
 
 # ── budget ────────────────────────────────────────────────────────────────────
 def spent() -> float:
-    try:
-        return float(json.loads(SPEND.read_text())["usd"])
-    except Exception:
-        return 0.0
+    return budget.spent()
 
 
-def add_spend(usd: float) -> float:
-    SPEND.parent.mkdir(exist_ok=True)
-    total = spent() + usd
-    SPEND.write_text(json.dumps({"usd": round(total, 6), "updated": time.strftime("%F %T")}))
-    return total
+def add_spend(usd: float, label: str = "eval") -> float:
+    return budget.add(usd, label)
 
 
 # ── main ──────────────────────────────────────────────────────────────────────
@@ -225,7 +219,7 @@ async def main(opts: dict) -> None:
     system = opts.get("system", "judge")
     tag = opts.get("tag", f"{system}-{opts.get('split', 'dev')}-{time.strftime('%H%M%S')}")
     conc = int(opts.get("conc", 6))
-    cap = min(float(opts.get("cap", CAP_USD)), CAP_USD)
+    cap = min(float(opts.get("cap", budget.CAP_USD)), budget.CAP_USD)
     items = load_items(opts)
     if system == "regrade":
         old = json.loads((RESULTS / f"{opts['from']}.json").read_text())
@@ -270,7 +264,7 @@ async def main(opts: dict) -> None:
             if bad and ok:
                 ok, why = False, f"invented rule number(s) {bad}; " + why
             async with lock:
-                total = add_spend(ledger.cost)
+                total = add_spend(ledger.cost, f"eval:{tag}")
                 results.append(
                     {
                         "id": item["id"],

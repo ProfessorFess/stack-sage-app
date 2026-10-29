@@ -1,5 +1,5 @@
 from .base import Base, TimestampMixin
-from .card import Card, CardEmbedding, CRPassage, MetaSnapshot
+from .card import AppMeta, Card, CardEmbedding, CRPassage, MetaSnapshot
 from .conversation import Conversation
 from .judge import JudgeMessage
 from .deck import CardBoard, Deck, DeckCard, DeckFormat
@@ -17,6 +17,7 @@ __all__ = [
     "DeckCard",
     "DeckFormat",
     "CardBoard",
+    "AppMeta",
     "Card",
     "CardEmbedding",
     "CRPassage",

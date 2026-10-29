@@ -14,6 +14,7 @@ stack_sage.judge.retrieval so this module stays dependency-free and testable.
 """
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 from collections import Counter
@@ -34,6 +35,16 @@ _STOP = set(
     their them then there these this those to was were which while who will with without you your
     they each any all one """.split()
 )
+
+
+def _iso_date(human: str) -> str:
+    """'September 25, 2026' -> '2026-09-25' ('' if unparseable)."""
+    from datetime import datetime
+
+    try:
+        return datetime.strptime(human, "%B %d, %Y").date().isoformat()
+    except ValueError:
+        return ""
 
 
 def _tokens(text: str) -> list[str]:
@@ -66,14 +77,34 @@ class Rule:
         return self.text + " " + " ".join(self.examples)
 
 
+def decode_rules(data: bytes) -> str:
+    """Decode a CR text file. Wizards has shipped UTF-8 (with and without BOM) and cp1252."""
+    for enc in ("utf-8-sig", "cp1252"):
+        try:
+            text = data.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    else:  # pragma: no cover - cp1252 only fails on 5 unused bytes
+        text = data.decode("utf-8", errors="replace")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 class ComprehensiveRules:
-    def __init__(self, path: str | Path):
-        self.path = Path(path)
-        raw = self.path.read_text(encoding="utf-8-sig")
+    def __init__(self, path: str | Path | None = None, *, text: str | None = None):
+        """Load from a file path, or from already-decoded `text` (used to validate a download)."""
+        if text is None:
+            if path is None:
+                raise ValueError("pass a path or text")
+            text = decode_rules(Path(path).read_bytes())
+        self.path = Path(path) if path is not None else None
+        raw = text
+        self.sha256 = hashlib.sha256(raw.encode("utf-8")).hexdigest()
         self.effective_date = ""
         m = re.search(r"effective as of ([A-Z][a-z]+ \d{1,2}, \d{4})", raw)
         if m:
             self.effective_date = m.group(1)
+        self.effective_iso = _iso_date(self.effective_date)
         self.rules: dict[str, Rule] = {}
         self.order: list[str] = []
         self.sections: dict[str, str] = {}  # "702" -> "Keyword Abilities"

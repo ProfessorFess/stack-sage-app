@@ -65,11 +65,21 @@ class CRPassage(Base):
     __tablename__ = "cr_embeddings"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    rule_number: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    # A rule number ("702.19b") or a glossary id ("glossary:Mana Value")
+    rule_number: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
     rule_text: Mapped[str] = mapped_column(Text, nullable=False)
     embedding: Mapped[list[float]] = mapped_column(Vector(1536), nullable=False)
 
     __table_args__ = (UniqueConstraint("rule_number", name="uq_cr_rule_number"),)
+
+
+class AppMeta(Base):
+    """Small key/value facts about the data, e.g. which CR version the embeddings were built from."""
+
+    __tablename__ = "app_meta"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[str] = mapped_column(Text, nullable=False)
 
 
 class MetaSnapshot(Base):

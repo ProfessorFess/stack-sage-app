@@ -18,7 +18,22 @@ async def health_check() -> dict:
     except Exception as exc:
         db_status = f"error: {exc}"
 
-    return {"status": "ok", "db": db_status}
+    rules: dict = {}
+    try:
+        from stack_sage.judge.cr import get_cr
+        from stack_sage.services.rules_update import embedded_version, version_tag
+
+        cr = get_cr()
+        rules = {"effective_date": cr.effective_iso, "rules": len(cr.rules)}
+        try:
+            embedded = await embedded_version()
+            rules["search_index_current"] = embedded == version_tag(cr)
+        except Exception:
+            rules["search_index_current"] = None
+    except Exception as exc:
+        rules = {"error": str(exc)}
+
+    return {"status": "ok", "db": db_status, "rules": rules}
 
 
 @router.get("/debug/graph-test")
