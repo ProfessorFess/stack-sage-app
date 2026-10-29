@@ -25,7 +25,7 @@ from sqlalchemy import select
 from stack_sage.api.deps import DB, CurrentUser
 from stack_sage.config import get_settings
 from stack_sage.core.logging import get_logger
-from stack_sage.db.models import Conversation, JudgeMessage
+from stack_sage.db.models import Conversation, JudgeFeedback, JudgeMessage
 from stack_sage.db.session import get_session_factory
 from stack_sage.judge.cr import get_cr
 from stack_sage.judge.pipeline import Judge, JudgeUnavailable
@@ -122,14 +122,17 @@ async def _run(user_id: uuid.UUID, body: AskRequest) -> AsyncGenerator[str, None
         }
         content = result.clarifying_question if result.needs_clarification else result.ruling
         async with factory() as s:
-            s.add(JudgeMessage(conversation_id=convo_id, role="assistant", content=content, payload=payload))
+            msg = JudgeMessage(conversation_id=convo_id, role="assistant", content=content, payload=payload)
+            s.add(msg)
+            await s.flush()
+            message_id = str(msg.id)
             convo = await s.get(Conversation, convo_id)
             if convo is not None:
                 convo.title = convo.title or body.message.strip()[:80]
                 convo.updated_at = datetime.now(timezone.utc)
             await s.commit()
 
-        yield _sse("ruling", payload)
+        yield _sse("ruling", {**payload, "message_id": message_id})
         yield _sse("done", {"conversation_id": str(convo_id)})
     except JudgeUnavailable as exc:
         logger.warning("judge: unavailable", error=str(exc))
@@ -186,10 +189,55 @@ async def get_conversation(conversation_id: str, current_user: CurrentUser, db: 
         "id": str(convo.id),
         "title": convo.title,
         "messages": [
-            {"role": m.role, "content": m.content, "ruling": m.payload, "created_at": m.created_at.isoformat()}
+            {
+                "id": str(m.id),
+                "role": m.role,
+                "content": m.content,
+                "ruling": {**m.payload, "message_id": str(m.id)} if m.payload else None,
+                "created_at": m.created_at.isoformat(),
+            }
             for m in msgs
         ],
     }
+
+
+class FeedbackRequest(BaseModel):
+    message_id: str
+    note: str = Field("", max_length=2000)
+
+
+@router.post("/feedback", status_code=201)
+async def report_ruling(body: FeedbackRequest, current_user: CurrentUser, db: DB) -> dict:
+    """Record that a ruling looks wrong, with a snapshot of the question and the ruling."""
+    msg_id = _uuid(body.message_id)
+    msg = (
+        await db.execute(
+            select(JudgeMessage)
+            .join(Conversation, Conversation.id == JudgeMessage.conversation_id)
+            .where(JudgeMessage.id == msg_id, Conversation.user_id == current_user.id, JudgeMessage.role == "assistant")
+        )
+    ).scalar_one_or_none()
+    if msg is None:
+        raise HTTPException(status_code=404, detail="Ruling not found")
+    question = (
+        await db.execute(
+            select(JudgeMessage.content)
+            .where(
+                JudgeMessage.conversation_id == msg.conversation_id,
+                JudgeMessage.role == "user",
+                JudgeMessage.created_at <= msg.created_at,
+            )
+            .order_by(JudgeMessage.created_at.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    fb = JudgeFeedback(
+        message_id=msg.id, user_id=current_user.id, question=question or "", ruling=msg.payload or {}, note=body.note.strip()
+    )
+    db.add(fb)
+    await db.flush()
+    logger.info("judge: ruling reported", feedback_id=str(fb.id))
+    return {"id": str(fb.id)}
 
 
 @router.get("/rules/{number}")

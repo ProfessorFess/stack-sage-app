@@ -4,6 +4,9 @@ export const listJudgeConversations = () => apiJson('/judge/conversations')
 export const getJudgeConversation = (id) => apiJson(`/judge/conversations/${id}`)
 export const deleteJudgeConversation = (id) => apiFetch(`/conversations/${id}`, { method: 'DELETE' })
 
+export const reportRuling = (messageId, note) =>
+  apiJson('/judge/feedback', { method: 'POST', body: JSON.stringify({ message_id: messageId, note }) })
+
 const ruleCache = new Map()
 
 /** Text of one Comprehensive Rules entry, cached for the session. */

@@ -1,7 +1,7 @@
 from .base import Base, TimestampMixin
 from .card import AppMeta, Card, CardEmbedding, CRPassage, MetaSnapshot
 from .conversation import Conversation
-from .judge import JudgeMessage
+from .judge import JudgeFeedback, JudgeMessage
 from .deck import CardBoard, Deck, DeckCard, DeckFormat
 from .user import SkillLevel, User, UserPreferences
 
@@ -13,6 +13,7 @@ __all__ = [
     "SkillLevel",
     "Conversation",
     "JudgeMessage",
+    "JudgeFeedback",
     "Deck",
     "DeckCard",
     "DeckFormat",

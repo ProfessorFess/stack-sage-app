@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
-import { getRule, primeRule } from '@/api/judge'
+import { getRule, primeRule, reportRuling } from '@/api/judge'
 import CardHoverPreview from '@/components/cards/CardHoverPreview'
 import RichText from './RichText'
 
@@ -130,13 +130,62 @@ export default function RulingCard({ ruling, onAsk }) {
         </div>
       )}
 
-      {ruling.meta?.timing_s && (
-        <p className="ruling-meta">
-          Answered in {sum(ruling.meta.timing_s).toFixed(1)} s from {ruling.meta.rules_considered} rules and current
-          Oracle text.
-        </p>
-      )}
+      <div className="ruling-foot">
+        {ruling.meta?.timing_s && ruling.meta.rules_considered != null && (
+          <p className="ruling-meta">
+            Answered in {sum(ruling.meta.timing_s).toFixed(1)} s from {ruling.meta.rules_considered} rules and current
+            Oracle text.
+          </p>
+        )}
+        {ruling.message_id && <ReportRuling messageId={ruling.message_id} />}
+      </div>
     </article>
+  )
+}
+
+function ReportRuling({ messageId }) {
+  const [state, setState] = useState('idle') // idle | open | sending | sent | error
+  const [note, setNote] = useState('')
+
+  async function send(e) {
+    e.preventDefault()
+    setState('sending')
+    try {
+      await reportRuling(messageId, note.trim())
+      setState('sent')
+    } catch {
+      setState('error')
+    }
+  }
+
+  if (state === 'sent') return <p className="report-done">Reported. Thanks, this helps fix the judge.</p>
+  if (state === 'idle')
+    return (
+      <button type="button" className="report-link" onClick={() => setState('open')}>
+        Report this ruling
+      </button>
+    )
+  return (
+    <form className="report-form" onSubmit={send}>
+      <label htmlFor={`report-${messageId}`}>What looks wrong? (optional)</label>
+      <textarea
+        id={`report-${messageId}`}
+        rows={2}
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        placeholder="For example: it should be 4 damage, not 3."
+        autoFocus
+      />
+      <div className="report-actions">
+        <button type="submit" className="ghost-button" disabled={state === 'sending'}>
+          {state === 'sending' ? 'Sending…' : 'Send report'}
+        </button>
+        <button type="button" className="report-link" onClick={() => setState('idle')}>
+          Cancel
+        </button>
+        {state === 'error' && <span className="report-error">Couldn't send the report. Try again.</span>}
+      </div>
+    </form>
   )
 }
 

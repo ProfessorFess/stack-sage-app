@@ -183,6 +183,42 @@ def fetch_cards(listfile: str = "evals/data/hard_cards.txt") -> None:
     print(f"{len(names) - len(missing)}/{len(names)} cards fetched; missing: {missing or 'none'}")
 
 
+def feedback_export(out: str = "evals/data/feedback_drafts.jsonl") -> None:
+    """Turn reported rulings into draft test questions (gold answers must be written and checked by hand)."""
+    import asyncio
+    import logging
+
+    from sqlalchemy import select
+
+    logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
+    from stack_sage.db.models import JudgeFeedback
+    from stack_sage.db.session import get_session_factory
+
+    async def go():
+        async with get_session_factory()() as s:
+            return (await s.execute(select(JudgeFeedback).where(JudgeFeedback.status == "new").order_by(JudgeFeedback.created_at))).scalars().all()
+
+    rows = asyncio.run(go())
+    path = ROOT / out
+    with path.open("w") as f:
+        for r in rows:
+            draft = {
+                "source": f"feedback:{r.id}",
+                "reported_at": r.created_at.isoformat(),
+                "question": r.question,
+                "bot_ruling": (r.ruling or {}).get("ruling") or (r.ruling or {}).get("clarifying_question", ""),
+                "player_note": r.note,
+                "category": "feedback",
+                "kind": "ruling",
+                "gold": "",
+                "key_points": [],
+                "refs": [],
+                "cards": [c.get("name") for c in (r.ruling or {}).get("cards", [])],
+            }
+            f.write(json.dumps(draft, ensure_ascii=False) + "\n")
+    print(f"{len(rows)} reported rulings written to {out}. Write and verify a gold answer for each before adding it to a test set.")
+
+
 if __name__ == "__main__":
     # The runner passes a single token, so arguments ride along as "task:arg1:arg2".
     token = sys.argv[1] if len(sys.argv) > 1 else "ping"
