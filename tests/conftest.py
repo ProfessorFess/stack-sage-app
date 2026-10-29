@@ -20,11 +20,16 @@ from stack_sage.core.security import create_access_token, hash_password
 from stack_sage.db.models import Base, User, UserPreferences
 
 
-@pytest.fixture(scope="session")
-def event_loop():
-    loop = asyncio.new_event_loop()
-    yield loop
-    loop.close()
+def pytest_collection_modifyitems(items):
+    """Run every async test on the session event loop.
+
+    The engine and sessions are session-scoped fixtures, so tests must share their
+    loop; with per-test loops asyncpg fails with "attached to a different loop".
+    """
+    session_marker = pytest.mark.asyncio(loop_scope="session")
+    for item in items:
+        if pytest_asyncio.is_async_test(item):
+            item.add_marker(session_marker, append=False)
 
 
 @pytest_asyncio.fixture(scope="session")
