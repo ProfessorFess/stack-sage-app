@@ -97,6 +97,65 @@ def dbstate() -> None:
     asyncio.run(go())
 
 
+def api_smoke() -> None:
+    """Exercise the judge API in-process: ask, follow up, reload the conversation, fetch a rule."""
+    import asyncio
+    import logging
+    import time
+
+    import httpx
+    from sqlalchemy import select
+
+    logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
+    from stack_sage.api.app import app
+    from stack_sage.core.security import create_access_token
+    from stack_sage.db.models import User
+    from stack_sage.db.session import get_session_factory
+
+    def events(text: str) -> list[tuple[str, dict]]:
+        out = []
+        for frame in text.split("\n\n"):
+            ev, data = None, None
+            for line in frame.splitlines():
+                if line.startswith("event: "):
+                    ev = line[7:]
+                elif line.startswith("data: "):
+                    data = json.loads(line[6:])
+            if ev:
+                out.append((ev, data))
+        return out
+
+    async def go():
+        async with get_session_factory()() as s:
+            user = (await s.execute(select(User).limit(1))).scalar_one()
+        headers = {"Authorization": f"Bearer {create_access_token(str(user.id))}"}
+        async with app.router.lifespan_context(app):
+            transport = httpx.ASGITransport(app=app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://test", timeout=120) as c:
+                t0 = time.monotonic()
+                r = await c.post("/judge/ask", json={"message": "Does Lightning Bolt kill a 3/3 that blocked my 2/2 this turn?"}, headers=headers)
+                evs = events(r.text)
+                print("status", r.status_code, "events", [e for e, _ in evs], f"{time.monotonic() - t0:.1f}s")
+                ruling = dict(evs)["ruling"]
+                print("RULING:", ruling["ruling"])
+                print("CITES:", [x["rule"] for x in ruling["citations"]], "CARDS:", [x["name"] for x in ruling["cards"]])
+                cid = dict(evs)["done"]["conversation_id"]
+                r = await c.post("/judge/ask", json={"message": "What if the 3/3 had already been dealt 1 damage in combat?", "conversation_id": cid}, headers=headers)
+                evs = events(r.text)
+                print("FOLLOW-UP:", dict(evs).get("ruling", {}).get("ruling"), dict(evs).get("error"))
+                r = await c.get(f"/judge/conversations/{cid}", headers=headers)
+                convo = r.json()
+                print("RELOAD:", r.status_code, convo["title"], [m["role"] for m in convo["messages"]])
+                r = await c.get("/judge/conversations", headers=headers)
+                print("LIST:", r.status_code, len(r.json()))
+                r = await c.get("/judge/rules/702.19b")
+                print("RULE:", r.status_code, r.json()["text"][:80])
+                r = await c.get("/judge/rules/999.9")
+                print("BAD RULE:", r.status_code)
+
+    asyncio.run(go())
+
+
 if __name__ == "__main__":
     # The runner passes a single token, so arguments ride along as "task:arg1:arg2".
     token = sys.argv[1] if len(sys.argv) > 1 else "ping"
