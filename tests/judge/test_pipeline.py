@@ -227,3 +227,18 @@ async def test_review_agreement_keeps_ruling(cr, cards):
     judge = Judge(cr, cards, client, model="gpt-5.4-mini", use_embeddings=False, reasoning_effort="low", self_check=True)
     res = await judge.answer("Blood Moon and Urborg?")
     assert len(client.requests) == 3 and res.ruling.startswith("No.")
+
+
+async def test_question_embedding_starts_before_planning_finishes(cr, cards):
+    judge, client = make_judge(cr, cards, [_completion(PLAN), _completion(_ruling())])
+    judge.use_embeddings = True
+    calls = []
+
+    async def fake_embed(texts, k=8):
+        calls.append((list(texts), len(client.requests)))
+        return [["305.7"] for _ in texts]
+
+    judge._embed_search = fake_embed
+    await judge.answer("Blood Moon and Urborg: are lands Swamps?")
+    assert calls[0] == (["Blood Moon and Urborg: are lands Swamps?"], 0)  # before the planner call was made
+    assert calls[1][0] == PLAN["queries"]  # then only the planner's extra queries

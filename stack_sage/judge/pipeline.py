@@ -476,12 +476,19 @@ class Judge:
             logger.warning("judge: embedding search unavailable", error=str(exc)[:200])
             return []
 
-    async def gather(self, question: str, plan: dict) -> tuple[list[CardInfo], list[str], dict]:
+    async def gather(
+        self, question: str, plan: dict, early_embed: asyncio.Task | None = None
+    ) -> tuple[list[CardInfo], list[str], dict]:
+        """Collect card data and rules for the question.
+
+        `early_embed` is an embedding search on the raw question started while the planner
+        ran; if given, only the planner's extra queries are embedded here.
+        """
         cr = self.cr
         card_names = [c for c in plan.get("cards", []) if c.strip()][:8]
         queries = [question] + [q for q in plan.get("queries", []) if q.strip()][:4]
         cards_task = asyncio.create_task(self.cards.resolve_many(card_names))
-        embed_task = asyncio.create_task(self._embed_search(queries))
+        embed_task = asyncio.create_task(self._embed_search(queries[1:] if early_embed else queries))
         resolved = await cards_task
         found = {n: (r.card if r.confident else None) for n, r in resolved.items()}
         cards = list({c.name: c for c in found.values() if c is not None}.values())
@@ -497,6 +504,11 @@ class Judge:
             except OSError:
                 pass
         embed_hits = await embed_task
+        if early_embed is not None:
+            try:
+                embed_hits = (await early_embed) + embed_hits
+            except Exception:
+                pass
 
         picked: list[str] = []  # ordered rule ids / glossary ids
         why: dict[str, str] = {}
@@ -807,13 +819,17 @@ class Judge:
 
         t0 = time.monotonic()
         await stage("reading")
+        # the raw question's embedding search doesn't need the plan, so start it now
+        early_embed = asyncio.create_task(self._embed_search([question])) if self.use_embeddings else None
         plan = await self.plan(question, history)
         t_plan = time.monotonic()
         scope = plan.get("scope", "rules")
         if scope in DECLINE:
+            if early_embed is not None:
+                early_embed.cancel()
             return self._decline(scope, plan, {}, t0, t_plan, t_plan)
         await stage("gathering", {"cards": plan.get("cards", [])})
-        cards, rule_ids, gtrace = await self.gather(question, plan)
+        cards, rule_ids, gtrace = await self.gather(question, plan, early_embed=early_embed)
         t_gather = time.monotonic()
         await stage(
             "ruling",
