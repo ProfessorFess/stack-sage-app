@@ -11,11 +11,13 @@ from stack_sage.services import rules_update as ru
 
 ROOT = Path(__file__).resolve().parents[2]
 CURRENT = (ROOT / "data" / "comprehensive_rules.txt").read_text(encoding="utf-8")
+CURRENT_DATE = ComprehensiveRules(text=CURRENT).effective_date  # whatever release is installed
+FUTURE_DATE, FUTURE_ISO = "December 31, 2099", "2099-12-31"
 TXT_URL = "https://media.wizards.com/2026/downloads/MagicCompRules%2020260925.txt"
 
 
 def newer_release(text: str = CURRENT) -> str:
-    t = text.replace("effective as of February 27, 2026", "effective as of September 25, 2026")
+    t = text.replace(f"effective as of {CURRENT_DATE}", f"effective as of {FUTURE_DATE}")
     return t.replace(
         "702.19b The controller of an attacking creature with trample first assigns",
         "702.19b The controller of an attacking creature with trample first assigns lethal",
@@ -79,10 +81,10 @@ def test_covers_parent_and_section_refs():
 def test_update_writes_file_version_and_report(sandbox):
     cr_file, _, tmp = sandbox
     assert ru.run(url=None, check_only=False, embed=False, force=False) == 0
-    assert "September 25, 2026" in cr_file.read_text()
+    assert FUTURE_DATE in cr_file.read_text()
     version = json.loads((tmp / "rules_version.json").read_text())
-    assert version["effective_date"] == "2026-09-25"
-    report = (tmp / "rules_changes" / "2026-09-25.md").read_text()
+    assert version["effective_date"] == FUTURE_ISO
+    report = (tmp / "rules_changes" / f"{FUTURE_ISO}.md").read_text()
     assert "702.19b" in report and "Test questions to recheck" in report
 
 
@@ -97,7 +99,7 @@ def test_second_run_changes_nothing(sandbox):
 def test_check_mode_changes_nothing(sandbox):
     cr_file, _, tmp = sandbox
     assert ru.run(url=None, check_only=True, embed=False, force=False) == 0
-    assert "February 27, 2026" in cr_file.read_text()
+    assert CURRENT_DATE in cr_file.read_text()
     assert not (tmp / "rules_changes").exists()
 
 

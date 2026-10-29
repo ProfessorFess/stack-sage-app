@@ -145,7 +145,11 @@ def affected_questions(d: Diff) -> list[tuple[str, list[str]]]:
         if not line.strip():
             continue
         q = json.loads(line)
-        hits = [r for r in q.get("refs", []) if any(_covers(r, x) for x in touched)]
+        hits = []
+        for r in q.get("refs", []):
+            via = sorted((x for x in touched if _covers(r, x)), key=_key)
+            if via:
+                hits.append(r if via == [r] else f"{r} (via {', '.join(via[:4])})")
         if hits:
             out.append((q["id"], hits))
     return out
@@ -384,8 +388,17 @@ def run(url: str | None, check_only: bool, embed: bool, force: bool) -> int:
             result = asyncio.run(sync_embeddings(current))
             print(f"search index is current ({result['embedded']} embedded, {result['deleted']} removed)")
         except Exception as exc:
-            print(f"Search embeddings were not updated: {exc}")
-            print("Keyword search already uses the new rules. Start the database and run `make update-rules` again.")
+            msg = str(exc)
+            print(f"Search embeddings were not updated: {msg[:300]}")
+            if "insufficient_quota" in msg or "credit" in msg.lower():
+                hint = "Your OpenAI account is out of credits. Add credits, then run `make update-rules` again."
+            elif "OPENAI_API_KEY" in msg:
+                hint = "Set OPENAI_API_KEY in .env, then run `make update-rules` again."
+            elif "connect" in msg.lower() or "refused" in msg.lower():
+                hint = "Couldn't reach the database. Start it (docker compose up -d postgres) and run `make update-rules` again."
+            else:
+                hint = "Fix the error above and run `make update-rules` again."
+            print("The rules file is updated and keyword search already uses it. " + hint)
             return 4
     return 0
 

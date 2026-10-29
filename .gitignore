@@ -38,6 +38,7 @@ alembic/versions/__pycache__/
 # Data (CR text, bulk downloads — can be large)
 # (comprehensive_rules.txt is tracked so the judge works from a fresh clone)
 data/*.json
+!data/rules_version.json
 
 # Logs
 *.log
