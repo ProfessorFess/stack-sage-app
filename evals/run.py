@@ -119,7 +119,8 @@ SYSTEMS["regrade"] = run_stored
 GRADER_SYSTEM = """You grade answers from a Magic: The Gathering rules judge bot against a gold ruling written by an expert.
 
 Mark the answer CORRECT only if all of these hold:
-- Its final ruling reaches the same conclusion as the gold ruling on every listed key point (numbers must match exactly). Key points starting with "why:" are the reasoning behind the gold answer: the bot does not have to state them, but must not contradict them.
+- Its ruling reaches every one of the required_conclusions (numbers must match exactly).
+- It doesn't contradict the background reasoning. The background is only there to help you check the answer; the bot does NOT need to mention it, and missing background details is never a reason to mark an answer incorrect.
 - It does not state a rule or card behavior that is wrong in a way that would mislead a player about this situation.
 - It commits to an answer. Hedging between two different outcomes, or saying it can't determine the answer, is INCORRECT.
 
@@ -150,7 +151,8 @@ async def grade(client: AsyncOpenAI, item: dict, ans: BotAnswer) -> tuple[bool, 
             "kind": item["kind"],
             "question": item["question"],
             "gold_ruling": item["gold"],
-            "key_points": item["key_points"],
+            "required_conclusions": [k for k in item["key_points"] if not k.startswith("why:")],
+            "background_reasoning": [k[4:].strip() for k in item["key_points"] if k.startswith("why:")],
             "gold_refs": item["refs"],
             "bot_answer": ans.text(),
         },

@@ -42,6 +42,13 @@ EMBED_MODEL = "text-embedding-3-small"
 CONTEXT_CHAR_BUDGET = 24_000
 
 
+MAX_OUTPUT_TOKENS = 8000
+
+
+class JudgeUnavailable(RuntimeError):
+    """The model failed to produce a usable ruling (shown to the user as a retryable error)."""
+
+
 # ── result types ──────────────────────────────────────────────────────────────
 @dataclass
 class Citation:
@@ -444,14 +451,25 @@ class Judge:
             "model": self.model,
             "messages": messages,
             "response_format": {"type": "json_schema", "json_schema": JUDGE_SCHEMA},
+            # Hard cap: a degenerate generation once ran to 32k tokens. Real answers use < 3k.
+            "max_completion_tokens": MAX_OUTPUT_TOKENS,
         }
         if self.model.startswith(("gpt-5", "o")):
             kwargs["extra_body"] = {"reasoning_effort": effort}
         else:
             kwargs["temperature"] = 0
-        r = await self.client.chat.completions.create(**kwargs)
-        record_openai(r, f"reason:{effort}")
-        return json.loads(r.choices[0].message.content)
+        last_exc: Exception | None = None
+        for _attempt in range(2):
+            r = await self.client.chat.completions.create(**kwargs)
+            record_openai(r, f"reason:{effort}")
+            try:
+                if r.choices[0].finish_reason == "length":
+                    raise ValueError("judge output hit the token cap")
+                return json.loads(r.choices[0].message.content)
+            except (ValueError, TypeError) as exc:  # json.JSONDecodeError is a ValueError
+                last_exc = exc
+                logger.warning("judge: unusable model output, retrying", error=str(exc)[:200])
+        raise JudgeUnavailable(f"The judge couldn't produce a valid answer: {last_exc}")
 
     # ── stage 4 ─────────────────────────────────────────────────────────
     def verify(self, out: dict, rule_ids: list[str]) -> tuple[list[Citation], list[str]]:
