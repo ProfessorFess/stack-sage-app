@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     JUDGE_MODEL: str = "gpt-5.4-mini"
     JUDGE_REASONING_EFFORT: str = "low"
     JUDGE_PLANNER_MODEL: str = "gpt-4.1-mini"
+    # Effort for questions the planner marks high-risk ("" = same as JUDGE_REASONING_EFFORT)
+    JUDGE_RISK_EFFORT: str = ""
+    # Have a second judge review high-risk rulings before answering
+    JUDGE_SELF_CHECK: bool = False
 
     # ── Scryfall ──────────────────────────────────────────────────────────────
     SCRYFALL_BULK_DATA_URL: str = "https://api.scryfall.com/bulk-data/oracle-cards"

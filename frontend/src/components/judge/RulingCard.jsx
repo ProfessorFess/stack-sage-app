@@ -50,6 +50,7 @@ export default function RulingCard({ ruling, onAsk }) {
 
   return (
     <article className="ruling" aria-label="Ruling">
+      {ruling.scope && ruling.scope !== 'rules' && <p className="ruling-lead">Outside what I rule on</p>}
       <div className="verdict">
         <RichText text={ruling.ruling} cards={cards} onRule={setOpenRule} activeRule={openRule} />
       </div>

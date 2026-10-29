@@ -179,3 +179,51 @@ def test_quote_matching_ignores_case_quotes_and_punctuation():
     assert _quote_in("Put into a graveyard from the battlefield.", text)
     assert not _quote_in("is exiled from the battlefield", text)
     assert not _quote_in("", text)
+
+
+async def test_tournament_question_is_declined_without_reasoning(cr, cards):
+    plan = {**PLAN, "cards": [], "scope": "tournament", "risk": "low"}
+    judge, client = make_judge(cr, cards, [_completion(plan)])
+    res = await judge.answer("What's the penalty for drawing an extra card at Competitive REL?")
+    assert res.scope == "tournament"
+    assert "Infraction Procedure Guide" in res.ruling
+    assert len(client.requests) == 1  # planner only
+
+
+async def test_high_risk_question_uses_risk_effort(cr, cards):
+    plan = {**PLAN, "scope": "rules", "risk": "high"}
+    client = FakeClient([_completion(plan), _completion(_ruling())])
+    judge = Judge(cr, cards, client, model="gpt-5.4-mini", use_embeddings=False, reasoning_effort="low", risk_effort="medium")
+    res = await judge.answer("Blood Moon and Urborg?")
+    assert client.requests[1]["extra_body"] == {"reasoning_effort": "medium"}
+    assert res.trace["effort_used"] == "medium"
+
+
+async def test_low_risk_question_keeps_default_effort(cr, cards):
+    plan = {**PLAN, "scope": "rules", "risk": "low"}
+    client = FakeClient([_completion(plan), _completion(_ruling())])
+    judge = Judge(cr, cards, client, model="gpt-5.4-mini", use_embeddings=False, reasoning_effort="low", risk_effort="medium")
+    await judge.answer("Blood Moon and Urborg?")
+    assert client.requests[1]["extra_body"] == {"reasoning_effort": "low"}
+
+
+async def test_review_disagreement_triggers_careful_pass(cr, cards):
+    plan = {**PLAN, "scope": "rules", "risk": "high"}
+    wrong = _ruling(ruling="Yes. All lands are Swamps.")
+    review = {"own_analysis": "Blood Moon applies first.", "agree": False, "problem": "Urborg loses its ability."}
+    client = FakeClient([_completion(plan), _completion(wrong), _completion(review), _completion(_ruling())])
+    judge = Judge(cr, cards, client, model="gpt-5.4-mini", use_embeddings=False, reasoning_effort="low", self_check=True)
+    res = await judge.answer("Blood Moon and Urborg: are lands Swamps?")
+    assert res.ruling.startswith("No.")
+    assert client.requests[3]["extra_body"] == {"reasoning_effort": "high"}
+    assert "second judge" in client.requests[3]["messages"][-1]["content"]
+    assert res.trace["review"]["agree"] is False
+
+
+async def test_review_agreement_keeps_ruling(cr, cards):
+    plan = {**PLAN, "scope": "rules", "risk": "high"}
+    review = {"own_analysis": "", "agree": True, "problem": ""}
+    client = FakeClient([_completion(plan), _completion(_ruling()), _completion(review)])
+    judge = Judge(cr, cards, client, model="gpt-5.4-mini", use_embeddings=False, reasoning_effort="low", self_check=True)
+    res = await judge.answer("Blood Moon and Urborg?")
+    assert len(client.requests) == 3 and res.ruling.startswith("No.")

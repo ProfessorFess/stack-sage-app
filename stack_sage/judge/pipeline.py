@@ -80,6 +80,7 @@ class JudgeResult:
     assumptions: list[str] = field(default_factory=list)
     confidence: str = "high"
     card_options: list[dict] = field(default_factory=list)  # [{query, options}] when a card name is unclear
+    scope: str = "rules"  # rules | tournament | other (the last two are declined)
     trace: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
@@ -96,6 +97,8 @@ Return JSON with:
 - sections: the 2 to 6 Comprehensive Rules sections (3-digit numbers from the table of contents below) that govern this question. Think about which step, object type, ability type or keyword is involved.
 - rules: specific Comprehensive Rules numbers you believe govern this (e.g. "613.4", "704.5j", "510.1c"). Up to 10. These will be verified, so only list ones you're fairly sure of.
 - queries: 2 to 4 short search queries phrased like rules text, covering different aspects of the question.
+- scope: "rules" for game rules, card interactions, card text, deck construction rules and whether a card is legal in a format; "tournament" for tournament policy (penalties, infractions, fixes for errors at an event, REL procedures, slow play, shuffling procedure, intentional draws, judge calls); "other" for prices, metagame, deck advice, strategy, lore, or anything not about Magic. If a question mixes a rules question with tournament policy, use "rules".
+- risk: "high" if getting it right takes several interacting steps: layers or dependency, combat damage math involving first strike, double strike, trample, deathtouch or multiple blockers, several triggers or replacement effects whose order matters, copy effects, effects that change types or abilities, calculations with numbers, or mechanics added recently. Otherwise "low".
 
 Use the conversation so far to resolve references like "it" or "that card".
 
@@ -115,8 +118,10 @@ PLAN_SCHEMA = {
             "sections": {"type": "array", "items": {"type": "string"}},
             "rules": {"type": "array", "items": {"type": "string"}},
             "queries": {"type": "array", "items": {"type": "string"}},
+            "scope": {"type": "string", "enum": ["rules", "tournament", "other"]},
+            "risk": {"type": "string", "enum": ["low", "high"]},
         },
-        "required": ["cards", "keywords", "concepts", "sections", "rules", "queries"],
+        "required": ["cards", "keywords", "concepts", "sections", "rules", "queries", "scope", "risk"],
     },
 }
 
@@ -328,6 +333,39 @@ def _concept_rules(term: str) -> list[str]:
 
 _RULE_NUM = re.compile(r"\b(\d{3}\.\d+[a-z]?)\b")
 
+DECLINE = {
+    "tournament": (
+        "That's a tournament policy question, which I don't rule on. Penalties and fixes for errors at an event "
+        "come from the Magic Tournament Rules and the Infraction Procedure Guide, and the judges at your event "
+        "have the final say. I can help with the game-rules side, like what the cards involved do."
+    ),
+    "other": (
+        "I only answer game rules and card interaction questions, so I can't help with prices, the metagame or "
+        "deck advice. Ask me how cards work or how they interact."
+    ),
+}
+
+CHECK_SYSTEM = """You are a second Magic: The Gathering rules judge reviewing another judge's ruling before it goes to a player.
+
+Work the question out yourself from the CARD DATA and rules excerpts first, step by step, then compare with the proposed ruling. Check especially: layer and timestamp order, which effects apply in which sublayer, combat damage assignment in each damage step (lethal damage only needs to be assigned before excess, first-strike and regular steps, trample with no blockers left), trigger and replacement ordering, intervening "if" clauses, last known information, and every number.
+
+Set agree to false only if the proposed ruling's conclusion is actually wrong, and say what the correct conclusion is. Wording or missing detail is not a reason to disagree."""
+
+CHECK_SCHEMA = {
+    "name": "check",
+    "strict": True,
+    "schema": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "own_analysis": {"type": "string", "description": "Your own short step-by-step working."},
+            "agree": {"type": "boolean"},
+            "problem": {"type": "string", "description": "If you disagree: what is wrong and the correct conclusion. Else empty."},
+        },
+        "required": ["own_analysis", "agree", "problem"],
+    },
+}
+
 
 # ── the judge ─────────────────────────────────────────────────────────────────
 class Judge:
@@ -342,6 +380,8 @@ class Judge:
         planner_model: str = PLANNER_MODEL,
         use_embeddings: bool = True,
         reasoning_effort: str = "medium",
+        risk_effort: str | None = None,
+        self_check: bool = False,
     ):
         self.cr = cr
         self.cards = cards
@@ -350,6 +390,8 @@ class Judge:
         self.planner_model = planner_model
         self.use_embeddings = use_embeddings
         self.reasoning_effort = reasoning_effort
+        self.risk_effort = risk_effort  # effort for questions the planner marks high-risk (None = same)
+        self.self_check = self_check  # second-judge review of high-risk rulings
         self.core_ids = self._core_ids()
         self.core_block = "\n".join(self.cr.format(r) for r in self.core_ids)
 
@@ -365,11 +407,21 @@ class Judge:
         return list(dict.fromkeys(ids))
 
     @classmethod
-    async def shared(cls, model: str | None = None, effort: str | None = None) -> "Judge":
+    async def shared(
+        cls,
+        model: str | None = None,
+        effort: str | None = None,
+        risk_effort: str | None = None,
+        self_check: bool | None = None,
+    ) -> "Judge":
         settings = get_settings()
         model = model or settings.JUDGE_MODEL or JUDGE_MODEL
         effort = effort or settings.JUDGE_REASONING_EFFORT or JUDGE_EFFORT
-        key = f"{model}:{effort}"
+        risk_effort = risk_effort if risk_effort is not None else (settings.JUDGE_RISK_EFFORT or None)
+        if risk_effort in ("", "none", "same"):
+            risk_effort = None
+        self_check = settings.JUDGE_SELF_CHECK if self_check is None else self_check
+        key = f"{model}:{effort}:{risk_effort}:{self_check}"
         if key not in cls._shared:
             cls._shared[key] = cls(
                 get_cr(),
@@ -378,6 +430,8 @@ class Judge:
                 model=model,
                 planner_model=settings.JUDGE_PLANNER_MODEL or PLANNER_MODEL,
                 reasoning_effort=effort,
+                risk_effort=risk_effort,
+                self_check=self_check,
             )
         return cls._shared[key]
 
@@ -590,7 +644,14 @@ class Judge:
         return "\n".join(parts)
 
     async def reason(
-        self, question: str, history: list[dict], context: str, effort: str, feedback: list[str] | None = None
+        self,
+        question: str,
+        history: list[dict],
+        context: str,
+        effort: str,
+        feedback: list[str] | None = None,
+        feedback_header: str = "Your previous answer had citation problems:",
+        feedback_footer: str = "Answer again. Cite only rules from the excerpts, with quotes copied exactly from them.",
     ) -> dict:
         system = JUDGE_SYSTEM.format(cr_date=self.cr.effective_date)
         system += "\n\nCORE RULES (always apply; part of the COMPREHENSIVE RULES excerpts)\n" + self.core_block
@@ -602,9 +663,7 @@ class Judge:
             messages.append(
                 {
                     "role": "user",
-                    "content": "Your previous answer had citation problems:\n- "
-                    + "\n- ".join(feedback)
-                    + "\nAnswer again. Cite only rules from the excerpts, with quotes copied exactly from them.",
+                    "content": feedback_header + "\n- " + "\n- ".join(feedback) + "\n" + feedback_footer,
                 }
             )
         kwargs: dict = {
@@ -671,6 +730,46 @@ class Judge:
                 problems.append(f"{n} (mentioned in the answer) is not a rule in the Comprehensive Rules")
         return cites, sorted(set(invented)), list(dict.fromkeys(problems))
 
+    async def review(self, question: str, history: list[dict], context: str, out: dict) -> dict:
+        """A second judge works the question out independently and says whether the ruling holds."""
+        proposed = f"RULING: {out.get('ruling', '')}\nEXPLANATION: {out.get('explanation', '')}"
+        messages = [{"role": "system", "content": CHECK_SYSTEM + "\n\nCORE RULES\n" + self.core_block}]
+        for m in history[-4:]:
+            messages.append({"role": m["role"], "content": m["content"]})
+        messages.append({"role": "user", "content": f"{context}\n\nQUESTION\n{question}\n\nPROPOSED RULING\n{proposed}"})
+        kwargs: dict = {
+            "model": self.model,
+            "messages": messages,
+            "response_format": {"type": "json_schema", "json_schema": CHECK_SCHEMA},
+            "max_completion_tokens": MAX_OUTPUT_TOKENS,
+        }
+        if self.model.startswith(("gpt-5", "o")):
+            kwargs["extra_body"] = {"reasoning_effort": self.risk_effort or self.reasoning_effort}
+        else:
+            kwargs["temperature"] = 0
+        r = await self.client.chat.completions.create(**kwargs)
+        record_openai(r, "review")
+        try:
+            return json.loads(r.choices[0].message.content)
+        except (ValueError, TypeError):
+            return {"agree": True, "problem": "", "own_analysis": ""}
+
+    def _decline(self, scope: str, plan, gtrace, t0, t_plan, t_gather) -> JudgeResult:
+        return JudgeResult(
+            ruling=DECLINE[scope],
+            explanation="",
+            confidence="high",
+            scope=scope,
+            trace={
+                "plan": plan,
+                **gtrace,
+                "passes": 0,
+                "timing_s": {"plan": round(t_plan - t0, 2), "gather": round(t_gather - t_plan, 2), "reason": 0},
+                "model": self.model,
+                "effort": self.reasoning_effort,
+            },
+        )
+
     def _ask_which_card(self, unclear, plan, gtrace, t0, t_plan, t_gather) -> JudgeResult:
         return JudgeResult(
             ruling="",
@@ -710,6 +809,9 @@ class Judge:
         await stage("reading")
         plan = await self.plan(question, history)
         t_plan = time.monotonic()
+        scope = plan.get("scope", "rules")
+        if scope in DECLINE:
+            return self._decline(scope, plan, {}, t0, t_plan, t_plan)
         await stage("gathering", {"cards": plan.get("cards", [])})
         cards, rule_ids, gtrace = await self.gather(question, plan)
         t_gather = time.monotonic()
@@ -726,17 +828,41 @@ class Judge:
         if gtrace.get("unclear_cards"):
             return self._ask_which_card(gtrace["unclear_cards"], plan, gtrace, t0, t_plan, t_gather)
         context = self._context(cards, rule_ids)
-        out = await self.reason(question, history, context, self.reasoning_effort)
+        high_risk = plan.get("risk") == "high"
+        effort = self.risk_effort if (high_risk and self.risk_effort) else self.reasoning_effort
+        out = await self.reason(question, history, context, effort)
         cites, invented, problems = self.verify(out, rule_ids)
         passes = 1
+        review = None
         first_problems = list(problems)
         if problems:
             # citation problems: one retry at the same effort, told exactly what was wrong
             await stage("double-checking")
-            out2 = await self.reason(question, history, context, self.reasoning_effort, feedback=problems)
+            out2 = await self.reason(question, history, context, effort, feedback=problems)
             cites2, invented2, problems2 = self.verify(out2, rule_ids)
             passes += 1
             if len(problems2) <= len(problems):
+                out, cites, invented, problems = out2, cites2, invented2, problems2
+        if self.self_check and high_risk and not out.get("needs_clarification"):
+            await stage("double-checking")
+            review = await self.review(question, history, context, out)
+            passes += 1
+            if not review.get("agree", True):
+                # a second judge disagrees: one careful pass that sees the objection
+                out2 = await self.reason(
+                    question,
+                    history,
+                    context,
+                    "high",
+                    feedback=[review.get("problem", "")[:800]],
+                    feedback_header="A second judge reviewed your ruling and thinks it is wrong:",
+                    feedback_footer=(
+                        "Work the question out again carefully from the excerpts. Change your ruling only if the "
+                        "objection is right; keep it if you are sure it is correct."
+                    ),
+                )
+                cites2, invented2, problems2 = self.verify(out2, rule_ids)
+                passes += 1
                 out, cites, invented, problems = out2, cites2, invented2, problems2
         if out.get("confidence") == "low":
             await stage("double-checking")
@@ -768,6 +894,9 @@ class Judge:
                 "rules": rule_ids,
                 "invented_citations": invented,
                 "citation_problems": problems,
+                "risk": plan.get("risk"),
+                "effort_used": effort,
+                "review": review,
                 "first_pass_citation_problems": first_problems,
                 "passes": passes,
                 "timing_s": {
