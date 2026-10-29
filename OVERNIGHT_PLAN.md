@@ -10,7 +10,7 @@ Target: ~99% on rules and interaction questions. The number reported in the morn
 **held-out** set that was never used for tuning, so it is honest rather than overfit.
 
 ## Version control
-- `main` is not touched. Tag `pre-overnight` marks where it was.
+- `main` is not touched. Branch `backup/pre-overnight` marks where it was.
 - All work goes on branch `overnight/judge-v1`, in small commits, one change per commit.
 - Every accuracy change is committed together with the eval score it produced.
 - At the end, one pull request into `main` with the before/after numbers. Merging is your call.
