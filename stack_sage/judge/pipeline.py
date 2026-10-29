@@ -414,7 +414,7 @@ class Judge:
             "response_format": {"type": "json_schema", "json_schema": JUDGE_SCHEMA},
         }
         if self.model.startswith(("gpt-5", "o")):
-            kwargs["reasoning_effort"] = effort
+            kwargs["extra_body"] = {"reasoning_effort": effort}
         else:
             kwargs["temperature"] = 0
         r = await self.client.chat.completions.create(**kwargs)
