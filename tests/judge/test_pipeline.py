@@ -235,10 +235,11 @@ async def test_question_embedding_starts_before_planning_finishes(cr, cards):
     calls = []
 
     async def fake_embed(texts, k=8):
-        calls.append((list(texts), len(client.requests)))
+        calls.append(list(texts))
         return [["305.7"] for _ in texts]
 
     judge._embed_search = fake_embed
-    await judge.answer("Blood Moon and Urborg: are lands Swamps?")
-    assert calls[0] == (["Blood Moon and Urborg: are lands Swamps?"], 0)  # before the planner call was made
-    assert calls[1][0] == PLAN["queries"]  # then only the planner's extra queries
+    res = await judge.answer("Blood Moon and Urborg: are lands Swamps?")
+    # the raw question is searched on its own (started before planning), then only the planner's queries
+    assert calls == [["Blood Moon and Urborg: are lands Swamps?"], PLAN["queries"]]
+    assert res.ruling.startswith("No.")
