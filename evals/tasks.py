@@ -70,6 +70,33 @@ def publish(arg: str = "") -> None:
     print(r.stdout[-800:], r.stderr[-800:])
 
 
+def dbstate() -> None:
+    """Report migration head and row counts for the tables the bot depends on."""
+    import asyncio
+
+    from sqlalchemy import text
+
+    from stack_sage.db.session import get_session_factory
+
+    async def go():
+        async with get_session_factory()() as s:
+            for sql in [
+                "select version_num from alembic_version",
+                "select count(*) from cr_embeddings",
+                "select count(*) from cards",
+                "select count(*) from card_embeddings",
+                "select count(*) from users",
+            ]:
+                try:
+                    r = (await s.execute(text(sql))).fetchall()
+                    print(sql, "->", r)
+                except Exception as exc:  # table may not exist yet
+                    print(sql, "-> ERROR", type(exc).__name__, str(exc).splitlines()[0][:150])
+                    await s.rollback()
+
+    asyncio.run(go())
+
+
 if __name__ == "__main__":
     # The runner passes a single token, so arguments ride along as "task:arg1:arg2".
     token = sys.argv[1] if len(sys.argv) > 1 else "ping"
