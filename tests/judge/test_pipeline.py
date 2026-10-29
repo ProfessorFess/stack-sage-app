@@ -1,0 +1,144 @@
+"""Judge pipeline with a fake OpenAI client and offline card data: no network, no database."""
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from stack_sage.judge.cards import CardStore
+from stack_sage.judge.cr import ComprehensiveRules
+from stack_sage.judge.pipeline import Judge, JudgeUnavailable, _concept_rules
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _completion(payload: dict | str, finish: str = "stop"):
+    content = payload if isinstance(payload, str) else json.dumps(payload)
+    return SimpleNamespace(
+        model="gpt-test",
+        usage=SimpleNamespace(prompt_tokens=10, completion_tokens=5, prompt_tokens_details=None),
+        choices=[SimpleNamespace(finish_reason=finish, message=SimpleNamespace(content=content))],
+    )
+
+
+class FakeClient:
+    """Returns queued responses for chat.completions.create and records the requests."""
+
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.requests = []
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
+
+    async def _create(self, **kwargs):
+        self.requests.append(kwargs)
+        return self.responses.pop(0)
+
+
+PLAN = {
+    "cards": ["Blood Moon", "Urborg, Tomb of Yawgmoth"],
+    "keywords": [],
+    "concepts": ["layers", "dependency"],
+    "sections": ["305", "613"],
+    "rules": ["613.8", "305.7"],
+    "queries": ["effect sets land subtype loses abilities"],
+}
+
+
+def _ruling(**over):
+    base = {
+        "needs_clarification": False,
+        "clarifying_question": "",
+        "ruling": "No. Lands are not Swamps.",
+        "explanation": "Blood Moon makes Urborg a Mountain (305.7), so its ability is gone.",
+        "citations": [{"rule": "305.7", "why": "sets land type"}, {"rule": "613.8a", "why": "dependency"}],
+        "assumptions": [],
+        "confidence": "high",
+    }
+    base.update(over)
+    return base
+
+
+@pytest.fixture(scope="module")
+def cr():
+    return ComprehensiveRules(ROOT / "data" / "comprehensive_rules.txt")
+
+
+@pytest.fixture
+def cards():
+    return CardStore(ROOT / "evals" / "data" / "cards.json", offline=True)
+
+
+def make_judge(cr, cards, responses):
+    client = FakeClient(responses)
+    return Judge(cr, cards, client, model="gpt-5.4-mini", use_embeddings=False), client
+
+
+async def test_answer_end_to_end(cr, cards):
+    judge, client = make_judge(cr, cards, [_completion(PLAN), _completion(_ruling())])
+    stages = []
+
+    async def on_stage(name, data):
+        stages.append(name)
+
+    res = await judge.answer("Blood Moon and Urborg: are lands Swamps?", on_stage=on_stage)
+    assert res.ruling.startswith("No.")
+    assert [c.rule for c in res.citations] == ["305.7", "613.8a"]
+    assert res.citations[0].text.startswith("If an effect sets a land")
+    assert {c.name for c in res.cards} == {"Blood Moon", "Urborg, Tomb of Yawgmoth"}
+    assert stages == ["reading", "gathering", "ruling"]
+
+    # The reasoning call saw the Oracle text and the governing rules
+    context = client.requests[1]["messages"][-1]["content"]
+    assert "Nonbasic lands are Mountains." in context
+    assert "305.7" in context and "613.8a" in context
+    assert client.requests[1]["max_completion_tokens"] > 0
+
+
+async def test_invented_citation_triggers_second_pass(cr, cards):
+    bad = _ruling(citations=[{"rule": "999.1", "why": "made up"}], explanation="Per rule 999.1 it works.")
+    judge, client = make_judge(cr, cards, [_completion(PLAN), _completion(bad), _completion(_ruling())])
+    res = await judge.answer("Blood Moon and Urborg?")
+    assert len(client.requests) == 3  # plan, first ruling, high-effort retry
+    assert res.trace["passes"] == 2
+    assert all(cr.exists(c.rule) for c in res.citations)
+
+
+async def test_invented_numbers_are_stripped_if_retry_also_invents(cr, cards):
+    bad = _ruling(citations=[{"rule": "999.1", "why": "x"}], explanation="See rule 999.1 for this.")
+    judge, _ = make_judge(cr, cards, [_completion(PLAN), _completion(bad), _completion(bad)])
+    res = await judge.answer("Blood Moon and Urborg?")
+    assert "999.1" not in res.explanation
+    assert res.citations == []
+    assert res.trace["invented_citations"] == ["999.1"]
+
+
+async def test_truncated_output_is_retried_then_reported(cr, cards):
+    judge, _ = make_judge(
+        cr, cards, [_completion(PLAN), _completion('{"ruling": "No', finish="length"), _completion("not json")]
+    )
+    with pytest.raises(JudgeUnavailable):
+        await judge.answer("Blood Moon and Urborg?")
+
+
+async def test_clarification_passthrough(cr, cards):
+    plan = {**PLAN, "cards": [], "sections": [], "rules": []}
+    ask = _ruling(needs_clarification=True, clarifying_question="Which creature?", citations=[])
+    judge, _ = make_judge(cr, cards, [_completion(plan), _completion(ask)])
+    res = await judge.answer("Does my creature die?")
+    assert res.needs_clarification and res.clarifying_question == "Which creature?"
+
+
+async def test_gather_pulls_keyword_blocks_and_sections(cr, cards):
+    judge, _ = make_judge(cr, cards, [])
+    plan = {"cards": [], "keywords": ["trample"], "concepts": ["declaring blockers"], "sections": ["509"],
+            "rules": [], "queries": ["can a tapped creature block"]}
+    _, rule_ids, trace = await judge.gather("Can a tapped creature block?", plan)
+    assert "702.19b" in rule_ids  # trample block
+    assert "509.1a" in rule_ids  # section 509 + concept anchor
+    assert trace["retrieval_chars"] <= 24_000
+
+
+def test_concept_matching_uses_stems():
+    assert "509.1" in _concept_rules("declaring blockers")
+    assert "613.1" in _concept_rules("Layers")
+    assert "608.2g" in _concept_rules("casting during resolution")

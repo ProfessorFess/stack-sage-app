@@ -1,43 +1,70 @@
 # Stack Sage
 
-An MTG AI companion built on LangGraph. Answers rules questions with CR citations, looks up cards via Scryfall, analyzes the current competitive meta, and improves your decks using vector-similarity synergy scoring — all through a single streamed conversation interface.
+A Magic: The Gathering rules judge. Ask a rules or card-interaction question and Stack Sage gives a ruling, the steps behind it, and the exact Comprehensive Rules it rests on, using each card's current Oracle text and official rulings.
+
+**Measured accuracy:** 96.1% (49/51) on a held-out set of rules and interaction questions it was never tuned on, at about 4 seconds and $0.006 per answer. The previous general-purpose agent scored 86.5% on the dev set. See [Evaluation](#evaluation).
 
 ---
 
-## Architecture overview
+## How the judge works
 
-Stack Sage uses a single-graph, supervisor-router architecture. Every message flows through the same LangGraph pipeline; the supervisor decides at runtime which specialist agents run.
+`stack_sage/judge/` is a fixed pipeline rather than a free-roaming tool agent, because accuracy depends on the model always seeing the real card text and the real rules:
 
 ```
-User message
+question (+ last few turns)
     │
     ▼
-profile_loader         ← hydrates user state from Postgres
-    │
+plan        gpt-4.1-mini reads the question and the CR table of contents:
+    │       card names, keywords, concepts, CR sections, expected rules, search queries
     ▼
-clarification_gate     ← asks one follow-up if the message is ambiguous
-    │                     (heavy model — needs nuanced judgment)
+gather      deterministic retrieval, no LLM
+    │       • Oracle text + official rulings for every card (Scryfall, cached)
+    │       • full rule blocks for every keyword ability involved (e.g. 702.19 Trample)
+    │       • anchor rules for core concepts (layers → 613.1, SBAs → 704.5, …)
+    │       • the planner's expected rules with subrules and one hop of cross-references
+    │       • the most relevant rules inside each chosen section
+    │       • BM25 + pgvector search over all rules and the glossary, fused
     ▼
-supervisor_agent       ← classifies intent, sets route_targets[]
-    │                     (fast model — high-frequency classification)
-    ├──▶ card_search_agent    ← Scryfall API + local cache
-    │                           (fast model — extraction only)
-    ├──▶ rules_judge_agent    ← pgvector RAG over CR corpus
-    │                           (heavy model — multi-step reasoning)
-    ├──▶ meta_analysis_agent  ← cached meta DB + live MTGGoldfish fallback
-    │                           (fast model — synthesis of structured data)
-    └──▶ deck_builder_agent   ← synergy scorer + mana curve analysis
-                                (fast model — primarily tool calls)
-    │
+reason      gpt-5.4-mini (low reasoning effort) answers from that context only:
+    │       ruling, explanation, citations, assumptions, confidence, or a clarifying question
     ▼
-response_assembler     ← merges outputs, calibrates tone to skill level
-    │                     (heavy model — final voice of the product)
-    ▼
-profile_writer         ← persists deck changes, skill inferences, format prefs
-    │
-    ▼
-SSE stream → client
+verify      every cited rule must exist in the CR; an invented number or low confidence
+            triggers a second, high-effort pass; remaining invented numbers are stripped
 ```
+
+The CR text (`data/comprehensive_rules.txt`, effective Feb 27, 2026) is loaded into memory by `stack_sage/judge/cr.py`. To update it, replace the file with the new release from Wizards and rerun `make ingest-cr` for the embeddings.
+
+The API is `POST /judge/ask` (server-sent events: `meta`, `stage`, `ruling`, `done`), with stored conversations at `GET /judge/conversations` and rule text at `GET /judge/rules/{number}`. The frontend's Judge page is the home screen.
+
+The judge's models are settings: `JUDGE_MODEL`, `JUDGE_REASONING_EFFORT`, `JUDGE_PLANNER_MODEL`.
+
+## Evaluation
+
+`evals/` holds a 155-question test set and the harness that scores the judge.
+
+- **Questions** (`evals/data/build_questions.py`) cover stack and timing, combat, layers, replacement effects, triggers, state-based actions and zones, copies and special card types, Commander, keywords, real card interactions, and questions that should get a clarifying question. Each has a gold ruling written from the CR and Oracle text, required conclusions, and the CR rules that justify it. Card text was verified against Scryfall and the hardest golds against official rulings.
+- **Split:** two thirds dev (used for tuning), one third held-out (scored once, after the judge was frozen). The split is seeded and stratified by category.
+- **Grading:** gpt-4.1-mini compares each answer with the gold ruling's required conclusions and must not see them contradicted. Independently, any cited rule number that doesn't exist in the CR fails the answer.
+- **Budget:** every call is metered, and runs stop before a set spend cap.
+
+```bash
+uv run python -m evals.run system=judge,split=dev,tag=my-run       # tune on this
+uv run python -m evals.run system=judge,split=heldout,tag=final    # report this
+uv run python -m evals.run system=baseline,split=dev,tag=old-bot   # the previous agent
+```
+
+| System | Split | Accuracy | Invented rule numbers | Avg latency | Cost / question |
+|---|---|---|---|---|---|
+| Previous agent (gpt-4o tool agent) | dev | 86.5% (90/104) | 4 answers | 7.2 s | $0.0125 |
+| Judge v1 (gpt-5-mini, medium effort) | dev | 97.1% (101/104) | 0 | 24.3 s | $0.0053 |
+| Judge v3 (gpt-5.4-mini, low effort) | dev | 98.1% (102/104) | 0 | 4.1 s | $0.0066 |
+| **Judge (final)** | **held-out** | **96.1% (49/51)** | **0** | **4.0 s** | **$0.0063** |
+
+Per-question results, including every answer and the grader's reason, are in `evals/results/`.
+
+## The general assistant (parked)
+
+Deck building, card search chat and meta analysis run through the older LangGraph agent (`stack_sage/agents`, `POST /chat/stream`). It is a single gpt-4o tool-calling agent followed by a formatter (the supervisor and sub-agent design described in earlier versions of this README was replaced in April). Its frontend pages are hidden while the judge is the focus; set `VITE_SHOW_EXTRAS=true` to show them.
 
 **Persistence layer (all in one Postgres instance):**
 
@@ -188,7 +215,7 @@ These are intentionally excluded from migrations since they require seeded data 
 make test
 ```
 
-Tests use a separate test database (`stack_sage_test`, configured in `pyproject.toml`). The LangGraph graph and all OpenAI calls are mocked — no API key is needed.
+Tests use a separate test database (`stack_sage_test`, configured in `pyproject.toml`). The LangGraph graph and all OpenAI calls are mocked — no API key is needed. The judge tests in `tests/judge/` run fully offline against the bundled CR text and `evals/data/cards.json`.
 
 ```bash
 make test-cov    # with coverage report

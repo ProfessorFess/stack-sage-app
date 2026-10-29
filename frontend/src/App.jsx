@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useAuth } from '@/context/AuthContext'
 import AppShell from '@/components/layout/AppShell'
 import ChatPage from '@/pages/ChatPage'
+import JudgePage from '@/pages/JudgePage'
 import DecksPage from '@/pages/DecksPage'
 import CardSearchPage from '@/pages/CardSearchPage'
 import LoginPage from '@/pages/LoginPage'
@@ -40,7 +41,7 @@ function LoadingScreen() {
     <div className="flex h-screen items-center justify-center bg-background">
       <div className="flex flex-col items-center gap-4">
         <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-        <p className="text-sm text-muted-foreground font-display tracking-widest">LOADING</p>
+        <p className="text-sm text-muted-foreground">Loading…</p>
       </div>
     </div>
   )
@@ -58,7 +59,7 @@ function AnimatedRoutes() {
         <Route
           path="/login"
           element={
-            user ? <Navigate to="/chat" replace /> : (
+            user ? <Navigate to="/judge" replace /> : (
               <PageMotion><LoginPage /></PageMotion>
             )
           }
@@ -66,7 +67,7 @@ function AnimatedRoutes() {
         <Route
           path="/register"
           element={
-            user ? <Navigate to="/chat" replace /> : (
+            user ? <Navigate to="/judge" replace /> : (
               <PageMotion><RegisterPage /></PageMotion>
             )
           }
@@ -79,13 +80,15 @@ function AnimatedRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<Navigate to="/chat" replace />} />
-          <Route path="/chat"  element={<PageMotion><ChatPage /></PageMotion>} />
+          <Route index element={<Navigate to="/judge" replace />} />
+          <Route path="/judge" element={<PageMotion><JudgePage /></PageMotion>} />
+          <Route path="/chat" element={<Navigate to="/judge" replace />} />
+          <Route path="/assistant" element={<PageMotion><ChatPage /></PageMotion>} />
           <Route path="/decks" element={<PageMotion><DecksPage /></PageMotion>} />
           <Route path="/cards" element={<PageMotion><CardSearchPage /></PageMotion>} />
         </Route>
 
-        <Route path="*" element={<Navigate to="/chat" replace />} />
+        <Route path="*" element={<Navigate to="/judge" replace />} />
       </Routes>
     </AnimatePresence>
   )

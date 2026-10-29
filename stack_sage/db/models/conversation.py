@@ -24,5 +24,7 @@ class Conversation(Base, TimestampMixin):
         String(36), unique=True, nullable=False, default=lambda: str(uuid.uuid4())
     )
     title: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # "chat" for the general assistant, "judge" for rules-judge conversations
+    kind: Mapped[str] = mapped_column(String(16), nullable=False, default="chat", server_default="chat")
 
     user: Mapped["User"] = relationship(back_populates="conversations")

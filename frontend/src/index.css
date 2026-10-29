@@ -2,38 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Grimoire Theme — CSS custom properties ─────────────────────────────────── */
+/* ── Theme — CSS custom properties ─────────────────────────────────── */
 @layer base {
   :root {
-    --background: 240 14% 7%;
-    --foreground: 240 20% 90%;
+    --background: 220 15% 9%;
+    --foreground: 38 22% 90%;
 
-    --card: 240 14% 11%;
-    --card-foreground: 240 20% 90%;
+    --card: 220 14% 12%;
+    --card-foreground: 38 22% 90%;
 
-    --popover: 240 16% 9%;
-    --popover-foreground: 240 20% 90%;
+    --popover: 220 15% 11%;
+    --popover-foreground: 38 22% 90%;
 
     /* Primary — aged gold */
     --primary: 40 52% 54%;
-    --primary-foreground: 240 14% 7%;
+    --primary-foreground: 220 15% 9%;
 
     /* Secondary — dark indigo surface */
-    --secondary: 240 16% 16%;
-    --secondary-foreground: 240 20% 90%;
+    --secondary: 220 13% 17%;
+    --secondary-foreground: 38 22% 90%;
 
-    --muted: 240 12% 18%;
-    --muted-foreground: 240 8% 52%;
+    --muted: 220 12% 19%;
+    --muted-foreground: 220 9% 62%;
 
-    /* Accent — arcane purple */
-    --accent: 255 60% 65%;
-    --accent-foreground: 240 14% 7%;
+    /* Accent — Island blue (links, focus) */
+    --accent: 212 62% 70%;
+    --accent-foreground: 220 15% 9%;
 
     --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 240 12% 20%;
-    --input: 240 14% 13%;
+    --border: 220 12% 22%;
+    --input: 220 14% 13%;
     --ring: 40 52% 54%;
 
     --radius: 0.5rem;

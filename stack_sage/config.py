@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     # Fast: supervisor, card_search extraction, meta_analysis (high-volume, low-reasoning)
     OPENAI_FAST_MODEL: str = "gpt-4o-mini"
 
+    # Rules judge (stack_sage.judge): reasoning model, its effort, and the cheap planner
+    JUDGE_MODEL: str = "gpt-5.4-mini"
+    JUDGE_REASONING_EFFORT: str = "low"
+    JUDGE_PLANNER_MODEL: str = "gpt-4.1-mini"
+
     # ── Scryfall ──────────────────────────────────────────────────────────────
     SCRYFALL_BULK_DATA_URL: str = "https://api.scryfall.com/bulk-data/oracle-cards"
     SCRYFALL_CACHE_TTL_HOURS: int = 24

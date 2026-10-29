@@ -15,7 +15,7 @@ router = APIRouter(prefix="/conversations", tags=["conversations"])
 async def list_conversations(current_user: CurrentUser, db: DB) -> list[ConversationResponse]:
     result = await db.execute(
         select(Conversation)
-        .where(Conversation.user_id == current_user.id)
+        .where(Conversation.user_id == current_user.id, Conversation.kind == "chat")
         .order_by(Conversation.updated_at.desc())
     )
     conversations = result.scalars().all()
