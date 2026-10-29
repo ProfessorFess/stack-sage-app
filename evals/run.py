@@ -88,10 +88,10 @@ async def run_baseline(question: str, **_) -> BotAnswer:
     return BotAnswer(ruling=fmt.get("answer", ""), explanation=fmt.get("reasoning", ""), citations=fmt.get("citations", []))
 
 
-async def run_judge(question: str, model: str | None = None, **_) -> BotAnswer:
+async def run_judge(question: str, model: str | None = None, effort: str | None = None, **_) -> BotAnswer:
     from stack_sage.judge.pipeline import Judge
 
-    j = await Judge.shared(model=model)
+    j = await Judge.shared(model=model, effort=effort)
     res = await j.answer(question)
     return BotAnswer(
         ruling=res.ruling if not res.needs_clarification else (res.clarifying_question or res.ruling),
@@ -254,7 +254,7 @@ async def main(opts: dict) -> None:
             ledger: Ledger = start_ledger()
             t0 = time.monotonic()
             try:
-                ans = await SYSTEMS[system](item["question"], model=opts.get("model"))
+                ans = await SYSTEMS[system](item["question"], model=opts.get("model"), effort=opts.get("effort"))
                 err = None
             except Exception as exc:  # a crash is a failed answer, not a crashed eval
                 ans, err = BotAnswer(ruling=f"[error] {type(exc).__name__}: {exc}"), repr(exc)
@@ -305,6 +305,7 @@ async def main(opts: dict) -> None:
         "tag": tag,
         "system": system,
         "model": opts.get("model"),
+        "effort": opts.get("effort"),
         "split": opts.get("split", "dev"),
         "n": n,
         "correct": correct,

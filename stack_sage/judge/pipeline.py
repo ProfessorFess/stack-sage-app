@@ -37,6 +37,7 @@ logger = get_logger(__name__)
 
 PLANNER_MODEL = "gpt-4.1-mini"
 JUDGE_MODEL = "gpt-5-mini"
+JUDGE_EFFORT = "medium"
 EMBED_MODEL = "text-embedding-3-small"
 CONTEXT_CHAR_BUDGET = 24_000
 
@@ -82,10 +83,14 @@ Return JSON with:
 - cards: every specific Magic card named or clearly referenced, using the full official English name (expand nicknames, e.g. "Bolt" -> "Lightning Bolt", "Goyf" -> "Tarmogoyf"). Do not include generic things like "a 2/2 creature" or tokens.
 - keywords: keyword abilities and keyword actions involved (e.g. "trample", "deathtouch", "first strike", "ward", "flashback", "fight", "mill").
 - concepts: other rules concepts involved (e.g. "layers", "state-based actions", "the stack", "priority", "replacement effects", "commander damage", "summoning sickness", "copy effects", "split cards", "mana value", "last known information").
-- rules: Comprehensive Rules numbers you believe govern this (e.g. "613.4", "704.5j", "510.1c"). Up to 10. These will be verified.
+- sections: the 2 to 6 Comprehensive Rules sections (3-digit numbers from the table of contents below) that govern this question. Think about which step, object type, ability type or keyword is involved.
+- rules: specific Comprehensive Rules numbers you believe govern this (e.g. "613.4", "704.5j", "510.1c"). Up to 10. These will be verified, so only list ones you're fairly sure of.
 - queries: 2 to 4 short search queries phrased like rules text, covering different aspects of the question.
 
-Use the conversation so far to resolve references like "it" or "that card"."""
+Use the conversation so far to resolve references like "it" or "that card".
+
+COMPREHENSIVE RULES TABLE OF CONTENTS
+{toc}"""
 
 PLAN_SCHEMA = {
     "name": "plan",
@@ -97,10 +102,11 @@ PLAN_SCHEMA = {
             "cards": {"type": "array", "items": {"type": "string"}},
             "keywords": {"type": "array", "items": {"type": "string"}},
             "concepts": {"type": "array", "items": {"type": "string"}},
+            "sections": {"type": "array", "items": {"type": "string"}},
             "rules": {"type": "array", "items": {"type": "string"}},
             "queries": {"type": "array", "items": {"type": "string"}},
         },
-        "required": ["cards", "keywords", "concepts", "rules", "queries"],
+        "required": ["cards", "keywords", "concepts", "sections", "rules", "queries"],
     },
 }
 
@@ -206,6 +212,8 @@ CONCEPT_RULES: dict[str, list[str]] = {
     "additional costs": ["118.8"],
     "targets": ["115.1", "608.2b"],
     "timing": ["117.1", "307.1"],
+    "casting during resolution": ["608.2g"],
+    "cast it": ["608.2g"],
     "mulligan": ["103.5"],
     "control change": ["108.4", "302.6"],
     "aura": ["303.4"],
@@ -220,11 +228,17 @@ CONCEPT_RULES: dict[str, list[str]] = {
 }
 
 
+def _stems(s: str) -> set[str]:
+    return {w[:5] for w in re.findall(r"[a-z]+", s.lower()) if len(w) > 3}
+
+
 def _concept_rules(term: str) -> list[str]:
     t = term.strip().lower()
+    ts = _stems(t)
     hits: list[str] = []
     for k, v in CONCEPT_RULES.items():
-        if k == t or k in t or (len(t) > 4 and t in k):
+        ks = _stems(k)
+        if k == t or k in t or (len(t) > 4 and t in k) or (ks and ks <= ts):
             hits += v
     return hits
 
@@ -255,12 +269,18 @@ class Judge:
         self.reasoning_effort = reasoning_effort
 
     @classmethod
-    async def shared(cls, model: str | None = None) -> "Judge":
-        key = model or JUDGE_MODEL
+    async def shared(cls, model: str | None = None, effort: str | None = None) -> "Judge":
+        model = model or JUDGE_MODEL
+        effort = effort or JUDGE_EFFORT
+        key = f"{model}:{effort}"
         if key not in cls._shared:
             settings = get_settings()
             cls._shared[key] = cls(
-                get_cr(), get_store(), AsyncOpenAI(api_key=settings.OPENAI_API_KEY), model=key
+                get_cr(),
+                get_store(),
+                AsyncOpenAI(api_key=settings.OPENAI_API_KEY),
+                model=model,
+                reasoning_effort=effort,
             )
         return cls._shared[key]
 
@@ -271,7 +291,10 @@ class Judge:
         r = await self.client.chat.completions.create(
             model=self.planner_model,
             temperature=0,
-            messages=[{"role": "system", "content": PLAN_SYSTEM}, {"role": "user", "content": user}],
+            messages=[
+                {"role": "system", "content": PLAN_SYSTEM.format(toc=self.cr.table_of_contents())},
+                {"role": "user", "content": user},
+            ],
             response_format={"type": "json_schema", "json_schema": PLAN_SCHEMA},
         )
         record_openai(r, "plan")
@@ -359,6 +382,15 @@ class Judge:
         for r in guessed:
             for x in cr.cross_refs(r)[:3]:
                 add(x, f"cross-reference from {r}")
+
+        # the sections the planner picked: their most relevant rules for this question
+        sec_query = " ".join([question] + plan.get("queries", []) + plan.get("concepts", []))
+        for sec in plan.get("sections", [])[:6]:
+            sec = re.sub(r"\D", "", sec)[:3]
+            if sec not in cr.sections:
+                continue
+            for rid in cr.bm25_in(sec_query, cr.section_rules(sec), k=6):
+                add(rid, f"section {sec}")
 
         # fused BM25 + embedding ranking (reciprocal rank fusion)
         scores: dict[str, float] = {}
@@ -492,6 +524,7 @@ class Judge:
                     "reason": round(t_end - t_gather, 2),
                 },
                 "model": self.model,
+                "effort": self.reasoning_effort,
             },
         )
 

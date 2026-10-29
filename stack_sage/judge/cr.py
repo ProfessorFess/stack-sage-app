@@ -48,6 +48,8 @@ def _tokens(text: str) -> list[str]:
                 w = w[: -len(suf)]
                 break
         out.append(w)
+        if w.startswith("un") and len(w) > 5:
+            out.append(w[2:])  # "untapped" also matches "tapped", "unblocked" matches "blocked"
     return out
 
 
@@ -267,6 +269,34 @@ class ComprehensiveRules:
                 scores[i] = scores.get(i, 0.0) + s
         best = sorted(scores.items(), key=lambda x: -x[1])[:k]
         return [(self._doc_ids[i], s) for i, s in best]
+
+    def section_rules(self, section: str) -> list[str]:
+        """All rule numbers in a section, e.g. '509' -> ['509.1', '509.1a', ...]."""
+        s = self.normalize(section)[:3]
+        return [r for r in self.order if r.startswith(s + ".")]
+
+    def bm25_in(self, query: str, rule_ids: list[str], k: int = 8) -> list[str]:
+        """BM25 restricted to a set of rules (used to pick the relevant rules within a section)."""
+        allowed = set(rule_ids)
+        q = _tokens(query)
+        scores: dict[int, float] = {}
+        for t in set(q):
+            idf = self._idf.get(t)
+            if idf is None:
+                continue
+            for i in self._postings[t]:
+                if self._doc_ids[i] not in allowed:
+                    continue
+                tf = self._doc_tf[i][t]
+                dl = self._doc_len[i]
+                s = idf * tf * (self._k1 + 1) / (tf + self._k1 * (1 - self._b + self._b * dl / self._avgdl))
+                scores[i] = scores.get(i, 0.0) + s
+        best = sorted(scores.items(), key=lambda x: -x[1])[:k]
+        return [self._doc_ids[i] for i, _ in best]
+
+    def table_of_contents(self) -> str:
+        """Compact list of every section ("509 Declare Blockers Step") for the planner."""
+        return "\n".join(f"{n} {title}" for n, title in sorted(self.sections.items()))
 
     def doc_text(self, doc_id: str) -> str:
         if doc_id.startswith("glossary:"):
