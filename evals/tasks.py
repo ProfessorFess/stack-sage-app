@@ -171,6 +171,18 @@ def scryfall_index() -> None:
     print(json.dumps(data, indent=1))
 
 
+def fetch_cards(listfile: str = "evals/data/hard_cards.txt") -> None:
+    """Fetch Oracle text + rulings for every card named in a list file into evals/data/cards.json."""
+    from stack_sage.judge.cards import CardStore
+
+    names = [l.strip() for l in (ROOT / listfile).read_text().splitlines() if l.strip()]
+    store = CardStore(CARDS)
+    got = asyncio.run(store.get_many(names))
+    store.save()
+    missing = [n for n, c in got.items() if c is None]
+    print(f"{len(names) - len(missing)}/{len(names)} cards fetched; missing: {missing or 'none'}")
+
+
 if __name__ == "__main__":
     # The runner passes a single token, so arguments ride along as "task:arg1:arg2".
     token = sys.argv[1] if len(sys.argv) > 1 else "ping"

@@ -26,6 +26,7 @@ from pathlib import Path
 # use a 3-digit number followed by a period and a space.
 _RULE_LINE = re.compile(r"^(\d{3}\.\d+[a-z]?)\.?\s+(.*)$")
 _SECTION_LINE = re.compile(r"^(\d{3})\.\s+(\S.*)$")
+_CHAPTER_LINE = re.compile(r"^[1-9]\.\s+[A-Z][A-Za-z ,-]+$")
 _XREF = re.compile(r"\brules? (\d{3}(?:\.\d+[a-z]?)?)(?:[–-](\d{3}(?:\.\d+[a-z]?)?))?")
 _RULE_TOKEN = re.compile(r"\b(\d{3}\.\d+[a-z]?)\b")
 _WORD = re.compile(r"[a-z0-9]+(?:['’][a-z]+)?")
@@ -139,6 +140,9 @@ class ComprehensiveRules:
                 current = Rule(num, text)
                 self.rules[num] = current
                 self.order.append(num)
+                continue
+            if _CHAPTER_LINE.match(s):  # "8. Multiplayer Rules" - not part of the previous rule
+                current = None
                 continue
             m = _SECTION_LINE.match(s)
             if m:
