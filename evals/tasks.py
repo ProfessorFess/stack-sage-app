@@ -219,6 +219,19 @@ def feedback_export(out: str = "evals/data/feedback_drafts.jsonl") -> None:
     print(f"{len(rows)} reported rulings written to {out}. Write and verify a gold answer for each before adding it to a test set.")
 
 
+def credits() -> None:
+    """Check whether the OpenAI account can make paid calls (one embedding of one word, ~$0.0000002)."""
+    from openai import OpenAI
+
+    from stack_sage.config import get_settings
+
+    try:
+        r = OpenAI(api_key=get_settings().OPENAI_API_KEY).embeddings.create(model="text-embedding-3-small", input="ok")
+        print("OPENAI_OK tokens", r.usage.total_tokens)
+    except Exception as exc:
+        print("OPENAI_FAIL", str(exc)[:300])
+
+
 if __name__ == "__main__":
     # The runner passes a single token, so arguments ride along as "task:arg1:arg2".
     token = sys.argv[1] if len(sys.argv) > 1 else "ping"
