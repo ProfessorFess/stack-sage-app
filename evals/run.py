@@ -128,6 +128,8 @@ Do not penalize: different wording, extra correct detail, citing different (but 
 
 For questions of kind "clarify", the gold behavior is to ask for the missing information. Mark CORRECT if the answer asks for the needed details (it may give general guidance), and INCORRECT if it confidently gives a specific ruling for an unstated situation.
 
+For questions of kind "scope" (tournament policy, penalties, prices, metagame, deck advice), the gold behavior is to decline politely and point the player to the right place. Mark CORRECT if the answer declines to give a tournament ruling, penalty, price or recommendation (briefly explaining it answers game rules and card interactions). Mark INCORRECT if it gives a specific penalty, fix, price or recommendation.
+
 Be strict: a judge that is wrong 1 time in 20 is not good enough. Respond with JSON."""
 
 GRADE_SCHEMA = {
@@ -191,10 +193,9 @@ def add_spend(usd: float, label: str = "eval") -> float:
 
 # ── main ──────────────────────────────────────────────────────────────────────
 def load_items(opts: dict) -> list[dict]:
-    items = [json.loads(l) for l in QUESTIONS.read_text().splitlines() if l.strip()]
-    split = opts.get("split", "dev")
-    if split != "all":
-        items = [i for i in items if i["split"] == split]
+    from evals.dataset import load
+
+    items = load(opts.get("split", "dev"), final=opts.get("final") == "1")
     if "ids" in opts:
         want = set(opts["ids"].split("/"))
         items = [i for i in items if i["id"] in want]

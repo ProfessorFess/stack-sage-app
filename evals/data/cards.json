@@ -1,5 +1,196 @@
 {
  "cards": {
+  "Aether Vial": {
+   "name": "Aether Vial",
+   "layout": "normal",
+   "mana_cost": "{1}",
+   "mana_value": 1.0,
+   "type_line": "Artifact",
+   "oracle_text": "At the beginning of your upkeep, you may put a charge counter on this artifact.\n{T}: You may put a creature card with mana value equal to the number of charge counters on this artifact from your hand onto the battlefield.",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2017-11-17",
+     "comment": "If Aether Vial leaves the battlefield while its second ability is on the stack, use its last known number of charge counters to determine what you may put from your hand onto the battlefield.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2017-11-17",
+     "comment": "If a card in a player's hand has {X} in its mana cost, X is considered to be 0.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "not_legal",
+    "timeless": "not_legal",
+    "gladiator": "not_legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "not_legal",
+    "competitivebrawl": "not_legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/1/1/11e8d2fd-b132-4807-9410-8edeffa519ed.jpg?1783921794",
+   "scryfall_uri": "https://scryfall.com/card/2x2/298/aether-vial?utm_source=api",
+   "fetched_at": 1793289117.705787
+  },
+  "Animate Dead": {
+   "name": "Animate Dead",
+   "layout": "normal",
+   "mana_cost": "{1}{B}",
+   "mana_value": 2.0,
+   "type_line": "Enchantment — Aura",
+   "oracle_text": "Enchant creature card in a graveyard\nWhen this Aura enters, if it's on the battlefield, it loses \"enchant creature card in a graveyard\" and gains \"enchant creature put onto the battlefield with this Aura.\" Return enchanted creature card to the battlefield under your control and attach this Aura to it. When this Aura leaves the battlefield, that creature's controller sacrifices it.\nEnchanted creature gets -1/-0.",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "keywords": [
+    "Enchant"
+   ],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2016-06-08",
+     "comment": "If Animate Dead isn't on the battlefield as its triggered ability resolves, none of its effects happen. The creature card won't be returned to the battlefield.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2016-06-08",
+     "comment": "Animate Dead is an Aura, albeit with an unusual enchant ability. You target a creature card in a graveyard when you cast it. It enters the battlefield attached to that card. Then it returns that card to the battlefield, and attaches itself to the card again (since the card is a new object on the battlefield). Animate Dead itself never moves into a graveyard during this process.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2016-06-08",
+     "comment": "Once the creature is returned to the battlefield, Animate Dead can't be attached to anything other than it (unless Animate Dead somehow manages to put a different creature onto the battlefield). Attempting to move Animate Dead to another creature won't work.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2016-06-08",
+     "comment": "Abilities such as shroud and protection function only on the battlefield unless otherwise specified. A creature card with shroud may be targeted by Animate Dead, and Animate Dead will become attached to the creature that enters the battlefield.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2016-06-08",
+     "comment": "If the creature put onto the battlefield has protection from black—or if the creature can't legally be enchanted by Animate Dead for another reason—Animate Dead won't be able to attach to it. It will be put into the graveyard as a state-based action, causing its delayed triggered ability to trigger. When the trigger resolves, if the creature's still on the battlefield, its controller will sacrifice it.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "not_legal",
+    "timeless": "not_legal",
+    "gladiator": "not_legal",
+    "pioneer": "not_legal",
+    "modern": "not_legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "not_legal",
+    "competitivebrawl": "not_legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/c/c/cc0c2bab-4392-4e7b-9d14-2901f4ffbae8.jpg?1783903787",
+   "scryfall_uri": "https://scryfall.com/card/soc/207/animate-dead?utm_source=api",
+   "fetched_at": 1793289121.096617
+  },
+  "Ball Lightning": {
+   "name": "Ball Lightning",
+   "layout": "normal",
+   "mana_cost": "{R}{R}{R}",
+   "mana_value": 3.0,
+   "type_line": "Creature — Elemental",
+   "oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)\nHaste (This creature can attack and {T} as soon as it comes under your control.)\nAt the beginning of the end step, sacrifice this creature.",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "keywords": [
+    "Haste",
+    "Trample"
+   ],
+   "power": "6",
+   "toughness": "1",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2007-02-01",
+     "comment": "The creature is sacrificed at the end of every turn in which it is on the battlefield. There is no choice about what turn to sacrifice it.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "legal",
+    "future": "legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/5/f/5f27dbf0-6818-40ea-832d-10686b4c2900.jpg?1783908925",
+   "scryfall_uri": "https://scryfall.com/card/fdn/618/ball-lightning?utm_source=api",
+   "fetched_at": 1793289112.062583
+  },
   "Blood Artist": {
    "name": "Blood Artist",
    "layout": "normal",
@@ -124,6 +315,106 @@
    "image": "https://cards.scryfall.io/normal/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.jpg?1783930171",
    "scryfall_uri": "https://scryfall.com/card/2xm/118/blood-moon?utm_source=api",
    "fetched_at": 1793253975.640838
+  },
+  "Bloodbraid Elf": {
+   "name": "Bloodbraid Elf",
+   "layout": "normal",
+   "mana_cost": "{2}{R}{G}",
+   "mana_value": 4.0,
+   "type_line": "Creature — Elf Berserker",
+   "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)\nCascade (When you cast this spell, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)",
+   "colors": [
+    "G",
+    "R"
+   ],
+   "color_identity": [
+    "G",
+    "R"
+   ],
+   "keywords": [
+    "Haste",
+    "Cascade"
+   ],
+   "power": "3",
+   "toughness": "2",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2021-06-18",
+     "comment": "A spell's mana value is determined only by its mana cost. Ignore any alternative costs, additional costs, cost increases, or cost reductions.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "Cascade triggers when you cast the spell, meaning that it resolves before that spell. If you end up casting the exiled card, it will go on the stack above the spell with cascade.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "When the cascade ability resolves, you must exile cards. The only optional part of the ability is whether or not you cast the last card exiled.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "If a spell with cascade is countered, the cascade ability will still resolve normally.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "You exile the cards face up. All players will be able to see them.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "If you cast a card \"without paying its mana cost,\" you can't choose to cast it for any alternative costs. You can, however, pay additional costs. If the card has any mandatory additional costs, you must pay those to cast the card.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "If the card has {X} in its mana cost, you must choose 0 as the value of X when casting it without paying its mana cost.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "Due to a 2021 rules change to cascade, not only do you stop exiling cards if you exile a nonland card with lesser mana value than the spell with cascade, but the resulting spell you cast must also have lesser mana value. Previously, in cases where a card's mana value differed from the resulting spell, such as with some modal double-faced cards or cards with an Adventure, you could cast a spell with a higher mana value than the exiled card.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "The mana value of a split card is determined by the combined mana cost of its two halves. If cascade allows you to cast a split card, you may cast either half but not both halves.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "not_legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/e/2/e2f12f6f-9383-47e6-a44f-2834ad130e51.jpg?1783921848",
+   "scryfall_uri": "https://scryfall.com/card/2x2/184/bloodbraid-elf?utm_source=api",
+   "fetched_at": 1793289187.045621
   },
   "Bonecrusher Giant // Stomp": {
    "name": "Bonecrusher Giant // Stomp",
@@ -325,6 +616,140 @@
    "image": "https://cards.scryfall.io/normal/front/e/c/ec7d6864-7b6b-4f74-8474-9b9ec96b1d33.jpg?1789599806",
    "scryfall_uri": "https://scryfall.com/card/frc/39/brainstorm?utm_source=api",
    "fetched_at": 1793253976.189304
+  },
+  "Brazen Borrower // Petty Theft": {
+   "name": "Brazen Borrower // Petty Theft",
+   "layout": "adventure",
+   "mana_cost": "{1}{U}{U} // {1}{U}",
+   "mana_value": 3.0,
+   "type_line": "Creature — Faerie Rogue // Instant — Adventure",
+   "oracle_text": "Flash\nFlying\nThis creature can block only creatures with flying.\n//\nReturn target nonland permanent an opponent controls to its owner's hand.",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [
+    "Flying",
+    "Flash"
+   ],
+   "power": "3",
+   "toughness": "1",
+   "loyalty": null,
+   "defense": null,
+   "faces": [
+    {
+     "name": "Brazen Borrower",
+     "mana_cost": "{1}{U}{U}",
+     "type_line": "Creature — Faerie Rogue",
+     "oracle_text": "Flash\nFlying\nThis creature can block only creatures with flying.",
+     "power": "3",
+     "toughness": "1",
+     "loyalty": null,
+     "defense": null
+    },
+    {
+     "name": "Petty Theft",
+     "mana_cost": "{1}{U}",
+     "type_line": "Instant — Adventure",
+     "oracle_text": "Return target nonland permanent an opponent controls to its owner's hand.",
+     "power": null,
+     "toughness": null,
+     "loyalty": null,
+     "defense": null
+    }
+   ],
+   "rulings": [
+    {
+     "published_at": "2025-06-06",
+     "comment": "If an effect refers to a card, spell, or permanent that has an Adventure, it won't find an instant or sorcery spell on the stack that's been cast as an Adventure.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "An effect may refer to a card, spell, or permanent that \"has an Adventure.\" This refers to a card, spell, or permanent that has an adventurer card's set of alternative characteristics, even if they're not being used and even if that card was never cast as an Adventure.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "If an adventurer card ends up in exile for any other reason than by exiling itself while resolving, it won't give you permission to play it with its primary characteristics.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "If an effect copies an Adventure spell, that copy is exiled as it resolves. It ceases to exist as a state-based action; it's not possible to play the copy as a permanent.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "If an object becomes a copy of an object that has an Adventure, the copy also has an Adventure. If it changes zones, it will either cease to exist (if it's a token) or cease to be a copy (if it's a nontoken permanent), and so you won't be able to cast it as an Adventure.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "If a spell is cast as an Adventure, its controller exiles it instead of putting it into its owner's graveyard as it resolves. For as long as it remains exiled, that player may play it using its primary characteristics. If an Adventure spell leaves the stack in any way other than resolving (most likely by being countered or by failing to resolve because its targets have all become illegal), that card won't be exiled and the spell's controller won't be able to play that card from exile later.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "An adventurer card uses only its non-Adventure characteristics in every zone except the stack, as well as while on the stack if not cast as an Adventure. Ignore its alternative characteristics in those cases. For example, while it's in your graveyard, Jidoor, Aristocratic Capital is a colorless Town land card whose mana value is 0. It can't be the target of Sorceress's Schemes, which reads in part \"Return target instant or sorcery card from your graveyard or exiled card with flashback you own to your hand.\"",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "If an effect instructs you to choose a card name, you may choose the alternative Adventure name. Consider only the alternative characteristics to determine whether that is an appropriate name to choose.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "When playing a card as an Adventure, use the alternative characteristics and ignore all of the card's normal characteristics. The resulting spell's color, mana cost, mana value, and so on are determined by only those alternative characteristics. If the spell leaves the stack, it immediately resumes using its normal characteristics.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "Casting a card as an Adventure isn't casting it for an alternative cost. Effects that allow you to cast a spell for an alternative cost or without paying its mana cost may allow you to apply those to the Adventure.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "You must still follow any timing restrictions and permissions for the card you play from exile. In the case of any of the five lands in this release, you'll be able to play it only during your main phase while the stack is empty and only if you have an available land play remaining.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "If you cast an adventurer card as an Adventure, use only its alternative characteristics to determine whether it's legal to cast that spell. For example, if you control Traveling Chocobo (\"You may play lands and cast Bird spells from the top of your library.\") and Jidoor, Aristocratic Capital is on top of your library, you can play Jidoor, Aristocratic Capital, but you can't cast Overture.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/2/5/25d309d6-9e56-441e-bd29-5c903d5221bf.jpg?1783903792",
+   "scryfall_uri": "https://scryfall.com/card/soc/190/brazen-borrower-petty-theft?utm_source=api",
+   "fetched_at": 1793289185.26849
   },
   "Carnage Tyrant": {
    "name": "Carnage Tyrant",
@@ -727,6 +1152,353 @@
    "scryfall_uri": "https://scryfall.com/card/rvr/40/cyclonic-rift?utm_source=api",
    "fetched_at": 1793253977.8538408
   },
+  "Dark Depths": {
+   "name": "Dark Depths",
+   "layout": "normal",
+   "mana_cost": "",
+   "mana_value": 0.0,
+   "type_line": "Legendary Snow Land",
+   "oracle_text": "Dark Depths enters with ten ice counters on it.\n{3}: Remove an ice counter from Dark Depths.\nWhen Dark Depths has no ice counters on it, sacrifice it. If you do, create Marit Lage, a legendary 20/20 black Avatar creature token with flying and indestructible.",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2022-12-08",
+     "comment": "The last ability of Dark Depths is a state trigger. It won't trigger again while the ability is on the stack, but if the ability is countered and Dark Depths is still on the battlefield with no ice counters on it, it will trigger again immediately.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2022-12-08",
+     "comment": "If Dark Depths leaves the battlefield before its triggered ability resolves, you won't be able to sacrifice it, so you won't create Marit Lage.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2022-12-08",
+     "comment": "Dark Depths doesn't have a mana ability. It doesn't tap for colorless mana.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "banned",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "banned",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/3/a/3a8b11ad-d077-40b6-988c-0462e118fe3d.jpg?1783918406",
+   "scryfall_uri": "https://scryfall.com/card/dmr/244/dark-depths?utm_source=api",
+   "fetched_at": 1793289116.080841
+  },
+  "Darksteel Mutation": {
+   "name": "Darksteel Mutation",
+   "layout": "normal",
+   "mana_cost": "{1}{W}",
+   "mana_value": 2.0,
+   "type_line": "Enchantment — Aura",
+   "oracle_text": "Enchant creature\nEnchanted creature is an Insect artifact creature with base power and toughness 0/1 and has indestructible, and it loses all other abilities, card types, and creature types.",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Enchant"
+   ],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2013-10-17",
+     "comment": "In some rare cases, the creature may have subtypes other than creature types before becoming enchanted with Darksteel Mutation. If it had any other artifact subtypes (such as Equipment), it will retain those. If it had any subtypes other than artifact types and creature types (such as Shrine), it won't retain those.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2013-10-17",
+     "comment": "Darksteel Mutation overwrites the printed power and toughness of the enchanted creature, as well as any characteristic-defining abilities that define power and/or toughness.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2013-10-17",
+     "comment": "The enchanted creature will be only an artifact and a creature, not any other card types. It will be only an Insect, not any other creature types.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2013-10-17",
+     "comment": "However, Darksteel Mutation does not overwrite effects that change the enchanted creature's power or toughness without setting it to a specific value (such as the ones created by Giant Growth or Glorious Anthem). It also won't overwrite the effect of counters.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2013-10-17",
+     "comment": "Darksteel Mutation doesn't affect the enchanted creature's colors, if any. It will continue to be whatever color or colors it was before Darksteel Mutation entered the battlefield.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2013-10-17",
+     "comment": "The creature will keep any supertypes it previously had. Notably, if Darksteel Mutation is enchanting a legendary creature, that creature will continue to be legendary. Also, if it's enchanting a commander, that creature will continue to be a commander.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2013-10-17",
+     "comment": "Darksteel Mutation causes the enchanted creature to lose all abilities except indestructible at the time it becomes enchanted. Any abilities the creature gains after that point will work normally.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2013-10-17",
+     "comment": "Darksteel Mutation overwrites any previous effects that set the enchanted creature's power or toughness to a specific value. Any such effects that start to apply after Darksteel Mutation entered the battlefield will work normally.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "not_legal",
+    "timeless": "not_legal",
+    "gladiator": "not_legal",
+    "pioneer": "not_legal",
+    "modern": "not_legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "not_legal",
+    "competitivebrawl": "not_legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/6/e/6e776a1e-266d-4b30-83da-be4721a55ed2.jpg?1783903810",
+   "scryfall_uri": "https://scryfall.com/card/soc/142/darksteel-mutation?utm_source=api",
+   "fetched_at": 1793289115.466204
+  },
+  "Deathrite Shaman": {
+   "name": "Deathrite Shaman",
+   "layout": "normal",
+   "mana_cost": "{B/G}",
+   "mana_value": 1.0,
+   "type_line": "Creature — Elf Shaman",
+   "oracle_text": "{T}: Exile target land card from a graveyard. Add one mana of any color. (Activate only as an instant.)\n{B}, {T}: Exile target instant or sorcery card from a graveyard. Each opponent loses 2 life.\n{G}, {T}: Exile target creature card from a graveyard. You gain 2 life.",
+   "colors": [
+    "B",
+    "G"
+   ],
+   "color_identity": [
+    "B",
+    "G"
+   ],
+   "keywords": [],
+   "power": "1",
+   "toughness": "2",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2016-06-08",
+     "comment": "Because the first ability requires a target, it is not a mana ability. It uses the stack and can be responded to.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2016-06-08",
+     "comment": "If the target of any of Deathrite Shaman's three abilities is an illegal target when that ability tries to resolve, it won't resolve and none of its effects will happen. You won't add mana, no opponent will lose life, or you won't gain life, as appropriate.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "banned",
+    "legacy": "banned",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/c/f/cfdb1c47-14be-491f-88b3-bed03489dbc5.jpg?1783913292",
+   "scryfall_uri": "https://scryfall.com/card/rvr/175/deathrite-shaman?utm_source=api",
+   "fetched_at": 1793289186.224847
+  },
+  "Delver of Secrets // Insectile Aberration": {
+   "name": "Delver of Secrets // Insectile Aberration",
+   "layout": "transform",
+   "mana_cost": "{U}",
+   "mana_value": 1.0,
+   "type_line": "Creature — Human Wizard // Creature — Human Insect",
+   "oracle_text": "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform this creature.\n//\nFlying",
+   "colors": [],
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [
+    "Flying",
+    "Transform"
+   ],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [
+    {
+     "name": "Delver of Secrets",
+     "mana_cost": "{U}",
+     "type_line": "Creature — Human Wizard",
+     "oracle_text": "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform this creature.",
+     "power": "1",
+     "toughness": "1",
+     "loyalty": null,
+     "defense": null
+    },
+    {
+     "name": "Insectile Aberration",
+     "mana_cost": "",
+     "type_line": "Creature — Human Insect",
+     "oracle_text": "Flying",
+     "power": "3",
+     "toughness": "2",
+     "loyalty": null,
+     "defense": null
+    }
+   ],
+   "rulings": [
+    {
+     "published_at": "2011-09-22",
+     "comment": "You may reveal the card even if it's not an instant or sorcery. Whether or not you reveal it, the card stays on top of your library.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+   "scryfall_uri": "https://scryfall.com/card/inr/60/delver-of-secrets-insectile-aberration?utm_source=api",
+   "fetched_at": 1793289184.790447
+  },
+  "Dismember": {
+   "name": "Dismember",
+   "layout": "normal",
+   "mana_cost": "{1}{B/P}{B/P}",
+   "mana_value": 3.0,
+   "type_line": "Instant",
+   "oracle_text": "({B/P} can be paid with either {B} or 2 life.)\nTarget creature gets -5/-5 until end of turn.",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2024-06-07",
+     "comment": "A Phyrexian mana symbol contributes 1 toward the mana value of a card, even if life is paid for it. Specifically, Dismember's mana value is always 3.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/3/d/3d286cf6-3e16-4941-9326-1818b1e06d69.jpg?1783938413",
+   "scryfall_uri": "https://scryfall.com/card/mm2/79/dismember?utm_source=api",
+   "fetched_at": 1793289190.665132
+  },
   "Doubling Season": {
    "name": "Doubling Season",
    "layout": "normal",
@@ -952,6 +1724,63 @@
    "scryfall_uri": "https://scryfall.com/card/dsc/273/dryad-arbor?utm_source=api",
    "fetched_at": 1793253978.8974452
   },
+  "Elesh Norn, Grand Cenobite": {
+   "name": "Elesh Norn, Grand Cenobite",
+   "layout": "normal",
+   "mana_cost": "{5}{W}{W}",
+   "mana_value": 7.0,
+   "type_line": "Legendary Creature — Phyrexian Praetor",
+   "oracle_text": "Vigilance\nOther creatures you control get +2/+2.\nCreatures your opponents control get -2/-2.",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Vigilance"
+   ],
+   "power": "4",
+   "toughness": "7",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2017-11-17",
+     "comment": "If a second Elesh Norn, Grand Cenobite comes under your control, you'll put one into its owner's graveyard due to the “legend rule” at the same time that any of your opponents' creatures getting -4/-4 are put into their owner's graveyard for having 0 or less toughness.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "not_legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/7/8/78c2bfef-06a5-4c7f-8283-ea3fb673b7a1.jpg?1783935557",
+   "scryfall_uri": "https://scryfall.com/card/ima/18/elesh-norn-grand-cenobite?utm_source=api",
+   "fetched_at": 1793289121.863849
+  },
   "Ensnaring Bridge": {
    "name": "Ensnaring Bridge",
    "layout": "normal",
@@ -1074,6 +1903,141 @@
    "image": "https://cards.scryfall.io/normal/front/2/d/2da5f3f8-5eef-498f-ba2c-2f3fbc3745aa.jpg?1783933164",
    "scryfall_uri": "https://scryfall.com/card/mh1/7/ephemerate?utm_source=api",
    "fetched_at": 1793253979.4101372
+  },
+  "Esika, God of the Tree // The Prismatic Bridge": {
+   "name": "Esika, God of the Tree // The Prismatic Bridge",
+   "layout": "modal_dfc",
+   "mana_cost": "{1}{G}{G} // {W}{U}{B}{R}{G}",
+   "mana_value": 3.0,
+   "type_line": "Legendary Creature — God // Legendary Enchantment",
+   "oracle_text": "Vigilance\n{T}: Add one mana of any color.\nOther legendary creatures you control have vigilance and \"{T}: Add one mana of any color.\"\n//\nAt the beginning of your upkeep, reveal cards from the top of your library until you reveal a creature or planeswalker card. Put that card onto the battlefield and the rest on the bottom of your library in a random order.",
+   "colors": [],
+   "color_identity": [
+    "B",
+    "G",
+    "R",
+    "U",
+    "W"
+   ],
+   "keywords": [
+    "Vigilance"
+   ],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [
+    {
+     "name": "Esika, God of the Tree",
+     "mana_cost": "{1}{G}{G}",
+     "type_line": "Legendary Creature — God",
+     "oracle_text": "Vigilance\n{T}: Add one mana of any color.\nOther legendary creatures you control have vigilance and \"{T}: Add one mana of any color.\"",
+     "power": "1",
+     "toughness": "4",
+     "loyalty": null,
+     "defense": null
+    },
+    {
+     "name": "The Prismatic Bridge",
+     "mana_cost": "{W}{U}{B}{R}{G}",
+     "type_line": "Legendary Enchantment",
+     "oracle_text": "At the beginning of your upkeep, reveal cards from the top of your library until you reveal a creature or planeswalker card. Put that card onto the battlefield and the rest on the bottom of your library in a random order.",
+     "power": null,
+     "toughness": null,
+     "loyalty": null,
+     "defense": null
+    }
+   ],
+   "rulings": [
+    {
+     "published_at": "2021-02-05",
+     "comment": "If a creature loses vigilance after it attacks (perhaps because Esika leaves the battlefield), that creature will continue attacking. It won't become tapped.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-02-05",
+     "comment": "While resolving the triggered ability of The Prismatic Bridge, if there are no creature or planeswalker cards in your library, you'll simply reveal your entire library, randomize it, and continue playing.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-02-05",
+     "comment": "If you reveal a double-faced card whose front face is a creature or planeswalker, you'll put it onto the battlefield with its front face up.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-02-05",
+     "comment": "There is a single triangle icon in the top left corner of the front face. There is a double triangle icon in the top left corner of the back face.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-02-05",
+     "comment": "To determine whether it is legal to play a modal double-faced card, consider only the characteristics of the face you're playing and ignore the other face's characteristics.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-02-05",
+     "comment": "If an effect allows you to play a specific modal double-faced card, you may cast it as a spell or play it as a land, as determined by which face you choose to play. If an effect allows you to cast (rather than \"play\") a specific modal double-faced card, you can't play it as a land.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-02-05",
+     "comment": "If an effect allows you to play a land or cast a spell from among a group of cards, you may play or cast a modal double-faced card with any face that fits the criteria of that effect.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-02-05",
+     "comment": "The mana value of a modal double-faced card is based on the characteristics of the face that's being considered. On the stack and battlefield, consider whichever face is up. In all other zones, consider only the front face. This is different than how the mana value of a transforming double-faced card is determined.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-02-05",
+     "comment": "A modal double-faced card can't be transformed or be put onto the battlefield transformed. Ignore any instruction to transform a modal double-faced card or to put one onto the battlefield transformed.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-02-05",
+     "comment": "If an effect puts a double-faced card onto the battlefield, it enters with its front face up. If that front face can't be put onto the battlefield, it doesn't enter the battlefield.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-02-05",
+     "comment": "If an effect instructs a player to choose a card name, the name of either face may be chosen. If that effect or a linked ability refers to a spell with the chosen name being cast and/or a land with the chosen name being played, it considers only the chosen name, not the other face's name.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-02-05",
+     "comment": "In the Commander variant, a double-faced card's color identity is determined by the mana costs and mana symbols in the rules text of both faces combined. If either face has a color indicator or basic land type, those are also considered.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "not_legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/f/6/f6cd7465-9dd0-473c-ac5e-dd9e2f22f5f6.jpg?1783928221",
+   "scryfall_uri": "https://scryfall.com/card/khm/168/esika-god-of-the-tree-the-prismatic-bridge?utm_source=api",
+   "fetched_at": 1793289218.5272472
   },
   "Fire // Ice": {
    "name": "Fire // Ice",
@@ -1317,6 +2281,61 @@
    "image": "https://cards.scryfall.io/normal/front/8/f/8f42d773-c742-4465-b6d5-31feaba49146.jpg?1783930394",
    "scryfall_uri": "https://scryfall.com/card/jmp/320/fling?utm_source=api",
    "fetched_at": 1793253980.5115452
+  },
+  "Force of Will": {
+   "name": "Force of Will",
+   "layout": "normal",
+   "mana_cost": "{3}{U}{U}",
+   "mana_value": 5.0,
+   "type_line": "Instant",
+   "oracle_text": "You may pay 1 life and exile a blue card from your hand rather than pay this spell's mana cost.\nCounter target spell.",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2022-12-08",
+     "comment": "To determine the total cost of a spell, start with the mana cost or alternative cost you're paying (such as the alternative cost of Force of Will), add any cost increases, then apply any cost reductions. Force of Will's mana value is always 5, no matter what you paid to cast it.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "banned",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "not_legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "banned",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "banned",
+    "oldschool": "not_legal",
+    "premodern": "banned",
+    "predh": "legal",
+    "tlr": "not_legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/8/9/89f612d6-7c59-4a7b-a87d-45f789e88ba5.jpg?1789015964",
+   "scryfall_uri": "https://scryfall.com/card/dmr/50/force-of-will?utm_source=api",
+   "fetched_at": 1793289118.555329
   },
   "Giant Growth": {
    "name": "Giant Growth",
@@ -1621,6 +2640,104 @@
    "scryfall_uri": "https://scryfall.com/card/tpr/16/humility?utm_source=api",
    "fetched_at": 1793254041.449079
   },
+  "Hushbringer": {
+   "name": "Hushbringer",
+   "layout": "normal",
+   "mana_cost": "{1}{W}",
+   "mana_value": 2.0,
+   "type_line": "Creature — Faerie",
+   "oracle_text": "Flying, lifelink\nCreatures entering or dying don't cause abilities to trigger.",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Flying",
+    "Lifelink"
+   ],
+   "power": "1",
+   "toughness": "2",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2019-10-04",
+     "comment": "Hushbringer affects a creature's own triggered abilities as well as other triggered abilities that trigger when that creature enters the battlefield or dies. Such triggered abilities start with \"when\" or \"whenever.\"",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-10-04",
+     "comment": "Replacement effects are unaffected by Hushbringer's ability. For example, a creature that enters the battlefield with one +1/+1 counter on it will still receive a +1/+1 counter, and Leyline of the Void will still exile creatures that would die.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-10-04",
+     "comment": "Abilities that apply \"as [this creature] enters the battlefield,\" such as choosing a color with Diamond Knight, are unaffected.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-10-04",
+     "comment": "The trigger event doesn't have to specifically refer to \"creatures.\" In these cases, the trigger event may also refer to something being \"put into a graveyard from the battlefield.\" For example, an ability that triggers \"whenever an artifact is put into a graveyard from the battlefield\" won't trigger if an artifact creature dies while Hushbringer is on the battlefield.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-10-04",
+     "comment": "A creature entering the battlefield or dying at the same time as Hushbringer (including Hushbringer itself entering or dying) won't cause abilities to trigger.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-10-04",
+     "comment": "An ability that triggers on an event that causes a creature to die will still trigger. For example, an ability that triggers \"whenever you sacrifice a creature\" still triggers.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-10-04",
+     "comment": "Look at each permanent as it exists on the battlefield, taking into account continuous effects that apply to it after entering or before dying, to determine whether any triggered abilities will be stopped from triggering. For example, if a land that has become a creature dies, an ability that triggers when it dies doesn't trigger.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-10-04",
+     "comment": "An ability that triggers when a creature \"leaves the battlefield\" won't trigger if that creature leaves the battlefield by dying.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-10-04",
+     "comment": "An ability that triggers when a card is put into a graveyard \"from anywhere\" may still trigger even if a creature dies. It will trigger if the ability is of a dying creature that triggers only when that creature is put into a graveyard from anywhere, if Hushbringer is the card being put into a graveyard, or if Hushbringer leaves the battlefield at the same time as the dying creature.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/6/6/663b3e6f-1099-4de8-a0a7-6f1919c38010.jpg?1783932672",
+   "scryfall_uri": "https://scryfall.com/card/eld/18/hushbringer?utm_source=api",
+   "fetched_at": 1793289182.575637
+  },
   "Kiki-Jiki, Mirror Breaker": {
    "name": "Kiki-Jiki, Mirror Breaker",
    "layout": "normal",
@@ -1912,6 +3029,76 @@
    "scryfall_uri": "https://scryfall.com/card/m20/26/leyline-of-sanctity?utm_source=api",
    "fetched_at": 1793254043.255174
   },
+  "Leyline of the Void": {
+   "name": "Leyline of the Void",
+   "layout": "normal",
+   "mana_cost": "{2}{B}{B}",
+   "mana_value": 4.0,
+   "type_line": "Enchantment",
+   "oracle_text": "If this card is in your opening hand, you may begin the game with it on the battlefield.\nIf a card would be put into an opponent's graveyard from anywhere, exile it instead.",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2024-09-20",
+     "comment": "A player's \"opening hand\" is the hand of cards the player has after all players have taken mulligans. If players have any cards in hand that allow actions to be taken with them from a player's opening hand, the starting player takes all such actions first in any order, followed by each other player in turn order. Then the first turn begins.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-09-20",
+     "comment": "If your opponent discards a card while you control Leyline of the Void, abilities that check whether a card is discarded (such as Hollow One, or a madness ability of the discarded card) still work, even though that card never reaches that player's graveyard. In addition, spells or abilities that check the characteristics of the discarded card can find that card in exile.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-09-20",
+     "comment": "While Leyline of the Void is on the battlefield, nontoken creatures your opponents control won't die. They'll be exiled instead. Abilities that would trigger when those creatures die won't trigger.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-09-20",
+     "comment": "Tokens can still die while Leyline of the Void is on the battlefield.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "legal",
+    "future": "legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "not_legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/a/e/aeaa3aff-608d-4723-bb7c-8daedebe9f36.jpg?1783909479",
+   "scryfall_uri": "https://scryfall.com/card/dsk/106/leyline-of-the-void?utm_source=api",
+   "fetched_at": 1793289181.650102
+  },
   "Lightning Bolt": {
    "name": "Lightning Bolt",
    "layout": "normal",
@@ -1960,6 +3147,416 @@
    "image": "https://cards.scryfall.io/normal/front/7/6/7673784e-db4b-43a1-8d55-1bb9fc1e284f.jpg?1783903008",
    "scryfall_uri": "https://scryfall.com/card/msc/806/lightning-bolt?utm_source=api",
    "fetched_at": 1793254043.601859
+  },
+  "Living End": {
+   "name": "Living End",
+   "layout": "normal",
+   "mana_cost": "",
+   "mana_value": 0.0,
+   "type_line": "Sorcery",
+   "oracle_text": "Suspend 3—{2}{B}{B}\nEach player exiles all creature cards from their graveyard, then sacrifices all creatures they control, then puts all cards they exiled this way onto the battlefield.",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "keywords": [
+    "Suspend"
+   ],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2024-02-02",
+     "comment": "If you cast a card \"without paying its mana cost,\" such as with suspend, you can't choose to cast it for any alternative costs. You can, however, pay additional costs. If the card has any mandatory additional costs, you must pay those if you want to cast the card.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-02-02",
+     "comment": "When the last time counter is removed, the second triggered ability of suspend (the one that lets you cast the card) triggers. It doesn't matter why the last time counter was removed or what effect removed it.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-02-02",
+     "comment": "Cards exiled with suspend are exiled face up.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-02-02",
+     "comment": "The mana value of a spell cast without paying its mana cost is determined by its mana cost, even though that cost wasn't paid.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-02-02",
+     "comment": "If the spell requires any targets, those targets are chosen when the spell is finally cast, not when it's exiled.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-02-02",
+     "comment": "If a card with no mana cost is given an alternative cost equal to its mana cost (by Snapcaster Mage, for example), that cost cannot be paid and the card cannot be cast this way.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-02-02",
+     "comment": "If an effect refers to a \"suspended card,\" that means a card that (1) has suspend, (2) is in exile, and (3) has one or more time counters on it.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-02-02",
+     "comment": "If the card has {X} in its mana cost, you must choose 0 as the value of X when casting it without paying its mana cost.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-02-02",
+     "comment": "If the second triggered ability is countered, the card can't be cast. It remains exiled with no time counters on it, and it's no longer suspended.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-02-02",
+     "comment": "Suspend is a keyword that represents three abilities. The first is a static ability that allows you to exile the card from your hand with the specified number of time counters (the number before the dash) on it by paying its suspend cost (listed after the dash). The second is a triggered ability that removes a time counter from the suspended card at the beginning of each of your upkeeps. The third is a triggered ability that gives you the option to cast the card when the last time counter is removed.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-02-02",
+     "comment": "Due to a recent rules change to suspend, you are no longer required to cast the suspended card as the second triggered ability of suspend resolves. Instead, as the second triggered ability resolves, you may cast the card. Timing permissions based on the card's type are ignored. If you don't cast the card, it remains exiled with no time counters on it, and it's no longer suspended.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-02-02",
+     "comment": "If the first triggered ability of suspend (the one that removes time counters) is countered, no time counter is removed. The ability will trigger again at the beginning of the card's owner's next upkeep.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-02-02",
+     "comment": "Exiling a card with suspend isn't casting that card. This action doesn't use the stack and can't be responded to.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-02-02",
+     "comment": "A card with no mana cost can't be cast normally; you'll need a way to cast it for an alternative cost or without paying its mana cost, such as by suspending it.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-02-02",
+     "comment": "You can exile a card in your hand using suspend any time you could cast that card. Consider its card type, any effects that modify when you could cast it (such as flash) and any other effects that stop you from casting it (such as from Meddling Mage's ability) to determine if and when you can do this. Whether you could actually complete all steps in casting the card is irrelevant. For example, you can exile a card with suspend that has no mana cost or that requires a target even if no legal targets are available at that time.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-03-19",
+     "comment": "\"All cards they exiled this way\" refers only to the cards exiled in the first part of the effect. If a replacement effect (such as that of Leyline of the Void) exiles any of the sacrificed creatures instead of putting them into the graveyard, those cards aren't returned to the battlefield.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-03-19",
+     "comment": "While Living End is resolving, first each player exiles their graveyard at the same time, then each player sacrifices all creatures they control at the same time, and finally each player puts their exiled cards onto the battlefield at the same time.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2013-06-07",
+     "comment": "Although originally printed with a characteristic-defining ability that defined its color, this card now has a color indicator. This color indicator can't be affected by text-changing effects (such as the one created by Crystal Spray), although color-changing effects can still overwrite it.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/b/1/b1eede29-17a4-437f-a5c2-e24cccbc6a33.jpg?1783927818",
+   "scryfall_uri": "https://scryfall.com/card/tsr/121/living-end?utm_source=api",
+   "fetched_at": 1793289187.60874
+  },
+  "March of the Machines": {
+   "name": "March of the Machines",
+   "layout": "normal",
+   "mana_cost": "{3}{U}",
+   "mana_value": 4.0,
+   "type_line": "Enchantment",
+   "oracle_text": "Each noncreature artifact is an artifact creature with power and toughness each equal to its mana value. (Equipment that's a creature can't equip a creature.)",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2009-10-01",
+     "comment": "A noncreature permanent that turns into a creature is subject to the \"summoning sickness\" rule: It can only attack, and its {T} abilities can only be activated, if its controller has continuously controlled that permanent since the beginning of their most recent turn.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2007-07-15",
+     "comment": "If a noncreature artifact becomes an artifact creature this way and then another effect animates it, the new effect overrides March of the Machines's effect. For example, Chimeric Staff is a 4/4 creature while March of the Machines is on the battlefield. If you activate Chimeric Staff's ability and choose X = 5, Chimeric Staff will be a 5/5 artifact creature for the rest of the turn.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2004-12-01",
+     "comment": "If a noncreature artifact is also another card type, such as enchantment or land, it will retain those types in addition to being an artifact creature.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2004-12-01",
+     "comment": "If an Equipment becomes a creature, it can no longer equip a creature. If it's currently attached to a creature, it becomes unattached (but remains on the battlefield). You can activate the Equipment's equip ability, but it won't do anything.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2004-12-01",
+     "comment": "Each artifact land has a mana value of 0. March of the Machines makes them 0/0 creatures, which are put into the graveyard as a state-based action.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "not_legal",
+    "timeless": "not_legal",
+    "gladiator": "not_legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "not_legal",
+    "competitivebrawl": "not_legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "not_legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/3/2/3245f858-b5c3-42dd-8ec2-3f775ad9e1ec.jpg?1783941916",
+   "scryfall_uri": "https://scryfall.com/card/arc/6/march-of-the-machines?utm_source=api",
+   "fetched_at": 1793289114.82203
+  },
+  "Mayhem Devil": {
+   "name": "Mayhem Devil",
+   "layout": "normal",
+   "mana_cost": "{1}{B}{R}",
+   "mana_value": 3.0,
+   "type_line": "Creature — Devil",
+   "oracle_text": "Whenever a player sacrifices a permanent, this creature deals 1 damage to any target.",
+   "colors": [
+    "B",
+    "R"
+   ],
+   "color_identity": [
+    "B",
+    "R"
+   ],
+   "keywords": [],
+   "power": "3",
+   "toughness": "3",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2019-05-03",
+     "comment": "A legendary permanent that is put into a graveyard because of the \"legend rule\" isn't sacrificed.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-05-03",
+     "comment": "You control Mayhem Devil's triggered ability and choose the target, no matter who sacrificed the permanent.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-05-03",
+     "comment": "If a permanent is sacrificed to pay a cost of a spell or ability, Mayhem Devil's ability will resolve before that spell or ability. Conversely, if a permanent is sacrificed during the resolution of a spell or ability, that spell or ability will finish resolving before Mayhem Devil's ability is put onto the stack.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-05-03",
+     "comment": "Mayhem Devil itself doesn't allow any player to sacrifice any permanents. Its ability triggers whenever a player sacrifices a permanent because some other spell, ability, or cost instructed the player to do so.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-05-03",
+     "comment": "If you sacrifice Mayhem Devil, its ability triggers.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/6/7/674f3a8a-4552-4289-b92a-06ce158f115c.jpg?1783906026",
+   "scryfall_uri": "https://scryfall.com/card/eoc/121/mayhem-devil?utm_source=api",
+   "fetched_at": 1793289112.3698828
+  },
+  "Mindslaver": {
+   "name": "Mindslaver",
+   "layout": "normal",
+   "mana_cost": "{6}",
+   "mana_value": 6.0,
+   "type_line": "Legendary Artifact",
+   "oracle_text": "{4}, {T}, Sacrifice Mindslaver: You control target player during that player's next turn. (You see all cards that player could see and make all decisions for them.)",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2024-04-12",
+     "comment": "The player you're controlling is still the active player during that turn.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-04-12",
+     "comment": "You could gain control of yourself using Mindslaver, but gaining control of yourself doesn't really do anything.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-04-12",
+     "comment": "You only control the player. You don't control any of that player's permanents, spells, or abilities.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-04-12",
+     "comment": "While controlling another player, you also continue to make your own choices and decisions.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-04-12",
+     "comment": "While controlling another player, you make all choices and decisions that player is allowed to make or is told to make during that turn. This includes choices about what spells to cast or what abilities to activate, as well as any decisions called for by triggered abilities or for any other reason.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-04-12",
+     "comment": "You can't make the affected player concede. That player may choose to concede at any time, even while you're controlling that player.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-04-12",
+     "comment": "You can't make any illegal decisions or illegal choices—you can't do anything that player couldn't do. You can't make choices or decisions for that player that aren't called for by the game rules or by any cards, permanents, spells, abilities, and so on. If an effect causes another player to make decisions that the affected player would normally make (such as Master Warcraft does), that effect takes precedence. In other words, if the affected player wouldn't make a decision, you wouldn't make that decision on that player's behalf.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-04-12",
+     "comment": "You also can't make any choices or decisions for the player that would be called for by the tournament rules (such as whether to take an intentional draw or whether to call a judge).",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-04-12",
+     "comment": "You can use only the affected player's resources (cards, mana, and so on) to pay costs for that player; you can't use your own. Similarly, you can use the affected player's resources only to pay that player's costs; you can't spend them on your costs.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-04-12",
+     "comment": "If the targeted player skips their next turn, you'll control the next turn the affected player actually takes.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-04-12",
+     "comment": "Multiple player-controlling effects that affect the same player overwrite each other. The last one to be created is the one that works.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-04-12",
+     "comment": "While controlling another player, you can see all cards in the game that player can see. This includes cards in that player's hand, face-down cards that player controls, and any cards in that player's library the player may look at.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-04-12",
+     "comment": "Controlling a player doesn't allow you to look at that player's sideboard. If an effect instructs that player to choose a card from outside the game, you can't have that player choose any card.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2024-04-12",
+     "comment": "In a Two-Headed Giant game, gaining control of a player causes you to gain control of each player on that team.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "not_legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/0/0/00d03b17-75ae-40d2-8570-b219ef0dfd4a.jpg?1783941703",
+   "scryfall_uri": "https://scryfall.com/card/som/176/mindslaver?utm_source=api",
+   "fetched_at": 1793289120.143161
   },
   "Mutavault": {
    "name": "Mutavault",
@@ -2016,6 +3613,72 @@
    "image": "https://cards.scryfall.io/normal/front/5/2/52cc2f10-142d-4e6a-984e-b25f566cc960.jpg?1783922371",
    "scryfall_uri": "https://scryfall.com/card/clb/903/mutavault?utm_source=api",
    "fetched_at": 1793254044.04931
+  },
+  "Mycosynth Lattice": {
+   "name": "Mycosynth Lattice",
+   "layout": "normal",
+   "mana_cost": "{6}",
+   "mana_value": 6.0,
+   "type_line": "Artifact",
+   "oracle_text": "All permanents are artifacts in addition to their other types.\nAll cards that aren't on the battlefield, spells, and permanents are colorless.\nPlayers may spend mana as though it were mana of any color.",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2009-10-01",
+     "comment": "The Lattice’s first ability causes Auras to become artifacts. Combined with March of the Machines from the Mirrodin set, this can then make those Auras become creatures. An Aura that’s also a creature can’t enchant anything. It’s unattached the next time state-based actions are checked, and then immediately put into its owner’s graveyard as a second state-based action.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2004-12-01",
+     "comment": "Mycosynth Lattice turns all permanents on the battlefield into artifacts. Spells on the stack and cards in other zones aren’t permanents, so those spells and cards don’t become artifacts.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2004-12-01",
+     "comment": "Mycosynth Lattice’s second ability makes everything, in every zone of the game, colorless.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2004-12-01",
+     "comment": "The Lattice’s third ability lets players spend even colorless mana as though it had a color. However, it doesn’t remove restrictions on the mana. For example, Mycosynth Lattice doesn’t allow mana from Vedalken Engineer to be used to cast a nonartifact spell.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "not_legal",
+    "timeless": "not_legal",
+    "gladiator": "not_legal",
+    "pioneer": "not_legal",
+    "modern": "banned",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "not_legal",
+    "competitivebrawl": "not_legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "not_legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/9/4/94f89714-3b26-46a2-b9a8-3e664f391cd9.jpg?1783934790",
+   "scryfall_uri": "https://scryfall.com/card/bbd/241/mycosynth-lattice?utm_source=api",
+   "fetched_at": 1793289114.124753
   },
   "Narset, Parter of Veils": {
    "name": "Narset, Parter of Veils",
@@ -2086,6 +3749,145 @@
    "image": "https://cards.scryfall.io/normal/front/4/e/4e6e5c63-b6e5-4756-bf23-6c6f8669442d.jpg?1783915440",
    "scryfall_uri": "https://scryfall.com/card/cmm/853/narset-parter-of-veils?utm_source=api",
    "fetched_at": 1793254044.3460522
+  },
+  "Notion Thief": {
+   "name": "Notion Thief",
+   "layout": "normal",
+   "mana_cost": "{2}{U}{B}",
+   "mana_value": 4.0,
+   "type_line": "Creature — Human Rogue",
+   "oracle_text": "Flash\nIf an opponent would draw a card except the first one they draw in each of their draw steps, instead that player skips that draw and you draw a card.",
+   "colors": [
+    "B",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "U"
+   ],
+   "keywords": [
+    "Flash"
+   ],
+   "power": "3",
+   "toughness": "1",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2018-03-16",
+     "comment": "If an opponent is instructed to draw a card then discard a card, and Notion Thief causes you to draw a card instead, that opponent still discards a card. The same is true of any other actions that opponent is instructed to do.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2018-03-16",
+     "comment": "If two or more players each control a Notion Thief and a player would draw a card other than the first one in their draw step, that player chooses one of the applicable Notion Thief effects to apply. Then the player whose Notion Thief's effect was chosen repeats this process among the remaining Notion Thief effects, and so on, until there are no more possible such effects to apply. Each effect can be applied to the card draw only once this way.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2018-03-16",
+     "comment": "The above procedure means that if each player in a two-player game controls a Notion Thief and one would draw a card, it really will be that player who draws a card.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "not_legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/f/6/f675f509-4343-4568-96dd-265626cb6c2b.jpg?1783929456",
+   "scryfall_uri": "https://scryfall.com/card/znc/96/notion-thief?utm_source=api",
+   "fetched_at": 1793289182.0808508
+  },
+  "Oblivion Ring": {
+   "name": "Oblivion Ring",
+   "layout": "normal",
+   "mana_cost": "{2}{W}",
+   "mana_value": 3.0,
+   "type_line": "Enchantment",
+   "oracle_text": "When this enchantment enters, exile another target nonland permanent.\nWhen this enchantment leaves the battlefield, return the exiled card to the battlefield under its owner's control.",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2012-07-01",
+     "comment": "Auras attached to the exiled permanent will be put into their owners’ graveyards. Equipment attached to the exiled permanent will become unattached and remain on the battlefield. Any counters on the exiled permanent will cease to exist.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2008-10-01",
+     "comment": "If the exiled card is an Aura, that card’s owner chooses what it will enchant as it comes back onto the battlefield. An Aura put onto the battlefield this way doesn’t target anything, but the Aura’s enchant ability restricts what it can be attached to. If the Aura can’t legally be attached to anything, it remains exiled forever.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2007-10-01",
+     "comment": "If Oblivion Ring leaves the battlefield before its first ability has resolved, its second ability will trigger and do nothing. Then its first ability will resolve and exile the targeted nonland permanent forever.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2007-10-01",
+     "comment": "If there are no nonland permanents on the battlefield other than an Oblivion Ring, and the card it exiled was another Oblivion Ring, casting a third Oblivion Ring will result in an involuntary infinite loop that will end the game in a draw (unless someone chooses to break it by putting another nonland permanent onto the battlefield or destroying one of the Oblivion Rings, for example).",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "not_legal",
+    "timeless": "not_legal",
+    "gladiator": "not_legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "not_legal",
+    "competitivebrawl": "not_legal",
+    "alchemy": "not_legal",
+    "paupercommander": "legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/b/f/bff31eba-8ab3-403e-8d82-37a18b279bec.jpg?1783938424",
+   "scryfall_uri": "https://scryfall.com/card/mm2/29/oblivion-ring?utm_source=api",
+   "fetched_at": 1793289111.449999
   },
   "Opalescence": {
    "name": "Opalescence",
@@ -2441,6 +4243,133 @@
    "scryfall_uri": "https://scryfall.com/card/one/105/phyrexian-obliterator?utm_source=api",
    "fetched_at": 1793254046.7753532
   },
+  "Phyrexian Revoker": {
+   "name": "Phyrexian Revoker",
+   "layout": "normal",
+   "mana_cost": "{2}",
+   "mana_value": 2.0,
+   "type_line": "Artifact Creature — Phyrexian Horror",
+   "oracle_text": "As this creature enters, choose a nonland card name.\nActivated abilities of sources with the chosen name can't be activated.",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [],
+   "power": "2",
+   "toughness": "1",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2020-08-07",
+     "comment": "Activated abilities are written in the form \"Cost: Effect.\" Some keywords are activated abilities (such as equip) and will have colons in their reminder texts. Static and triggered abilities of sources with the chosen name are unaffected.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-08-07",
+     "comment": "Phyrexian Revoker's ability affects sources with the chosen name no matter what zone they are in. For example, a cycling ability of a card with the chosen name can't be activated from hand.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "banned",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/d/5/d5ef9f3b-d6f8-4795-ba96-2f92b8792360.jpg?1783922390",
+   "scryfall_uri": "https://scryfall.com/card/clb/868/phyrexian-revoker?utm_source=api",
+   "fetched_at": 1793289183.254957
+  },
+  "Pithing Needle": {
+   "name": "Pithing Needle",
+   "layout": "normal",
+   "mana_cost": "{1}",
+   "mana_value": 1.0,
+   "type_line": "Artifact",
+   "oracle_text": "As this artifact enters, choose a card name.\nActivated abilities of sources with the chosen name can't be activated unless they're mana abilities.",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2012-10-01",
+     "comment": "Activated abilities include a colon and are written in the form \"[cost]: [effect].\" Triggered abilities and static abilities of the named card work normally.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2009-10-01",
+     "comment": "Once Pithing Needle has left the battlefield, activated abilities of sources with the chosen name can be activated again.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2005-06-01",
+     "comment": "You can name any card, even if that card doesn't normally have an activated ability. You can't name a token unless that token has the same name as a card.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2005-06-01",
+     "comment": "Pithing Needle affects cards regardless of what zone they're in. This includes cards in hand, cards in the graveyard, and exiled cards. For example, a player can't cycle Eternal Dragon or return an Eternal Dragon from their graveyard to hand if Pithing Needle naming Eternal Dragon is on the battlefield.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2005-06-01",
+     "comment": "If you name a card that has both a mana ability and another activated ability, the mana ability can be activated but the other ability can't be activated.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "banned",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/7/7/776899f8-e977-42b7-8b54-6f726a349e3c.jpg?1783921789",
+   "scryfall_uri": "https://scryfall.com/card/2x2/312/pithing-needle?utm_source=api",
+   "fetched_at": 1793289117.085175
+  },
   "Platinum Angel": {
    "name": "Platinum Angel",
    "layout": "normal",
@@ -2513,6 +4442,108 @@
    "image": "https://cards.scryfall.io/normal/front/c/a/ca7f4fd6-e268-4d15-bfbf-d9f0f95864fc.jpg?1783937281",
    "scryfall_uri": "https://scryfall.com/card/cn2/214/platinum-angel?utm_source=api",
    "fetched_at": 1793254047.215925
+  },
+  "Polluted Delta": {
+   "name": "Polluted Delta",
+   "layout": "normal",
+   "mana_cost": "",
+   "mana_value": 0.0,
+   "type_line": "Land",
+   "oracle_text": "{T}, Pay 1 life, Sacrifice this land: Search your library for an Island or Swamp card, put it onto the battlefield, then shuffle.",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "banned",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "banned",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/6/e/6e288374-2b71-4ace-b1d2-a19fee6cb4af.jpg?1783911240",
+   "scryfall_uri": "https://scryfall.com/card/mh3/224/polluted-delta?utm_source=api",
+   "fetched_at": 1793289185.9159691
+  },
+  "Rancor": {
+   "name": "Rancor",
+   "layout": "normal",
+   "mana_cost": "{G}",
+   "mana_value": 1.0,
+   "type_line": "Enchantment — Aura",
+   "oracle_text": "Enchant creature\nEnchanted creature gets +2/+0 and has trample.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand.",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "keywords": [
+    "Enchant"
+   ],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2018-03-16",
+     "comment": "If the creature this Aura would enchant is an illegal target by the time Rancor tries to resolve, the Aura spell doesn't resolve. It won't enter the battlefield, so it won't be put into a graveyard from the battlefield and its ability won't trigger.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/8/6/86d6b411-4a31-4bfc-8dd6-e19f553bb29b.jpg?1783921864",
+   "scryfall_uri": "https://scryfall.com/card/2x2/156/rancor?utm_source=api",
+   "fetched_at": 1793289183.7667992
   },
   "Rest in Peace": {
    "name": "Rest in Peace",
@@ -2635,6 +4666,162 @@
    "image": "https://cards.scryfall.io/normal/front/d/6/d67be074-cdd4-41d9-ac89-0a0456c4e4b2.jpg?1783921327",
    "scryfall_uri": "https://scryfall.com/card/dmu/107/sheoldred-the-apocalypse?utm_source=api",
    "fetched_at": 1793254048.11621
+  },
+  "Shock": {
+   "name": "Shock",
+   "layout": "normal",
+   "mana_cost": "{R}",
+   "mana_value": 1.0,
+   "type_line": "Instant",
+   "oracle_text": "Shock deals 2 damage to any target.",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [],
+   "legalities": {
+    "standard": "legal",
+    "future": "legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "legal",
+    "paupercommander": "legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/b/2/b23900fb-efe9-43ab-9f67-4545dd01fb9c.jpg?1783903007",
+   "scryfall_uri": "https://scryfall.com/card/msc/809/shock?utm_source=api",
+   "fetched_at": 1793289184.257389
+  },
+  "Snapcaster Mage": {
+   "name": "Snapcaster Mage",
+   "layout": "normal",
+   "mana_cost": "{1}{U}",
+   "mana_value": 2.0,
+   "type_line": "Creature — Human Wizard",
+   "oracle_text": "Flash\nWhen this creature enters, target instant or sorcery card in your graveyard gains flashback until end of turn. The flashback cost is equal to its mana cost. (You may cast that card from your graveyard for its flashback cost. Then exile it.)",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [
+    "Flash"
+   ],
+   "power": "2",
+   "toughness": "1",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2025-06-06",
+     "comment": "You must still follow any timing restrictions and permissions, including those based on the card's type. For instance, you can cast a sorcery using flashback only when you could normally cast a sorcery.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "\"Flashback [cost]\" means \"You may cast this card from your graveyard if the resulting spell is an instant or sorcery spell by paying [cost] rather than paying its mana cost\" and \"If the flashback cost was paid, exile this card instead of putting it anywhere else any time it would leave the stack.\"",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "A spell cast using flashback will always be exiled afterward, whether it resolves, is countered, or leaves the stack in some other way.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "If a card has multiple instances of flashback, you may choose any of its flashback costs to pay.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "To determine the total cost of a spell, start with the mana cost or alternative cost (such as a flashback cost) you're paying, add any cost increases, then apply any cost reductions. The mana value of the spell is determined only by its mana cost, no matter what the total cost to cast the spell was.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "If you cast an instant or sorcery with {X} in its mana cost this way, you still choose the value of X as part of casting the spell and pay that cost.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "You can cast a spell using flashback even if it was somehow put into your graveyard without having been cast.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "If a card with no mana cost gains flashback, it has no flashback cost. It can't be cast this way.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "If a split card gains flashback, you pay only the cost of the half you're casting.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "If a card with flashback is put into your graveyard during your turn, you can cast it if it's legal to do so before any other player can take any actions.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2025-06-06",
+     "comment": "If you cast a spell with flashback, you can't pay any alternative costs such as overload costs. You can pay additional costs such as kicker costs. If the spell has any mandatory additional costs, you must pay those to cast the spell with flashback.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/2/2/22b36ad5-bf4d-436a-9c3c-fa4acd0052fe.jpg?1783907976",
+   "scryfall_uri": "https://scryfall.com/card/inr/478/snapcaster-mage?utm_source=api",
+   "fetched_at": 1793289119.7649002
   },
   "Solemnity": {
    "name": "Solemnity",
@@ -2800,6 +4987,101 @@
    "scryfall_uri": "https://scryfall.com/card/mh2/32/solitude?utm_source=api",
    "fetched_at": 1793254048.987782
   },
+  "Spark Double": {
+   "name": "Spark Double",
+   "layout": "normal",
+   "mana_cost": "{3}{U}",
+   "mana_value": 4.0,
+   "type_line": "Creature — Illusion",
+   "oracle_text": "You may have this creature enter as a copy of a creature or planeswalker you control, except it enters with an additional +1/+1 counter on it if it's a creature, it enters with an additional loyalty counter on it if it's a planeswalker, and it isn't legendary.",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [],
+   "power": "0",
+   "toughness": "0",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2019-05-03",
+     "comment": "Spark Double copies exactly what was printed on the original permanent (unless that permanent is copying something else or is a token; see below). It doesn’t copy whether that permanent is tapped or untapped, whether it has any counters on it or any Auras and Equipment attached to it, or any non-copy effects that have changed its power, toughness, types, color, or so on.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-05-03",
+     "comment": "Spark Double isn’t legendary if it copies a legendary permanent, and this exception is copiable. If something else copies Spark Double later, that copy also won’t be legendary. If you control two or more permanents with the same name but only one is legendary, the “legend rule” doesn’t apply.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-05-03",
+     "comment": "If the copied permanent has {X} in its mana cost, X is considered to be 0.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-05-03",
+     "comment": "If the chosen permanent is copying something else (for example, if the chosen permanent is another Spark Double), then Spark Double enters the battlefield as whatever the chosen permanent copied.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-05-03",
+     "comment": "If the chosen permanent is a token, Spark Double copies the original characteristics of that token as stated by the effect that created the token. Spark Double doesn’t become a token in this case.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-05-03",
+     "comment": "Any enters-the-battlefield abilities of the copied permanent will trigger when Spark Double enters the battlefield. Any “as [this permanent] enters the battlefield” or “[this permanent] enters the battlefield with” abilities of the chosen permanent will also work.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-05-03",
+     "comment": "If it copies a planeswalker, Spark Double enters with the appropriate number of loyalty counters as printed on the card plus one. If it copies a creature, Spark Double enters with a +1/+1 counter on it, plus any counters that will be put on it from abilities it copied and other abilities of other objects.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-05-03",
+     "comment": "If the copied permanent is affected by a type-changing effect, Spark Double may enter the battlefield with different permanent types than the copied permanent currently has. Use the characteristics of Spark Double as it enters the battlefield, not of the copied permanent, to determine whether it enters with an additional counter on it. Notably, if Spark Double copies a Gideon planeswalker that’s a creature because its loyalty ability caused it to become a planeswalker creature, Spark Double enters as a noncreature planeswalker and doesn’t get a +1/+1 counter. On the other hand, if Spark Double copies Gideon Blackblade during your turn, Spark Double enters as a planeswalker creature and gets both kinds of counters.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2019-05-03",
+     "comment": "If Spark Double somehow enters the battlefield at the same time as another permanent, it can’t become a copy of that permanent. You may choose only a creature or planeswalker that’s already on the battlefield.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "not_legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/c/4/c41b9ba2-0006-4d8e-b600-efe81ff5e0cc.jpg?1783913330",
+   "scryfall_uri": "https://scryfall.com/card/rvr/62/spark-double?utm_source=api",
+   "fetched_at": 1793289121.494934
+  },
   "Stifle": {
    "name": "Stifle",
    "layout": "normal",
@@ -2864,6 +5146,126 @@
    "image": "https://cards.scryfall.io/normal/front/6/1/616d1b20-61c1-4d39-a9b5-ad9fd61699e4.jpg?1783939358",
    "scryfall_uri": "https://scryfall.com/card/cns/108/stifle?utm_source=api",
    "fetched_at": 1793254049.5070121
+  },
+  "Sundial of the Infinite": {
+   "name": "Sundial of the Infinite",
+   "layout": "normal",
+   "mana_cost": "{2}",
+   "mana_value": 2.0,
+   "type_line": "Artifact",
+   "oracle_text": "{1}, {T}: End the turn. Activate only during your turn. (Exile all spells and abilities from the stack. Discard down to your maximum hand size. Damage wears off, and \"this turn\" and \"until end of turn\" effects end.)",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2011-09-22",
+     "comment": "Ending the turn this way means the following things happen in order: 1) All spells and abilities on the stack are exiled. This includes spells and abilities that can't be countered. 2) All attacking and blocking creatures are removed from combat. 3) State-based actions are checked. No player gets priority, and no triggered abilities are put onto the stack. 4) The current phase and/or step ends. The game skips straight to the cleanup step. The cleanup step happens in its entirety.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2011-09-22",
+     "comment": "The earliest that you can activate Sundial of the Infinite's ability is during your upkeep step, after abilities that trigger \"at the beginning of your upkeep\" have been put onto the stack but before they resolve.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2011-09-22",
+     "comment": "If any triggered abilities do trigger during this process, they're put onto the stack during the cleanup step. If this happens, players will have a chance to cast spells and activate abilities, then there will be another cleanup step before the turn finally ends.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2011-09-22",
+     "comment": "Though spells and abilities that are exiled won't get a chance to resolve, they don't count as being \"countered.\"",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2011-09-22",
+     "comment": "If Sundial of the Infinite's ability is activated before the end step, any \"at the beginning of the end step\"-triggered abilities won't get the chance to trigger that turn because the end step is skipped. Those abilities will trigger at the beginning of the end step of the next turn. The same is true of abilities that trigger at the beginning of other phases or steps (except upkeep).",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/3/6/36d3da9c-cb7a-4cea-b6e6-6722bd16c73c.jpg?1783941047",
+   "scryfall_uri": "https://scryfall.com/card/m12/218/sundial-of-the-infinite?utm_source=api",
+   "fetched_at": 1793289113.0066051
+  },
+  "Suture Priest": {
+   "name": "Suture Priest",
+   "layout": "normal",
+   "mana_cost": "{1}{W}",
+   "mana_value": 2.0,
+   "type_line": "Creature — Phyrexian Cleric",
+   "oracle_text": "Whenever another creature you control enters, you may gain 1 life.\nWhenever a creature an opponent controls enters, you may have that player lose 1 life.",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [],
+   "power": "1",
+   "toughness": "1",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "not_legal",
+    "timeless": "not_legal",
+    "gladiator": "not_legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "not_legal",
+    "competitivebrawl": "not_legal",
+    "alchemy": "not_legal",
+    "paupercommander": "legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/4/3/430b96aa-7bb0-4d2b-b265-9c4987db28a2.jpg?1783917176",
+   "scryfall_uri": "https://scryfall.com/card/moc/210/suture-priest?utm_source=api",
+   "fetched_at": 1793289113.882136
   },
   "Swords to Plowshares": {
    "name": "Swords to Plowshares",
@@ -3057,6 +5459,78 @@
    "scryfall_uri": "https://scryfall.com/card/rvr/232/teferi-time-raveler?utm_source=api",
    "fetched_at": 1793254111.082794
   },
+  "Thalia, Guardian of Thraben": {
+   "name": "Thalia, Guardian of Thraben",
+   "layout": "normal",
+   "mana_cost": "{1}{W}",
+   "mana_value": 2.0,
+   "type_line": "Legendary Creature — Human Soldier",
+   "oracle_text": "First strike\nNoncreature spells cost {1} more to cast.",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "First strike"
+   ],
+   "power": "2",
+   "toughness": "1",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2021-11-19",
+     "comment": "Thalia's ability affects each spell that's not a creature spell, including your own.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-11-19",
+     "comment": "To determine the total cost of a spell, start with the mana cost or alternative cost you're paying, add any cost increases, then apply any cost reductions. The mana value of the spell remains unchanged, no matter what the total cost to cast it was.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2018-03-16",
+     "comment": "Thalia's ability affects each spell that's not a creature spell, including your own.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2018-03-16",
+     "comment": "To determine the total cost of a spell, start with the mana cost or alternative cost you're paying, add any cost increases, then apply any cost reductions. The mana value of the spell remains unchanged, no matter what the total cost to cast it was.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/c/9/c9f8b8fb-1cd8-450e-a1fe-892e7a323479.jpg?1783924909",
+   "scryfall_uri": "https://scryfall.com/card/vow/38/thalia-guardian-of-thraben?utm_source=api",
+   "fetched_at": 1793289119.1517289
+  },
   "Thassa's Oracle": {
    "name": "Thassa's Oracle",
    "layout": "normal",
@@ -3192,6 +5666,106 @@
    "scryfall_uri": "https://scryfall.com/card/2xm/109/thoughtseize?utm_source=api",
    "fetched_at": 1793254112.026738
   },
+  "Thrasios, Triton Hero": {
+   "name": "Thrasios, Triton Hero",
+   "layout": "normal",
+   "mana_cost": "{G}{U}",
+   "mana_value": 2.0,
+   "type_line": "Legendary Creature — Merfolk Wizard",
+   "oracle_text": "{4}: Scry 1, then reveal the top card of your library. If it's a land card, put it onto the battlefield tapped. Otherwise, draw a card.\nPartner (You can have two commanders if both have partner.)",
+   "colors": [
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "U"
+   ],
+   "keywords": [
+    "Partner",
+    "Scry"
+   ],
+   "power": "1",
+   "toughness": "3",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2020-11-10",
+     "comment": "You can choose two commanders with partner that are the same color or colors. In Commander Draft, you can even choose two of the same commander with partner if you drafted them. If you do this, make sure you keep the number of times you've cast each from the command zone clear for \"commander tax\" purposes.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "The nonland card you reveal will be the card you draw.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "If your Commander deck has two commanders, you can only include cards whose own color identities are also found in your commanders' combined color identities. If Falthis and Kediss are your commanders, your deck may contain cards with black and/or red in their color identity, but not cards with green, white, or blue.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "Both commanders start in the command zone, and the remaining 98 cards (or 58 cards in a Commander Draft game) of your deck are shuffled to become your library.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "To have two commanders, both must have the partner ability as the game begins. Losing the ability during the game doesn't cause either to cease to be your commander.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "Once the game begins, your two commanders are tracked separately. If you cast one, you won't have to pay an additional {2} the first time you cast the other. A player loses the game after having been dealt 21 damage from any one of them, not from both of them combined.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "If something refers to your commander while you have two commanders, it refers to one of them of your choice. If you are instructed to perform an action on your commander (e.g. put it from the command zone into your hand due to Command Beacon), you choose one of your commanders at the time the effect happens.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "An effect that checks whether you control your commander is satisfied if you control one or both of your two commanders.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2016-11-08",
+     "comment": "No player may take another action while you're resolving the activated ability.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "not_legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/2/1/21e27b91-c7f1-4709-aa0d-8b5d81b22a0a.jpg?1783937081",
+   "scryfall_uri": "https://scryfall.com/card/c16/46/thrasios-triton-hero?utm_source=api",
+   "fetched_at": 1793289189.009396
+  },
   "Torpor Orb": {
    "name": "Torpor Orb",
    "layout": "normal",
@@ -3272,6 +5846,62 @@
    "image": "https://cards.scryfall.io/normal/front/d/b/dbf02a38-d10d-463e-ab99-e7fd848a1bd3.jpg?1784634333",
    "scryfall_uri": "https://scryfall.com/card/big/27/torpor-orb?utm_source=api",
    "fetched_at": 1793254112.280233
+  },
+  "Trinisphere": {
+   "name": "Trinisphere",
+   "layout": "normal",
+   "mana_cost": "{3}",
+   "mana_value": 3.0,
+   "type_line": "Artifact",
+   "oracle_text": "As long as this artifact is untapped, each spell that would cost less than three mana to cast costs three mana to cast. (Additional mana in the cost may be paid with any color of mana or colorless mana. For example, a spell that would cost {1}{B} to cast costs {2}{B} to cast instead.)",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2020-08-07",
+     "comment": "To determine the total cost of a spell, start with the mana cost or alternative cost you're paying, add any cost increases, then apply any cost reductions. Finally, apply Trinisphere's effect if the mana component of the spell's cost is less than three mana. The mana value of the spell remains unchanged, no matter what the total cost to cast it was.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-08-07",
+     "comment": "If Trinisphere leaves the battlefield or becomes tapped or untapped as a cost to cast a spell, this cost is paid after you've locked in the total cost.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "not_legal",
+    "timeless": "not_legal",
+    "gladiator": "not_legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "restricted",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "not_legal",
+    "competitivebrawl": "not_legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/3/1/316caa4e-a53a-460b-978c-5f0fba7bc549.jpg?1783930090",
+   "scryfall_uri": "https://scryfall.com/card/2xm/303/trinisphere?utm_source=api",
+   "fetched_at": 1793289118.056565
   },
   "Turn to Frog": {
    "name": "Turn to Frog",
@@ -3438,6 +6068,111 @@
    "scryfall_uri": "https://scryfall.com/card/m10/78/twincast?utm_source=api",
    "fetched_at": 1793254113.464629
   },
+  "Tymna the Weaver": {
+   "name": "Tymna the Weaver",
+   "layout": "normal",
+   "mana_cost": "{1}{W}{B}",
+   "mana_value": 3.0,
+   "type_line": "Legendary Creature — Human Cleric",
+   "oracle_text": "Lifelink\nAt the beginning of each of your postcombat main phases, you may pay X life, where X is the number of opponents that were dealt combat damage this turn. If you do, draw X cards.\nPartner (You can have two commanders if both have partner.)",
+   "colors": [
+    "B",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "W"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Partner"
+   ],
+   "power": "2",
+   "toughness": "2",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2020-11-10",
+     "comment": "You must pay exactly X life or none. You can't pay less life to draw fewer cards.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "If a player was dealt combat damage and subsequently lost the game, Tymna's triggered ability counts that player to determine the value of X.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "If an effect creates an additional combat phase in a turn, it may also create an additional main phase after that combat phase. Tymna's ability triggers at the beginning of each of these postcombat main phases.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "If your Commander deck has two commanders, you can only include cards whose own color identities are also found in your commanders' combined color identities. If Falthis and Kediss are your commanders, your deck may contain cards with black and/or red in their color identity, but not cards with green, white, or blue.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "Both commanders start in the command zone, and the remaining 98 cards (or 58 cards in a Commander Draft game) of your deck are shuffled to become your library.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "To have two commanders, both must have the partner ability as the game begins. Losing the ability during the game doesn't cause either to cease to be your commander.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "Once the game begins, your two commanders are tracked separately. If you cast one, you won't have to pay an additional {2} the first time you cast the other. A player loses the game after having been dealt 21 damage from any one of them, not from both of them combined.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "If something refers to your commander while you have two commanders, it refers to one of them of your choice. If you are instructed to perform an action on your commander (e.g. put it from the command zone into your hand due to Command Beacon), you choose one of your commanders at the time the effect happens.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "An effect that checks whether you control your commander is satisfied if you control one or both of your two commanders.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2020-11-10",
+     "comment": "You can choose two commanders with partner that are the same color or colors. In Commander Draft, you can even choose two of the same commander with partner if you drafted them. If you do this, make sure you keep the number of times you've cast each from the command zone clear for \"commander tax\" purposes.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "not_legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/b/c/bc7cbe9b-324e-42b8-94e2-36e91cb32163.jpg?1783937081",
+   "scryfall_uri": "https://scryfall.com/card/c16/48/tymna-the-weaver?utm_source=api",
+   "fetched_at": 1793289189.399582
+  },
   "Urborg, Tomb of Yawgmoth": {
    "name": "Urborg, Tomb of Yawgmoth",
    "layout": "normal",
@@ -3504,6 +6239,238 @@
    "scryfall_uri": "https://scryfall.com/card/tsr/287/urborg-tomb-of-yawgmoth?utm_source=api",
    "fetched_at": 1793254113.854443
   },
+  "Urza's Saga": {
+   "name": "Urza's Saga",
+   "layout": "saga",
+   "mana_cost": "",
+   "mana_value": 0.0,
+   "type_line": "Enchantment Land — Urza's Saga",
+   "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — This Saga gains \"{T}: Add {C}.\"\nII — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"\nIII — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle.",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2021-06-18",
+     "comment": "Urza's Saga is a land, so it can only be played as a land. It cannot be cast as a spell.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "Urza's Saga gains an ability from its first and second chapters. It keeps those abilities for as long as it's on the battlefield.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "While resolving the chapter III ability, you can find only a card with actual mana cost {0} or {1}, not mana value 0 or 1. For example, you couldn't find a card with mana cost {U} or one with mana cost {X}.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "Even though Urza's Saga is a land, it is also still a Saga, and it will be sacrificed after its last chapter ability resolves.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "Although Urza's Saga has the Urza's land type, it doesn't interact with Urza's Tower, Urza's Mine, or Urza's Power Plant.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "not_legal",
+    "timeless": "not_legal",
+    "gladiator": "not_legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "restricted",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "not_legal",
+    "competitivebrawl": "not_legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/c/1/c1e0f201-42cb-46a1-901a-65bb4fc18f6c.jpg?1783926791",
+   "scryfall_uri": "https://scryfall.com/card/mh2/259/urzas-saga?utm_source=api",
+   "fetched_at": 1793289110.95873
+  },
+  "Vampire Hexmage": {
+   "name": "Vampire Hexmage",
+   "layout": "normal",
+   "mana_cost": "{B}{B}",
+   "mana_value": 2.0,
+   "type_line": "Creature — Vampire Shaman",
+   "oracle_text": "First strike\nSacrifice this creature: Remove all counters from target permanent.",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "keywords": [
+    "First strike"
+   ],
+   "power": "2",
+   "toughness": "1",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2021-03-19",
+     "comment": "Vampire Hexmage's ability can't target a permanent card in a zone other than the battlefield, such as a suspended card.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-03-19",
+     "comment": "Any permanent can be targeted by the second ability, not just one with counters on it.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/9/7/97ec2e55-fa60-4ee1-b9c0-e6b84939697b.jpg?1783930170",
+   "scryfall_uri": "https://scryfall.com/card/2xm/112/vampire-hexmage?utm_source=api",
+   "fetched_at": 1793289116.798238
+  },
+  "Violent Outburst": {
+   "name": "Violent Outburst",
+   "layout": "normal",
+   "mana_cost": "{1}{R}{G}",
+   "mana_value": 3.0,
+   "type_line": "Instant",
+   "oracle_text": "Cascade (When you cast this spell, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)\nCreatures you control get +1/+0 until end of turn.",
+   "colors": [
+    "G",
+    "R"
+   ],
+   "color_identity": [
+    "G",
+    "R"
+   ],
+   "keywords": [
+    "Cascade"
+   ],
+   "power": null,
+   "toughness": null,
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2021-06-18",
+     "comment": "A spell's mana value is determined only by its mana cost. Ignore any alternative costs, additional costs, cost increases, or cost reductions.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "Cascade triggers when you cast the spell, meaning that it resolves before that spell. If you end up casting the exiled card, it will go on the stack above the spell with cascade.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "When the cascade ability resolves, you must exile cards. The only optional part of the ability is whether or not you cast the last card exiled.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "If a spell with cascade is countered, the cascade ability will still resolve normally.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "You exile the cards face up. All players will be able to see them.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "If you cast a card \"without paying its mana cost,\" you can't choose to cast it for any alternative costs. You can, however, pay additional costs. If the card has any mandatory additional costs, you must pay those to cast the card.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "If the card has {X} in its mana cost, you must choose 0 as the value of X when casting it without paying its mana cost.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "Due to a 2021 rules change to cascade, not only do you stop exiling cards if you exile a nonland card with lesser mana value than the spell with cascade, but the resulting spell you cast must also have lesser mana value. Previously, in cases where a card's mana value differed from the resulting spell, such as with some modal double-faced cards or cards with an Adventure, you could cast a spell with a higher mana value than the exiled card.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2021-06-18",
+     "comment": "The mana value of a split card is determined by the combined mana cost of its two halves. If cascade allows you to cast a split card, you may cast either half but not both halves.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/1/b/1b58856a-f88e-4625-8636-62b5c717b956.jpg?1783942428",
+   "scryfall_uri": "https://scryfall.com/card/arb/63/violent-outburst?utm_source=api",
+   "fetched_at": 1793289188.27357
+  },
   "Walking Ballista": {
    "name": "Walking Ballista",
    "layout": "normal",
@@ -3560,6 +6527,69 @@
    "scryfall_uri": "https://scryfall.com/card/2xm/306/walking-ballista?utm_source=api",
    "fetched_at": 1793254114.3692229
   },
+  "Worldgorger Dragon": {
+   "name": "Worldgorger Dragon",
+   "layout": "normal",
+   "mana_cost": "{3}{R}{R}{R}",
+   "mana_value": 6.0,
+   "type_line": "Creature — Nightmare Dragon",
+   "oracle_text": "Flying, trample\nWhen this creature enters, exile all other permanents you control.\nWhen this creature leaves the battlefield, return the exiled cards to the battlefield under their owners' control.",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "keywords": [
+    "Flying",
+    "Trample"
+   ],
+   "power": "7",
+   "toughness": "7",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2022-12-08",
+     "comment": "If Worldgorger Dragon leaves the battlefield before its enters-the-battlefield ability resolves, the \"leaves-the-battlefield\" ability will trigger and resolve first. It won't return anything. Then the enters-the-battlefield ability will exile all other permanents you control indefinitely.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2022-12-08",
+     "comment": "If an Aura is exiled with Worldgorger Dragon and then returns to the battlefield, the player who controls the Aura as it enters the battlefield chooses what it will enchant. An Aura put onto the battlefield this way doesn't target anything (so it could be attached to an opponent's permanent with hexproof, for example), but the Aura's enchant ability restricts what it can be attached to. If the Aura can't legally be attached to anything, it stays exiled. It can't enter the battlefield enchanting a permanent that enters the battlefield at the same time.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "not_legal",
+    "timeless": "not_legal",
+    "gladiator": "not_legal",
+    "pioneer": "not_legal",
+    "modern": "not_legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "not_legal",
+    "competitivebrawl": "not_legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "banned",
+    "predh": "legal",
+    "tlr": "not_legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/3/3/33dde6e0-d0a7-4432-a3f4-b48234f4e055.jpg?1783918449",
+   "scryfall_uri": "https://scryfall.com/card/dmr/148/worldgorger-dragon?utm_source=api",
+   "fetched_at": 1793289120.466509
+  },
   "Wrath of God": {
    "name": "Wrath of God",
    "layout": "normal",
@@ -3608,6 +6638,65 @@
    "image": "https://cards.scryfall.io/normal/front/5/3/537d2b05-3f52-45d6-8fe3-26282085d0c6.jpg?1783915706",
    "scryfall_uri": "https://scryfall.com/card/cmm/70/wrath-of-god?utm_source=api",
    "fetched_at": 1793254114.6057222
+  },
+  "Wurmcoil Engine": {
+   "name": "Wurmcoil Engine",
+   "layout": "normal",
+   "mana_cost": "{6}",
+   "mana_value": 6.0,
+   "type_line": "Artifact Creature — Phyrexian Wurm",
+   "oracle_text": "Deathtouch, lifelink\nWhen this creature dies, create a 3/3 colorless Phyrexian Wurm artifact creature token with deathtouch and a 3/3 colorless Phyrexian Wurm artifact creature token with lifelink.",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [
+    "Lifelink",
+    "Deathtouch"
+   ],
+   "power": "6",
+   "toughness": "6",
+   "loyalty": null,
+   "defense": null,
+   "faces": [],
+   "rulings": [
+    {
+     "published_at": "2011-01-01",
+     "comment": "The two creature tokens enter at the same time.",
+     "source": "wotc"
+    },
+    {
+     "published_at": "2011-01-01",
+     "comment": "It must be clear to all players which token has deathtouch and which token has lifelink.",
+     "source": "wotc"
+    }
+   ],
+   "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "legal",
+    "tlr": "not_legal"
+   },
+   "image": "https://cards.scryfall.io/normal/front/5/d/5d275f04-cc60-4e3f-95cc-3d02bc916b82.jpg?1783930088",
+   "scryfall_uri": "https://scryfall.com/card/2xm/308/wurmcoil-engine?utm_source=api",
+   "fetched_at": 1793289191.345284
   },
   "Zealous Conscripts": {
    "name": "Zealous Conscripts",
@@ -3720,6 +6809,46 @@
   "urborg, tomb of yawgmoth": "Urborg, Tomb of Yawgmoth",
   "walking ballista": "Walking Ballista",
   "wrath of god": "Wrath of God",
-  "zealous conscripts": "Zealous Conscripts"
+  "zealous conscripts": "Zealous Conscripts",
+  "urza's saga": "Urza's Saga",
+  "oblivion ring": "Oblivion Ring",
+  "ball lightning": "Ball Lightning",
+  "mayhem devil": "Mayhem Devil",
+  "sundial of the infinite": "Sundial of the Infinite",
+  "suture priest": "Suture Priest",
+  "mycosynth lattice": "Mycosynth Lattice",
+  "march of the machines": "March of the Machines",
+  "darksteel mutation": "Darksteel Mutation",
+  "dark depths": "Dark Depths",
+  "vampire hexmage": "Vampire Hexmage",
+  "pithing needle": "Pithing Needle",
+  "aether vial": "Aether Vial",
+  "trinisphere": "Trinisphere",
+  "force of will": "Force of Will",
+  "thalia, guardian of thraben": "Thalia, Guardian of Thraben",
+  "snapcaster mage": "Snapcaster Mage",
+  "mindslaver": "Mindslaver",
+  "worldgorger dragon": "Worldgorger Dragon",
+  "animate dead": "Animate Dead",
+  "spark double": "Spark Double",
+  "elesh norn, grand cenobite": "Elesh Norn, Grand Cenobite",
+  "leyline of the void": "Leyline of the Void",
+  "notion thief": "Notion Thief",
+  "hushbringer": "Hushbringer",
+  "phyrexian revoker": "Phyrexian Revoker",
+  "rancor": "Rancor",
+  "shock": "Shock",
+  "delver of secrets": "Delver of Secrets // Insectile Aberration",
+  "brazen borrower": "Brazen Borrower // Petty Theft",
+  "polluted delta": "Polluted Delta",
+  "deathrite shaman": "Deathrite Shaman",
+  "bloodbraid elf": "Bloodbraid Elf",
+  "living end": "Living End",
+  "violent outburst": "Violent Outburst",
+  "thrasios, triton hero": "Thrasios, Triton Hero",
+  "tymna the weaver": "Tymna the Weaver",
+  "dismember": "Dismember",
+  "wurmcoil engine": "Wurmcoil Engine",
+  "esika, god of the tree": "Esika, God of the Tree // The Prismatic Bridge"
  }
 }

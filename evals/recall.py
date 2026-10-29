@@ -78,9 +78,9 @@ async def main(opts: dict) -> None:
     allow_plan = opts.get("plan", "0") == "1"
     tag = opts.get("tag", f"recall-{split}-{time.strftime('%H%M%S')}")
 
-    items = [json.loads(l) for l in QUESTIONS.read_text().splitlines() if l.strip()]
-    if split != "all":
-        items = [i for i in items if i["split"] == split]
+    from evals.dataset import load
+
+    items = load(split, final=opts.get("final") == "1")
     if "cats" in opts:
         cats = set(opts["cats"].split("/"))
         items = [i for i in items if i["category"] in cats]
