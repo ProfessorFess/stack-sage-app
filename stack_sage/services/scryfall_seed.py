@@ -9,6 +9,7 @@ Usage:
     make seed-cards
 """
 import asyncio
+import gzip
 import json
 import sys
 from datetime import datetime, timezone
@@ -63,24 +64,36 @@ def _parse_card(data: dict) -> dict:
     }
 
 
+def _parse_bulk(body: bytes, url: str) -> list[dict]:
+    """Bulk files are a JSON array (.json) or JSON Lines (.jsonl), optionally gzipped."""
+    if body[:2] == b"\x1f\x8b":  # gzip magic number
+        body = gzip.decompress(body)
+    text = body.decode("utf-8")
+    if url.split("?")[0].endswith((".jsonl", ".jsonl.gz")) or not text.lstrip().startswith("["):
+        return [json.loads(line) for line in text.splitlines() if line.strip()]
+    return json.loads(text)
+
+
 async def seed() -> None:
     configure_logging()
     settings = get_settings()
     factory = get_session_factory()
 
     logger.info("seed: fetching bulk data index from Scryfall")
-    async with httpx.AsyncClient(timeout=30, headers=SCRYFALL_HEADERS) as client:
+    async with httpx.AsyncClient(timeout=30, headers=SCRYFALL_HEADERS, follow_redirects=True) as client:
         index_resp = await client.get(settings.SCRYFALL_BULK_DATA_URL)
         index_resp.raise_for_status()
         index = index_resp.json()
-        download_url = index.get("download_uri")
+        # Scryfall replaced the JSON-array `download_uri` with a gzipped JSON Lines
+        # `jsonl_download_uri` (seen Oct 2026). Accept either.
+        download_url = index.get("download_uri") or index.get("jsonl_download_uri")
         if not download_url:
             raise RuntimeError(f"Scryfall didn't return a bulk-data download link: {index}")
 
         logger.info("seed: downloading bulk data", url=download_url)
-        bulk_resp = await client.get(download_url, timeout=120)
+        bulk_resp = await client.get(download_url, timeout=300)
         bulk_resp.raise_for_status()
-        cards_raw: list[dict] = bulk_resp.json()
+        cards_raw = _parse_bulk(bulk_resp.content, download_url)
 
     total = len(cards_raw)
     logger.info("seed: downloaded cards", total=total)
