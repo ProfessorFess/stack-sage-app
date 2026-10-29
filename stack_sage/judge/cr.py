@@ -252,6 +252,53 @@ class ComprehensiveRules:
                 return num
         return None
 
+    # ── terms mentioned in free text ─────────────────────────────────────
+    _GENERIC = set(
+        """card player game turn spell ability creature permanent land damage life mana color colorless target
+        object cost effect owner controller opponent token counter library hand graveyard battlefield stack exile
+        zone draw attack block play cast source text name type value power toughness copy choose deck lose win
+        artifact enchantment instant sorcery planeswalker battle tribal kindred legendary basic snow world""".split()
+    )
+    _COMMON_ACTIONS = set("destroy exile sacrifice tap untap reveal discard counter create attach double triple".split())
+
+    def _term_index(self):
+        if getattr(self, "_terms", None) is None:
+            terms: dict[str, tuple[str, str]] = {}  # lowercase phrase -> (kind, value)
+            for title, num in self._keyword_index.items():
+                if num.startswith("701.") and title in self._COMMON_ACTIONS:
+                    continue
+                terms[title] = ("keyword", num)
+            for g in self.glossary:
+                key = re.sub(r"\s*\(.*?\)", "", g).strip().lower()
+                if not key or key in self._GENERIC or len(key) < 4:
+                    continue
+                terms.setdefault(key, ("glossary", g))
+                if key.endswith("s") and not key.endswith("ss") and len(key) >= 4:
+                    terms.setdefault(key[:-1], ("glossary", g))  # "dies" also matches "die"
+            phrases = sorted(terms, key=len, reverse=True)
+            pattern = r"\b(" + "|".join(re.escape(p) for p in phrases) + r")(?:s|es|ed|ing|d)?\b"
+            self._terms = (terms, re.compile(pattern, re.I))
+        return self._terms
+
+    def find_terms(self, text: str) -> tuple[list[str], list[str]]:
+        """Keyword rules ('702.19') and glossary terms named in free text."""
+        terms, rx = self._term_index()
+        kw, gl = [], []
+        for m in rx.finditer(text.replace("’", "'")):
+            kind, value = terms[m.group(1).lower()]
+            (kw if kind == "keyword" else gl).append(value)
+        return list(dict.fromkeys(kw)), list(dict.fromkeys(gl))
+
+    def glossary_rules(self, term: str) -> list[str]:
+        """Specific rules a glossary entry points to ('See rule 700.4')."""
+        out = []
+        for a, _b in _XREF.findall(self.glossary.get(term, "")):
+            if "." in a and self.exists(a):
+                out.append(a)
+            elif a in self.sections:  # "See rule 606" -> that section's first few rules
+                out += [r for r in self.section_rules(a) if re.fullmatch(r"\d{3}\.\d+", r)][:4]
+        return out
+
     def keyword_titles(self) -> dict[str, str]:
         return dict(self._keyword_index)
 

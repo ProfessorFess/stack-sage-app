@@ -88,9 +88,12 @@ async def test_answer_end_to_end(cr, cards):
     assert stages == ["reading", "gathering", "ruling"]
 
     # The reasoning call saw the Oracle text and the governing rules
+    system = client.requests[1]["messages"][0]["content"]
     context = client.requests[1]["messages"][-1]["content"]
     assert "Nonbasic lands are Mountains." in context
-    assert "305.7" in context and "613.8a" in context
+    assert "305.7" in context
+    assert "CORE RULES" in system and "613.8a" in system  # core block lives in the fixed prefix
+    assert "613.8a " not in context  # and isn't repeated per question
     assert client.requests[1]["max_completion_tokens"] > 0
 
 

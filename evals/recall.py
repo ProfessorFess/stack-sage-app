@@ -121,7 +121,7 @@ async def main(opts: dict) -> None:
         if i["id"] in skipped:
             continue
         _, rule_ids, trace = await judge.gather(i["question"], bucket[i["question"]])
-        got = set(rule_ids)
+        got = set(rule_ids) | set(judge.core_ids)
         hits = [r for r in i["refs"] if covered(r, got)]
         rows.append(
             {

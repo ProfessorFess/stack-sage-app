@@ -181,6 +181,21 @@ JUDGE_SCHEMA = {
     },
 }
 
+# Rules that decide a large share of questions. They're always in the judge's context, as a
+# fixed block after the instructions (identical across requests, so it is prompt-cached).
+CORE_RULES = [
+    "101.1", "101.2", "101.4",            # golden rules: card beats rules, can't beats can, APNAP
+    "113.7a",                              # an ability on the stack is independent of its source
+    "117.3b", "117.3c", "117.4",           # priority after resolving / casting; resolution needs all to pass
+    "400.7",                               # an object that changes zones becomes a new object
+    "603.2", "603.3b", "603.4", "603.6a", "603.10a",  # triggers, APNAP order, intervening if, ETB, look-back
+    "608.2b", "608.2h",                    # illegal targets on resolution; last known information
+    "613.1", "613.4", "613.6", "613.7", "613.8a",  # layers, P/T sublayers, effects across layers, timestamps, dependency
+    "614.6", "616.1",                      # "instead" means the event never happened; ordering replacements
+    "700.4",                               # "dies"
+    "704.3",                               # SBAs are checked before anyone gets priority
+]
+
 # Core rules areas whose anchor rules should always be in context when the concept comes up.
 CONCEPT_RULES: dict[str, list[str]] = {
     "layers": ["613.1", "613.4", "613.7"],
@@ -240,6 +255,56 @@ CONCEPT_RULES: dict[str, list[str]] = {
 }
 
 
+_TEXT_RULES: list[tuple[re.Pattern, list[str]]] = [
+    (re.compile(r"face[- ]down|\bmorph|\bdisguise|\bmanifest"), ["708.2", "116.2b"]),
+    (re.compile(r"enters? (the battlefield )?tapped|enters? with "), ["614.1c", "614.12"]),
+    (re.compile(r"(onto the battlefield|enters?)( tapped and)? attacking|tapped and attacking"), ["508.4", "508.3a"]),
+    (re.compile(r"\bloyalty\b"), ["606.3", "606.4"]),
+    (re.compile(r"\b(are|is an?|becomes? an?) (plains|island|swamp|mountain|forest)s?\b"), ["305.7"]),
+    (re.compile(r"counter target[^.]*abilit"), ["605.1a", "605.3b"]),
+    (re.compile(r"without paying"), ["107.3b", "118.9"]),
+    (re.compile(r"enters? as a copy|enter as a copy"), ["707.5", "614.1c"]),
+    (re.compile(r"\bcop(y|ies)\b"), ["707.2", "707.10"]),
+]
+
+
+def _text_rules(text: str) -> list[str]:
+    """Rules implied by phrases in a question or a card's rules text."""
+    low = (text or "").lower()
+    out: list[str] = []
+    for rx, rules in _TEXT_RULES:
+        if rx.search(low):
+            out += rules
+    return out
+
+
+def _card_rules(card: CardInfo) -> list[str]:
+    """Rules implied by a card's own characteristics (layout, types, cost, rules text)."""
+    out: list[str] = []
+    layout = (card.layout or "").lower()
+    types = (card.type_line or "").lower()
+    cost = card.mana_cost or ""
+    if layout == "adventure":
+        out += ["715.3", "715.4"]
+    if layout in ("split", "aftermath"):
+        out += ["709.3", "709.4"]
+    if layout in ("transform", "modal_dfc", "meld", "flip"):
+        out += ["712.8"]
+    if "saga" in types:
+        out += ["714.2d", "714.4"]
+    if "{x}" in cost.lower():
+        out += ["107.3a", "107.3b", "202.3e"]
+    if "planeswalker" in types:
+        out += ["606.3", "606.4"]
+    if "aura" in types:
+        out += ["303.4", "704.5m"]
+    if "equipment" in types:
+        out += ["301.5"]
+    if "vehicle" in types:
+        out += ["301.7"]
+    return out + _text_rules(card.oracle_text or "")
+
+
 def _stems(s: str) -> set[str]:
     return {w[:5] for w in re.findall(r"[a-z]+", s.lower()) if len(w) > 3}
 
@@ -279,6 +344,19 @@ class Judge:
         self.planner_model = planner_model
         self.use_embeddings = use_embeddings
         self.reasoning_effort = reasoning_effort
+        self.core_ids = self._core_ids()
+        self.core_block = "\n".join(self.cr.format(r) for r in self.core_ids)
+
+    def _core_ids(self) -> list[str]:
+        ids: list[str] = []
+        for r in CORE_RULES:
+            if not self.cr.exists(r):
+                continue
+            ids.append(r)
+            # include lettered subrules of the layer and P/T lists so the whole list is there
+            if r in ("613.1", "613.4"):
+                ids += self.cr.children(r)
+        return list(dict.fromkeys(ids))
 
     @classmethod
     async def shared(cls, model: str | None = None, effort: str | None = None) -> "Judge":
@@ -356,8 +434,12 @@ class Judge:
         picked: list[str] = []  # ordered rule ids / glossary ids
         why: dict[str, str] = {}
 
+        core = set(self.core_ids)
+
         def add(rid: str, reason: str) -> None:
             rid = rid if rid.startswith("glossary:") else cr.normalize(rid)
+            if rid in core:  # already in the fixed core block
+                return
             if rid.startswith("glossary:") or cr.exists(rid):
                 if rid not in why:
                     picked.append(rid)
@@ -376,6 +458,35 @@ class Judge:
             num = cr.keyword_rule(k)
             if num:
                 add_block(num, f"keyword: {k}", limit=30)
+
+        # keywords and defined terms named in the question itself (doesn't depend on the planner)
+        text_kw, text_gloss = cr.find_terms(question)
+        for num in text_kw:
+            add_block(num, "named in question", limit=30)
+        for term in text_gloss[:10]:
+            add(f"glossary:{term}", "named in question")
+            for num in cr.glossary_rules(term)[:2]:
+                add_block(num, f"glossary {term}", limit=6)
+        for num in _text_rules(question):
+            add_block(num, "phrase in question", limit=8)
+
+        # rules implied by the cards themselves, and terms used in their rules text
+        for c in cards:
+            for num in _card_rules(c):
+                add_block(num, f"card {c.name}", limit=12)
+            ckw, cgl = cr.find_terms(c.oracle_text or "")
+            for num in ckw:
+                add_block(num, f"in {c.name}'s text", limit=20)
+            for term in cgl[:6]:
+                for num in cr.glossary_rules(term)[:1]:
+                    add(num, f"glossary {term} ({c.name})")
+
+        # one hop: defined terms used inside the keyword rules we pulled in ("unblocked" in ninjutsu)
+        for num in [r for r in picked if re.fullmatch(r"70[12]\.\d+[a-z]", r)][:40]:
+            _, hop = cr.find_terms(cr.rules[num].text)
+            for term in hop[:3]:
+                for ref in cr.glossary_rules(term)[:1]:
+                    add(ref, f"term {term} in {num}")
 
         # anchor rules for the core concepts involved
         for term in plan.get("concepts", []):
@@ -449,7 +560,9 @@ class Judge:
         return "\n".join(parts)
 
     async def reason(self, question: str, history: list[dict], context: str, effort: str) -> dict:
-        messages = [{"role": "system", "content": JUDGE_SYSTEM.format(cr_date=self.cr.effective_date)}]
+        system = JUDGE_SYSTEM.format(cr_date=self.cr.effective_date)
+        system += "\n\nCORE RULES (always apply; part of the COMPREHENSIVE RULES excerpts)\n" + self.core_block
+        messages = [{"role": "system", "content": system}]
         for m in history[-6:]:
             messages.append({"role": m["role"], "content": m["content"]})
         messages.append({"role": "user", "content": f"{context}\n\nQUESTION\n{question}"})
