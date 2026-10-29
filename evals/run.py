@@ -103,13 +103,23 @@ async def run_judge(question: str, model: str | None = None, **_) -> BotAnswer:
 
 
 SYSTEMS = {"baseline": run_baseline, "judge": run_judge}
+_STORED: dict[str, dict] = {}
+
+
+async def run_stored(question: str, **_) -> BotAnswer:
+    """Replay a saved answer (system=regrade,from=<tag>) so grading changes can be applied to old runs."""
+    a = _STORED[question]
+    return BotAnswer(**{k: a[k] for k in ("ruling", "explanation", "citations", "needs_clarification", "trace")})
+
+
+SYSTEMS["regrade"] = run_stored
 
 
 # ── grading ───────────────────────────────────────────────────────────────────
 GRADER_SYSTEM = """You grade answers from a Magic: The Gathering rules judge bot against a gold ruling written by an expert.
 
 Mark the answer CORRECT only if all of these hold:
-- Its final ruling reaches the same conclusion as the gold ruling on every listed key point (numbers must match exactly).
+- Its final ruling reaches the same conclusion as the gold ruling on every listed key point (numbers must match exactly). Key points starting with "why:" are the reasoning behind the gold answer: the bot does not have to state them, but must not contradict them.
 - It does not state a rule or card behavior that is wrong in a way that would mislead a player about this situation.
 - It commits to an answer. Hedging between two different outcomes, or saying it can't determine the answer, is INCORRECT.
 
@@ -215,6 +225,10 @@ async def main(opts: dict) -> None:
     conc = int(opts.get("conc", 6))
     cap = min(float(opts.get("cap", CAP_USD)), CAP_USD)
     items = load_items(opts)
+    if system == "regrade":
+        old = json.loads((RESULTS / f"{opts['from']}.json").read_text())
+        _STORED.update({r["question"]: r["answer"] for r in old["results"]})
+        items = [i for i in items if i["question"] in _STORED]
     cr = ComprehensiveRules(ROOT / "data" / "comprehensive_rules.txt")
     client = AsyncOpenAI(api_key=get_settings().OPENAI_API_KEY)
     if system == "baseline":

@@ -1,0 +1,509 @@
+"""
+Stack Sage rules judge.
+
+A fixed four-stage pipeline instead of a free-roaming tool agent, because rules
+accuracy depends on the model always seeing (1) the exact Oracle text and
+official rulings of every card involved and (2) the actual Comprehensive Rules
+text for every rule that governs the situation.
+
+  1. plan     cheap model reads the question (and recent turns) and extracts card
+              names, rules concepts, rule numbers it expects to matter, and search
+              queries
+  2. gather   deterministic retrieval: Oracle text + rulings (Scryfall), keyword
+              ability rule blocks, the expected rules with their subrules and one
+              hop of cross-references, BM25 + embedding search over the CR and glossary
+  3. reason   reasoning model answers from that context only, with a structured
+              ruling / explanation / citations / confidence
+  4. verify   every cited rule must exist; invented or uncited numbers are removed;
+              a low-confidence answer gets a second, higher-effort pass
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+import time
+from dataclasses import asdict, dataclass, field
+
+from openai import AsyncOpenAI
+
+from stack_sage.config import get_settings
+from stack_sage.core.logging import get_logger
+from stack_sage.judge.cards import CardInfo, CardStore, get_store
+from stack_sage.judge.cr import ComprehensiveRules, get_cr
+from stack_sage.judge.usage import record_openai
+
+logger = get_logger(__name__)
+
+PLANNER_MODEL = "gpt-4.1-mini"
+JUDGE_MODEL = "gpt-5-mini"
+EMBED_MODEL = "text-embedding-3-small"
+CONTEXT_CHAR_BUDGET = 24_000
+
+
+# ── result types ──────────────────────────────────────────────────────────────
+@dataclass
+class Citation:
+    rule: str
+    text: str
+    why: str = ""
+
+
+@dataclass
+class CardRef:
+    name: str
+    mana_cost: str
+    type_line: str
+    oracle_text: str
+    image: str | None
+    scryfall_uri: str | None
+
+
+@dataclass
+class JudgeResult:
+    ruling: str
+    explanation: str
+    citations: list[Citation] = field(default_factory=list)
+    cards: list[CardRef] = field(default_factory=list)
+    needs_clarification: bool = False
+    clarifying_question: str = ""
+    assumptions: list[str] = field(default_factory=list)
+    confidence: str = "high"
+    trace: dict = field(default_factory=dict)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+# ── prompts ───────────────────────────────────────────────────────────────────
+PLAN_SYSTEM = """You prepare a Magic: The Gathering rules question for a judge by extracting what must be looked up.
+
+Return JSON with:
+- cards: every specific Magic card named or clearly referenced, using the full official English name (expand nicknames, e.g. "Bolt" -> "Lightning Bolt", "Goyf" -> "Tarmogoyf"). Do not include generic things like "a 2/2 creature" or tokens.
+- keywords: keyword abilities and keyword actions involved (e.g. "trample", "deathtouch", "first strike", "ward", "flashback", "fight", "mill").
+- concepts: other rules concepts involved (e.g. "layers", "state-based actions", "the stack", "priority", "replacement effects", "commander damage", "summoning sickness", "copy effects", "split cards", "mana value", "last known information").
+- rules: Comprehensive Rules numbers you believe govern this (e.g. "613.4", "704.5j", "510.1c"). Up to 10. These will be verified.
+- queries: 2 to 4 short search queries phrased like rules text, covering different aspects of the question.
+
+Use the conversation so far to resolve references like "it" or "that card"."""
+
+PLAN_SCHEMA = {
+    "name": "plan",
+    "strict": True,
+    "schema": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "cards": {"type": "array", "items": {"type": "string"}},
+            "keywords": {"type": "array", "items": {"type": "string"}},
+            "concepts": {"type": "array", "items": {"type": "string"}},
+            "rules": {"type": "array", "items": {"type": "string"}},
+            "queries": {"type": "array", "items": {"type": "string"}},
+        },
+        "required": ["cards", "keywords", "concepts", "rules", "queries"],
+    },
+}
+
+JUDGE_SYSTEM = """You are Stack Sage, a Magic: The Gathering rules judge with the knowledge of a Level 3 judge. Players ask you rules and card-interaction questions and rely on you being right.
+
+Sources, in order of authority:
+1. The CARD DATA section: current Oracle text and official rulings. Oracle text refers to the card itself as "this creature", "this artifact", etc. Always use this text, not your memory of printed text.
+2. The COMPREHENSIVE RULES section: excerpts from the current Comprehensive Rules (effective {cr_date}). If your memory of a rule conflicts with these excerpts, the excerpts are correct; rules change over time (for example, damage assignment order no longer exists, the planeswalker uniqueness rule is gone, and a commander that dies goes to the graveyard before its owner may move it to the command zone).
+3. Your own rules knowledge, for anything the excerpts don't cover.
+
+Method:
+- Identify every object involved, its characteristics, controller and zone.
+- Walk through the events in order: casting/activation, costs, the stack and priority, resolution, state-based actions, triggered abilities, replacement effects, continuous effects and layers, combat damage steps.
+- Check timing and targeting restrictions, and "can't" versus "can" (can't wins).
+- Use last known information when an object has left its zone.
+- Compute any numbers exactly.
+
+Answer rules:
+- Give a definite ruling. Lead with the verdict in plain words ("Yes.", "No.", "4 damage.", "It survives.").
+- If the outcome genuinely depends on something the player didn't say (which card, what state), set needs_clarification and ask one short, specific question. Don't ask for clarification when a reasonable default reading exists; instead answer and state the assumption.
+- Cite the specific rules that decide the question, using only rule numbers that appear in the COMPREHENSIVE RULES section. Never invent rule numbers or rule text.
+- Keep the explanation short and concrete: the steps that decide the outcome, in order.
+- confidence: "high" if the rules clearly decide it, "medium" if it relies on rules not shown or an interpretation, "low" if you are unsure."""
+
+JUDGE_SCHEMA = {
+    "name": "ruling",
+    "strict": True,
+    "schema": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "needs_clarification": {"type": "boolean"},
+            "clarifying_question": {"type": "string", "description": "Empty unless needs_clarification."},
+            "ruling": {"type": "string", "description": "The direct answer in one to three sentences, verdict first."},
+            "explanation": {"type": "string", "description": "Short step-by-step reasoning that decides the outcome."},
+            "citations": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {
+                        "rule": {"type": "string", "description": "A rule number from the provided excerpts, e.g. 702.19b"},
+                        "why": {"type": "string", "description": "What this rule establishes, in a few words."},
+                    },
+                    "required": ["rule", "why"],
+                },
+            },
+            "assumptions": {"type": "array", "items": {"type": "string"}},
+            "confidence": {"type": "string", "enum": ["high", "medium", "low"]},
+        },
+        "required": [
+            "needs_clarification",
+            "clarifying_question",
+            "ruling",
+            "explanation",
+            "citations",
+            "assumptions",
+            "confidence",
+        ],
+    },
+}
+
+# Core rules areas whose anchor rules should always be in context when the concept comes up.
+CONCEPT_RULES: dict[str, list[str]] = {
+    "layers": ["613.1", "613.4", "613.7"],
+    "continuous effects": ["613.1", "613.4", "611.2"],
+    "dependency": ["613.8"],
+    "timestamp": ["613.7"],
+    "state-based actions": ["704.3", "704.5"],
+    "the stack": ["405.1", "608.1", "608.2b"],
+    "priority": ["117.3", "117.4"],
+    "replacement effects": ["614.1", "616.1"],
+    "prevention effects": ["615.1"],
+    "triggered abilities": ["603.2", "603.3"],
+    "leaves-the-battlefield": ["603.10a"],
+    "intervening if": ["603.4"],
+    "delayed triggered abilities": ["603.7"],
+    "summoning sickness": ["302.6"],
+    "combat damage": ["510.1", "510.2"],
+    "first strike": ["510.4"],
+    "blocking": ["509.1"],
+    "attacking": ["508.1"],
+    "removed from combat": ["506.4"],
+    "copy effects": ["707.2", "707.3", "707.10"],
+    "copies": ["707.2", "707.10"],
+    "tokens": ["111.7", "111.8"],
+    "face-down": ["708.2"],
+    "split cards": ["709.4"],
+    "double-faced cards": ["712.8"],
+    "adventure": ["715.3", "715.4"],
+    "mana value": ["202.3"],
+    "mana abilities": ["605.1", "605.3"],
+    "special actions": ["116.2"],
+    "last known information": ["608.2h"],
+    "zone change": ["400.7"],
+    "new object": ["400.7"],
+    "dies": ["700.4"],
+    "legend rule": ["704.5j"],
+    "commander": ["903.8", "903.9", "903.10a"],
+    "commander damage": ["903.10a"],
+    "color identity": ["903.4"],
+    "alternative costs": ["118.9"],
+    "additional costs": ["118.8"],
+    "targets": ["115.1", "608.2b"],
+    "timing": ["117.1", "307.1"],
+    "mulligan": ["103.5"],
+    "control change": ["108.4", "302.6"],
+    "aura": ["303.4"],
+    "equipment": ["301.5"],
+    "counters": ["122.1", "704.5q"],
+    "life": ["119.4"],
+    "drawing from empty library": ["121.4", "704.5b"],
+    "winning and losing": ["104.2", "104.3"],
+    "cleanup step": ["514.2", "514.3"],
+    "end step": ["513.2"],
+    "untap step": ["502.4"],
+}
+
+
+def _concept_rules(term: str) -> list[str]:
+    t = term.strip().lower()
+    hits: list[str] = []
+    for k, v in CONCEPT_RULES.items():
+        if k == t or k in t or (len(t) > 4 and t in k):
+            hits += v
+    return hits
+
+
+_RULE_NUM = re.compile(r"\b(\d{3}\.\d+[a-z]?)\b")
+
+
+# ── the judge ─────────────────────────────────────────────────────────────────
+class Judge:
+    _shared: dict[str, "Judge"] = {}
+
+    def __init__(
+        self,
+        cr: ComprehensiveRules,
+        cards: CardStore,
+        client: AsyncOpenAI,
+        model: str = JUDGE_MODEL,
+        planner_model: str = PLANNER_MODEL,
+        use_embeddings: bool = True,
+        reasoning_effort: str = "medium",
+    ):
+        self.cr = cr
+        self.cards = cards
+        self.client = client
+        self.model = model
+        self.planner_model = planner_model
+        self.use_embeddings = use_embeddings
+        self.reasoning_effort = reasoning_effort
+
+    @classmethod
+    async def shared(cls, model: str | None = None) -> "Judge":
+        key = model or JUDGE_MODEL
+        if key not in cls._shared:
+            settings = get_settings()
+            cls._shared[key] = cls(
+                get_cr(), get_store(), AsyncOpenAI(api_key=settings.OPENAI_API_KEY), model=key
+            )
+        return cls._shared[key]
+
+    # ── stage 1 ─────────────────────────────────────────────────────────
+    async def plan(self, question: str, history: list[dict]) -> dict:
+        convo = "".join(f"{m['role'].upper()}: {m['content']}\n" for m in history[-6:])
+        user = (f"Conversation so far:\n{convo}\n" if convo else "") + f"Question: {question}"
+        r = await self.client.chat.completions.create(
+            model=self.planner_model,
+            temperature=0,
+            messages=[{"role": "system", "content": PLAN_SYSTEM}, {"role": "user", "content": user}],
+            response_format={"type": "json_schema", "json_schema": PLAN_SCHEMA},
+        )
+        record_openai(r, "plan")
+        return json.loads(r.choices[0].message.content)
+
+    # ── stage 2 ─────────────────────────────────────────────────────────
+    async def _embed_search(self, texts: list[str], k: int = 8) -> list[list[str]]:
+        if not self.use_embeddings or not texts:
+            return []
+        try:
+            from sqlalchemy import text as sql
+
+            from stack_sage.db.session import get_session_factory
+
+            r = await self.client.embeddings.create(model=EMBED_MODEL, input=texts)
+            record_openai(r, "embed")
+            out = []
+            async with get_session_factory()() as s:
+                for item in r.data:
+                    vec = "[" + ",".join(f"{v:.6f}" for v in item.embedding) + "]"
+                    rows = await s.execute(
+                        sql("SELECT rule_number FROM cr_embeddings ORDER BY embedding <=> CAST(:v AS vector) LIMIT :k"),
+                        {"v": vec, "k": k},
+                    )
+                    out.append([row[0] for row in rows])
+            return out
+        except Exception as exc:  # retrieval degrades to BM25 only
+            logger.warning("judge: embedding search unavailable", error=str(exc)[:200])
+            return []
+
+    async def gather(self, question: str, plan: dict) -> tuple[list[CardInfo], list[str], dict]:
+        cr = self.cr
+        card_names = [c for c in plan.get("cards", []) if c.strip()][:8]
+        queries = [question] + [q for q in plan.get("queries", []) if q.strip()][:4]
+        cards_task = asyncio.create_task(self.cards.get_many(card_names))
+        embed_task = asyncio.create_task(self._embed_search(queries))
+        found = await cards_task
+        cards = [c for c in found.values() if c is not None]
+        if any(c is not None and c.fetched_at > time.time() - 30 for c in found.values()):
+            try:
+                self.cards.save()
+            except OSError:
+                pass
+        embed_hits = await embed_task
+
+        picked: list[str] = []  # ordered rule ids / glossary ids
+        why: dict[str, str] = {}
+
+        def add(rid: str, reason: str) -> None:
+            rid = rid if rid.startswith("glossary:") else cr.normalize(rid)
+            if rid.startswith("glossary:") or cr.exists(rid):
+                if rid not in why:
+                    picked.append(rid)
+                    why[rid] = reason
+
+        def add_block(num: str, reason: str, limit: int = 14) -> None:
+            add(num, reason)
+            for child in cr.children(num)[:limit]:
+                add(child, reason)
+
+        # keyword abilities: from the plan and from every card's keyword list / text
+        kws = {k.lower() for k in plan.get("keywords", [])}
+        for c in cards:
+            kws.update(k.lower() for k in c.keywords)
+        for k in sorted(kws):
+            num = cr.keyword_rule(k)
+            if num:
+                add_block(num, f"keyword: {k}", limit=30)
+
+        # anchor rules for the core concepts involved
+        for term in plan.get("concepts", []):
+            for num in _concept_rules(term):
+                if cr.exists(num):
+                    add_block(num, f"concept: {term}", limit=30)
+
+        # rules the planner expects, with their subrules (or parent) and one hop of cross-references
+        guessed = [cr.normalize(r) for r in plan.get("rules", [])][:10]
+        for r in guessed:
+            if not cr.exists(r):
+                continue
+            parent = cr.parent(r)
+            if parent:
+                add(parent, "expected rule (parent)")
+            add_block(r, "expected rule", limit=10)
+        for r in guessed:
+            for x in cr.cross_refs(r)[:3]:
+                add(x, f"cross-reference from {r}")
+
+        # fused BM25 + embedding ranking (reciprocal rank fusion)
+        scores: dict[str, float] = {}
+        for qtext in queries + [" ".join(plan.get("concepts", []))]:
+            for rank, (doc_id, _s) in enumerate(cr.bm25(qtext, k=10)):
+                scores[doc_id] = scores.get(doc_id, 0) + 1 / (60 + rank)
+        for hits in embed_hits:
+            for rank, doc_id in enumerate(hits):
+                scores[doc_id] = scores.get(doc_id, 0) + 1 / (60 + rank)
+        for doc_id, _ in sorted(scores.items(), key=lambda x: -x[1])[:30]:
+            add(doc_id, "search")
+
+        # glossary entries for concepts and keywords
+        for term in list(plan.get("concepts", [])) + list(kws):
+            for g in cr.glossary:
+                if g.lower() == term.lower():
+                    add(f"glossary:{g}", "glossary")
+
+        # trim to the character budget, in priority order
+        out, used = [], 0
+        for rid in picked:
+            t = cr.doc_text(rid)
+            if used + len(t) > CONTEXT_CHAR_BUDGET:
+                continue
+            out.append(rid)
+            used += len(t)
+        trace = {"retrieved": len(out), "retrieval_chars": used, "cards_missing": [n for n, c in found.items() if c is None]}
+        return cards, out, trace
+
+    # ── stage 3 ─────────────────────────────────────────────────────────
+    def _context(self, cards: list[CardInfo], rule_ids: list[str]) -> str:
+        parts = ["CARD DATA"]
+        if cards:
+            parts += [c.to_prompt() for c in cards]
+        else:
+            parts.append("(no specific cards)")
+        parts.append("\nCOMPREHENSIVE RULES (excerpts)")
+        # group by rule number order so related rules read together
+        rules = sorted((r for r in rule_ids if not r.startswith("glossary:")), key=_rule_sort_key)
+        gloss = [r for r in rule_ids if r.startswith("glossary:")]
+        parts += [self.cr.format(r) for r in rules]
+        parts += [self.cr.doc_text(g) for g in gloss]
+        return "\n".join(parts)
+
+    async def reason(self, question: str, history: list[dict], context: str, effort: str) -> dict:
+        messages = [{"role": "system", "content": JUDGE_SYSTEM.format(cr_date=self.cr.effective_date)}]
+        for m in history[-6:]:
+            messages.append({"role": m["role"], "content": m["content"]})
+        messages.append({"role": "user", "content": f"{context}\n\nQUESTION\n{question}"})
+        kwargs: dict = {
+            "model": self.model,
+            "messages": messages,
+            "response_format": {"type": "json_schema", "json_schema": JUDGE_SCHEMA},
+        }
+        if self.model.startswith(("gpt-5", "o")):
+            kwargs["reasoning_effort"] = effort
+        else:
+            kwargs["temperature"] = 0
+        r = await self.client.chat.completions.create(**kwargs)
+        record_openai(r, f"reason:{effort}")
+        return json.loads(r.choices[0].message.content)
+
+    # ── stage 4 ─────────────────────────────────────────────────────────
+    def verify(self, out: dict, rule_ids: list[str]) -> tuple[list[Citation], list[str]]:
+        """Keep only real rule numbers; return citations with their text, plus any invented numbers."""
+        provided = set(rule_ids)
+        cites, invented = [], []
+        seen = set()
+        for c in out.get("citations", []):
+            n = self.cr.normalize(c.get("rule", ""))
+            m = _RULE_NUM.search(n)
+            n = m.group(1) if m else n
+            if not self.cr.exists(n):
+                invented.append(n)
+                continue
+            if n in seen:
+                continue
+            seen.add(n)
+            rule = self.cr.get(n)
+            cites.append(Citation(rule=n, text=rule.full if rule else self.cr.format(n), why=c.get("why", "")))
+        for n in _RULE_NUM.findall(out.get("ruling", "") + " " + out.get("explanation", "")):
+            if not self.cr.exists(n):
+                invented.append(n)
+        del provided
+        return cites, sorted(set(invented))
+
+    # ── entry point ─────────────────────────────────────────────────────
+    async def answer(self, question: str, history: list[dict] | None = None) -> JudgeResult:
+        history = history or []
+        t0 = time.monotonic()
+        plan = await self.plan(question, history)
+        t_plan = time.monotonic()
+        cards, rule_ids, gtrace = await self.gather(question, plan)
+        t_gather = time.monotonic()
+        context = self._context(cards, rule_ids)
+        out = await self.reason(question, history, context, self.reasoning_effort)
+        cites, invented = self.verify(out, rule_ids)
+        passes = 1
+        if invented or out.get("confidence") == "low":
+            # second look with more effort; keep it if it is at least as confident and clean
+            out2 = await self.reason(question, history, context, "high")
+            cites2, invented2 = self.verify(out2, rule_ids)
+            passes = 2
+            rank = {"high": 2, "medium": 1, "low": 0}
+            if not invented2 and rank.get(out2.get("confidence"), 0) >= rank.get(out.get("confidence"), 0):
+                out, cites, invented = out2, cites2, invented2
+        if invented:
+            out["explanation"] = _strip_numbers(out.get("explanation", ""), invented)
+            out["ruling"] = _strip_numbers(out.get("ruling", ""), invented)
+        t_end = time.monotonic()
+        return JudgeResult(
+            ruling=out.get("ruling", "").strip(),
+            explanation=out.get("explanation", "").strip(),
+            citations=cites,
+            cards=[
+                CardRef(c.name, c.mana_cost, c.type_line, c.oracle_text, c.image, c.scryfall_uri) for c in cards
+            ],
+            needs_clarification=bool(out.get("needs_clarification")),
+            clarifying_question=out.get("clarifying_question", "").strip(),
+            assumptions=out.get("assumptions", []),
+            confidence=out.get("confidence", "medium"),
+            trace={
+                "plan": plan,
+                **gtrace,
+                "rules": rule_ids,
+                "invented_citations": invented,
+                "passes": passes,
+                "timing_s": {
+                    "plan": round(t_plan - t0, 2),
+                    "gather": round(t_gather - t_plan, 2),
+                    "reason": round(t_end - t_gather, 2),
+                },
+                "model": self.model,
+            },
+        )
+
+
+def _rule_sort_key(r: str) -> tuple:
+    m = re.match(r"(\d{3})(?:\.(\d+)([a-z]?))?", r)
+    if not m:
+        return (999, 0, "")
+    return (int(m.group(1)), int(m.group(2) or 0), m.group(3) or "")
+
+
+def _strip_numbers(text: str, nums: list[str]) -> str:
+    for n in nums:
+        text = re.sub(rf"\s*\(?(?:CR|rule)?\s*{re.escape(n)}\)?", "", text)
+    return text
