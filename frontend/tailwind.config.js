@@ -40,7 +40,7 @@ export default {
         },
       },
       fontFamily: {
-        display: ['Cinzel', 'serif'],
+        display: ['Spectral', 'Georgia', 'serif'],
         body: ['Inter', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },

@@ -1,19 +1,22 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { MessageSquare, Library, Search, LogOut } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { cn } from '@/lib/utils'
 
-const NAV_ITEMS = [
-  { to: '/chat',  label: 'JUDGE LOG',   icon: MessageSquare },
-  { to: '/decks', label: 'GRIMOIRE',    icon: Library },
-  { to: '/cards', label: 'ORACLE',      icon: Search },
-]
+// Deck building and the general assistant (meta, deck advice) are parked while the
+// judge is the focus. Set VITE_SHOW_EXTRAS=true to bring their tabs back.
+const SHOW_EXTRAS = import.meta.env.VITE_SHOW_EXTRAS === 'true'
 
-const SKILL_COLOR = {
-  new:         'hsl(var(--muted-foreground))',
-  casual:      'hsl(var(--accent))',
-  competitive: 'hsl(var(--primary))',
-}
+const NAV_ITEMS = [
+  { to: '/judge', label: 'Judge' },
+  { to: '/cards', label: 'Card search' },
+  ...(SHOW_EXTRAS
+    ? [
+        { to: '/decks', label: 'Decks' },
+        { to: '/assistant', label: 'Assistant' },
+      ]
+    : []),
+]
 
 export default function Topbar() {
   const { user, logout } = useAuth()
@@ -25,118 +28,44 @@ export default function Topbar() {
   }
 
   return (
-    <header
-      className="sticky top-0 z-40 flex h-12 items-stretch gap-0 bg-background/96 backdrop-blur"
-      style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}
-    >
-      {/* Brand — left-heavy, no centering */}
-      <div
-        className="flex items-center px-5 shrink-0"
-        style={{ borderRight: '1px solid hsl(var(--border) / 0.4)' }}
+    <header className="sticky top-0 z-40 flex h-12 items-stretch border-b border-border bg-background/95 backdrop-blur">
+      <NavLink
+        to="/judge"
+        className="flex items-center px-5 font-display text-[1.15rem] font-semibold text-foreground"
+        aria-label="Stack Sage home"
       >
-        <span
-          className="font-display font-semibold tracking-[0.08em]"
-          style={{
-            fontSize: '15px',
-            color: 'hsl(var(--primary))',
-            textShadow: '0 0 18px hsl(var(--primary) / 0.3)',
-          }}
-        >
-          STACK SAGE
-        </span>
-      </div>
+        Stack Sage
+      </NavLink>
 
-      {/* Navigation — flush left */}
-      <nav className="flex items-stretch flex-1">
-        {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+      <nav className="flex flex-1 items-stretch" aria-label="Main">
+        {NAV_ITEMS.map(({ to, label }) => (
           <NavLink
             key={to}
             to={to}
             className={({ isActive }) =>
               cn(
-                'relative flex items-center gap-2 px-4 transition-colors',
-                isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground/70'
+                'relative flex items-center px-3 text-sm transition-colors sm:px-4',
+                isActive
+                  ? 'text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary sm:after:inset-x-4'
+                  : 'text-muted-foreground hover:text-foreground',
               )
             }
           >
-            {({ isActive }) => (
-              <>
-                {/* Bottom indicator bar */}
-                {isActive && (
-                  <span
-                    style={{
-                      position: 'absolute',
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      height: '2px',
-                      background: 'hsl(var(--primary))',
-                      boxShadow: '0 0 6px hsl(var(--primary) / 0.5)',
-                    }}
-                  />
-                )}
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span
-                  style={{
-                    fontFamily: '"JetBrains Mono", monospace',
-                    fontSize: '10px',
-                    letterSpacing: '0.12em',
-                    fontWeight: 500,
-                  }}
-                  className="hidden sm:inline"
-                >
-                  {label}
-                </span>
-              </>
-            )}
+            {label}
           </NavLink>
         ))}
       </nav>
 
-      {/* User — right side */}
       {user && (
-        <div
-          className="flex items-center gap-3 px-4 shrink-0"
-          style={{ borderLeft: '1px solid hsl(var(--border) / 0.4)' }}
-        >
-          <span
-            className="hidden md:block truncate max-w-[140px]"
-            style={{
-              fontFamily: '"JetBrains Mono", monospace',
-              fontSize: '10px',
-              letterSpacing: '0.06em',
-              color: 'hsl(var(--muted-foreground))',
-            }}
-          >
-            {user.email}
-          </span>
-
-          {user.skill_level && (
-            <span
-              className="hidden sm:inline"
-              style={{
-                fontFamily: '"JetBrains Mono", monospace',
-                fontSize: '9px',
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                color: SKILL_COLOR[user.skill_level] ?? 'hsl(var(--muted-foreground))',
-                border: `1px solid ${SKILL_COLOR[user.skill_level] ?? 'hsl(var(--border))'}`,
-                padding: '2px 6px',
-                borderRadius: '1px',
-                opacity: 0.85,
-              }}
-            >
-              {user.skill_level}
-            </span>
-          )}
-
+        <div className="flex items-center gap-3 px-4">
+          <span className="hidden max-w-[180px] truncate text-xs text-muted-foreground md:block">{user.email}</span>
           <button
             onClick={handleLogout}
             title="Sign out"
-            className="btn-tap flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-            style={{ width: '28px', height: '28px' }}
+            aria-label="Sign out"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
-            <LogOut className="h-3.5 w-3.5" />
+            <LogOut className="h-4 w-4" />
           </button>
         </div>
       )}

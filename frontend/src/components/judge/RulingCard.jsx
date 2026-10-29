@@ -1,0 +1,163 @@
+import { useEffect, useState } from 'react'
+import { X } from 'lucide-react'
+import { getRule, primeRule } from '@/api/judge'
+import CardHoverPreview from '@/components/cards/CardHoverPreview'
+import RichText from './RichText'
+
+/** One ruling from the judge: verdict, the steps behind it, and the rules it rests on. */
+export default function RulingCard({ ruling }) {
+  const [openRule, setOpenRule] = useState(null)
+  const cards = ruling.cards || []
+  const citations = ruling.citations || []
+
+  useEffect(() => {
+    citations.forEach(primeRule)
+  }, [citations])
+
+  if (ruling.needs_clarification) {
+    return (
+      <article className="ruling ruling--question" aria-label="The judge needs more information">
+        <p className="ruling-lead">I need one more detail to rule on this.</p>
+        <div className="verdict">
+          <RichText text={ruling.clarifying_question || ruling.ruling} cards={cards} />
+        </div>
+        {ruling.ruling && ruling.clarifying_question && (
+          <div className="explanation">
+            <RichText text={ruling.ruling} cards={cards} onRule={setOpenRule} activeRule={openRule} />
+          </div>
+        )}
+        {openRule && <RulePanel number={openRule} onClose={() => setOpenRule(null)} />}
+      </article>
+    )
+  }
+
+  return (
+    <article className="ruling" aria-label="Ruling">
+      <div className="verdict">
+        <RichText text={ruling.ruling} cards={cards} onRule={setOpenRule} activeRule={openRule} />
+      </div>
+
+      {ruling.explanation && (
+        <div className="explanation">
+          <RichText text={ruling.explanation} cards={cards} onRule={setOpenRule} activeRule={openRule} />
+        </div>
+      )}
+
+      {openRule && <RulePanel number={openRule} onClose={() => setOpenRule(null)} />}
+
+      {ruling.assumptions?.length > 0 && (
+        <p className="assumptions">
+          This assumes {ruling.assumptions.map((a) => a.replace(/\.$/, '')).join('; ')}.
+        </p>
+      )}
+
+      {ruling.confidence && ruling.confidence !== 'high' && (
+        <p className="confidence-note">
+          This ruling depends on an interpretation the rules don't spell out. At a competitive event, confirm it with
+          the floor judge.
+        </p>
+      )}
+
+      {(citations.length > 0 || cards.length > 0) && (
+        <div className="ruling-sources">
+          {citations.length > 0 && (
+            <div className="sources-block">
+              <h3 className="sources-heading">Rules applied</h3>
+              <ul className="cite-list">
+                {citations.map((c) => (
+                  <li key={c.rule}>
+                    <button
+                      type="button"
+                      className={`rule-ref ${openRule === c.rule ? 'is-active' : ''}`}
+                      onClick={() => setOpenRule(openRule === c.rule ? null : c.rule)}
+                      aria-expanded={openRule === c.rule}
+                    >
+                      {c.rule}
+                    </button>
+                    <span className="cite-why">{c.why}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {cards.length > 0 && (
+            <div className="sources-block">
+              <h3 className="sources-heading">Cards</h3>
+              <ul className="card-strip">
+                {cards.map((c) => (
+                  <li key={c.name}>
+                    <CardHoverPreview imageUri={c.image} cardName={c.name} side="top">
+                      <a
+                        className="card-chip"
+                        href={c.scryfall_uri || `https://scryfall.com/search?q=!"${encodeURIComponent(c.name)}"`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {c.image && <img src={c.image} alt="" loading="lazy" />}
+                        <span>{c.name}</span>
+                      </a>
+                    </CardHoverPreview>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+
+      {ruling.meta?.timing_s && (
+        <p className="ruling-meta">
+          Answered in {sum(ruling.meta.timing_s).toFixed(1)} s from {ruling.meta.rules_considered} rules and current
+          Oracle text.
+        </p>
+      )}
+    </article>
+  )
+}
+
+function sum(t) {
+  return Object.values(t || {}).reduce((a, b) => a + (Number(b) || 0), 0)
+}
+
+function RulePanel({ number, onClose }) {
+  const [state, setState] = useState({ loading: true })
+
+  useEffect(() => {
+    let live = true
+    setState({ loading: true })
+    getRule(number)
+      .then((r) => live && setState({ rule: r }))
+      .catch(() => live && setState({ error: true }))
+    return () => {
+      live = false
+    }
+  }, [number])
+
+  return (
+    <aside className="rule-panel" aria-live="polite">
+      <div className="rule-panel-head">
+        <h4>Rule {number}</h4>
+        <button type="button" className="icon-button" onClick={onClose} aria-label="Close rule">
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+      {state.loading && <p className="rule-panel-text muted">Opening the rule…</p>}
+      {state.error && <p className="rule-panel-text muted">Rule {number} isn't in the current Comprehensive Rules.</p>}
+      {state.rule && (
+        <>
+          <p className="rule-panel-text">{state.rule.text}</p>
+          {state.rule.subrules?.length > 0 && (
+            <ul className="rule-panel-subs">
+              {state.rule.subrules.slice(0, 8).map((s) => (
+                <li key={s.rule}>
+                  <span className="sub-num">{s.rule}</span> {s.text}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </aside>
+  )
+}

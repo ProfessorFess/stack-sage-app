@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import './index.css'
+import './judge.css'
 import 'mana-font/css/mana.min.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
