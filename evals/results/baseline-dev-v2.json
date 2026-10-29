@@ -1,0 +1,3066 @@
+{
+ "summary": {
+  "tag": "baseline-dev-v2",
+  "system": "regrade",
+  "model": null,
+  "split": "dev",
+  "n": 104,
+  "correct": 90,
+  "accuracy": 0.8654,
+  "by_category": {
+   "card_interactions": "12/13",
+   "clarify": "3/3",
+   "combat": "14/16",
+   "commander": "4/4",
+   "copies_objects": "9/10",
+   "keywords": "10/12",
+   "layers": "5/7",
+   "replacement": "7/7",
+   "sba_zones": "11/11",
+   "stack_timing": "10/13",
+   "triggers": "5/8"
+  },
+  "bad_citation_items": 4,
+  "errors": 0,
+  "cost_usd": 0.0286,
+  "bot_cost_per_q": 0.0,
+  "avg_latency_s": 0.0,
+  "p90_latency_s": 0.0,
+  "spent_total_usd": 1.3686,
+  "failed": [
+   "card_interactions-12",
+   "combat-11",
+   "combat-17",
+   "copies_objects-06",
+   "keywords-11",
+   "keywords-12",
+   "layers-04",
+   "layers-05",
+   "stack_timing-12",
+   "stack_timing-16",
+   "stack_timing-17",
+   "triggers-06",
+   "triggers-07",
+   "triggers-08"
+  ]
+ },
+ "results": [
+  {
+   "id": "card_interactions-01",
+   "category": "card_interactions",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly concludes that you win if your library is empty when Thassa's Oracle's triggered ability resolves, matching the gold ruling's key points exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000274,
+   "tokens": {
+    "input": 534,
+    "cached": 0,
+    "output": 38
+   },
+   "question": "If my library is empty and I resolve Thassa's Oracle, do I win?",
+   "gold": "Yes, as long as Oracle's enters trigger resolves. X is your devotion to blue, at least 2 counting Oracle; X is greater than or equal to 0 cards in your library, so you win.",
+   "answer": {
+    "ruling": "Resolving Thassa's Oracle with an empty library results in a win for you, as your devotion to blue will satisfy the condition of its ability.",
+    "explanation": "Thassa's Oracle's ability has an intervening 'if' clause that checks your devotion to blue against the number of cards in your library. With an empty library, the number of cards is 0, and your devotion to blue is at least 2, allowing you to win the game when the ability resolves.",
+    "citations": [
+     "CR 603.4",
+     "Thassa's Oracle"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "card_interactions-03",
+   "category": "card_interactions",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer correctly concludes that opponents cannot cast instants during your turn due to Teferi's restriction to sorcery timing, matching the gold ruling's key points exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000276,
+   "tokens": {
+    "input": 519,
+    "cached": 0,
+    "output": 43
+   },
+   "question": "Teferi, Time Raveler is on my side. Can my opponent cast instants during my turn?",
+   "gold": "No. Teferi lets opponents cast spells only when they could cast a sorcery: their own main phase with an empty stack. That never happens on your turn.",
+   "answer": {
+    "ruling": "Yes, your opponent cannot cast instants during your turn while you control Teferi, Time Raveler due to his ability restricting them to casting spells only at sorcery speed.",
+    "explanation": "Teferi, Time Raveler's ability restricts opponents to casting spells only when they could cast a sorcery, which is during their own main phases when the stack is empty. Since instants can only be cast at times other than that, they cannot be played during your turn.",
+    "citations": [
+     "CR 101.2",
+     "Teferi, Time Raveler"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "card_interactions-04",
+   "category": "card_interactions",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer correctly states that neither flashback nor unearth can be used while Grafdigger's Cage is on the battlefield, matching the gold ruling's key points exactly. It also correctly explains the reasoning without introducing errors.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000304,
+   "tokens": {
+    "input": 548,
+    "cached": 0,
+    "output": 53
+   },
+   "question": "Grafdigger's Cage is out. Can I flashback a spell or unearth a creature?",
+   "gold": "No to both. Cage stops casting spells from graveyards (flashback), and unearth would put a creature card onto the battlefield from a graveyard, which Cage also stops.",
+   "answer": {
+    "ruling": "Grafdigger's Cage prevents both flashback and unearth from functioning as intended, as it prohibits casting spells and putting creature cards from graveyards onto the battlefield.",
+    "explanation": "Grafdigger's Cage states that players can't cast spells from graveyards or libraries, which directly affects flashback (CR 702.34a). Similarly, it prevents unearth from returning creatures from the graveyard to the battlefield, as it also restricts putting creature cards from graveyards onto the battlefield (CR 702.84a). Thus, both abilities are rendered non-functional while Grafdigger's Cage is on the battlefield.",
+    "citations": [
+     "CR 702.34a",
+     "CR 702.84a",
+     "Grafdigger's Cage"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "card_interactions-05",
+   "category": "card_interactions",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer correctly concludes that the 0-power creature can attack because 0 is not greater than 0, matching the gold ruling exactly and providing correct reasoning without errors.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000272,
+   "tokens": {
+    "input": 507,
+    "cached": 0,
+    "output": 43
+   },
+   "question": "My opponent has Ensnaring Bridge and 0 cards in hand. Can my 0-power creature attack?",
+   "gold": "Yes. Bridge only stops creatures with power greater than the number of cards in its controller's hand. 0 isn't greater than 0.",
+   "answer": {
+    "ruling": "Yes, your 0-power creature can attack because Ensnaring Bridge only restricts creatures with power greater than the number of cards in your opponent's hand, which is 0.",
+    "explanation": "Ensnaring Bridge prevents creatures with power greater than the number of cards in the controlling player's hand from attacking. Since your opponent has 0 cards in hand, only creatures with power greater than 0 are restricted, allowing your 0-power creature to attack.",
+    "citations": [
+     "CR 802.3a",
+     "Ensnaring Bridge"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "card_interactions-07",
+   "category": "card_interactions",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that Lightning Bolt can target a planeswalker directly and cites the correct reasoning that 'any target' includes planeswalkers, matching the gold ruling exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000226,
+   "tokens": {
+    "input": 402,
+    "cached": 0,
+    "output": 41
+   },
+   "question": "Can Lightning Bolt target a planeswalker directly?",
+   "gold": "Yes. Lightning Bolt says 'any target', which includes planeswalkers.",
+   "answer": {
+    "ruling": "Yes, \"Lightning Bolt\" can target a planeswalker directly.",
+    "explanation": "",
+    "citations": [
+     "CR 115.4",
+     "Lightning Bolt"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "card_interactions-09",
+   "category": "card_interactions",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the opponent draws no cards due to Narset's restriction and still must put two cards back from Brainstorm, matching all key points of the gold ruling.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000286,
+   "tokens": {
+    "input": 542,
+    "cached": 0,
+    "output": 43
+   },
+   "question": "Narset, Parter of Veils is on the battlefield and my opponent already drew for their turn. What happens if they cast Brainstorm?",
+   "gold": "They draw nothing, because they've already drawn their one card this turn, but they still must put two cards from their hand on top of their library.",
+   "answer": {
+    "ruling": "Your opponent cannot draw any cards from Brainstorm while Narset, Parter of Veils is on the battlefield, as they have already drawn a card for their turn and Narset's ability restricts them to one draw per turn.",
+    "explanation": "Brainstorm instructs the player to draw three cards, but Narset's ability limits them to one card draw per turn. Since they have already drawn a card, they cannot draw any additional cards from Brainstorm, although they must still put two cards from their hand on top of their library.",
+    "citations": [
+     "CR 121.2",
+     "CR 121.3",
+     "Narset, Parter of Veils",
+     "Brainstorm"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "card_interactions-12",
+   "category": "card_interactions",
+   "split": "dev",
+   "correct": false,
+   "reason": "The bot did not provide an answer, so it cannot be evaluated against the gold ruling.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000198,
+   "tokens": {
+    "input": 395,
+    "cached": 0,
+    "output": 25
+   },
+   "question": "If I Ephemerate my Thassa's Oracle with an empty library, do I win?",
+   "gold": "Yes. Oracle returns as a new object and its enters ability triggers again; when it resolves with an empty library, you win.",
+   "answer": {
+    "ruling": "",
+    "explanation": "",
+    "citations": [],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "card_interactions-13",
+   "category": "card_interactions",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer correctly concludes that four Treasure tokens are created, matching the gold ruling's key point of 4. It explains the effect of Doubling Season as a replacement effect doubling the tokens, consistent with the gold ruling. No incorrect or misleading information is present.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000282,
+   "tokens": {
+    "input": 460,
+    "cached": 0,
+    "output": 61
+   },
+   "question": "Doubling Season is out and I cast a spell that creates two Treasure tokens. How many do I get?",
+   "gold": "Four. Doubling Season doubles the tokens created.",
+   "answer": {
+    "ruling": "With Doubling Season on the battlefield, you would create four Treasure tokens instead of two when a spell creates two Treasure tokens.",
+    "explanation": "Doubling Season has a replacement effect that modifies the number of tokens created, doubling the amount from two to four when a spell creates two Treasure tokens. This follows the rules for replacement effects, which dictate how such effects modify events like token creation.",
+    "citations": [
+     "CR 613.7",
+     "Doubling Season"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "card_interactions-14",
+   "category": "card_interactions",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly calculates the total life loss as 8, matching the gold ruling, and correctly explains that each card drawn causes 2 life loss. The reasoning and conclusion align perfectly with the gold ruling.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000287,
+   "tokens": {
+    "input": 525,
+    "cached": 0,
+    "output": 48
+   },
+   "question": "Sheoldred, the Apocalypse is on my side. On their turn my opponent casts Brainstorm in their upkeep and then draws for the turn. How much life do they lose in total?",
+   "gold": "8 total: Brainstorm draws three cards (2 each = 6) and the draw step draw is 2 more. Each card drawn makes them lose 2.",
+   "answer": {
+    "ruling": "Your opponent will lose a total of 8 life due to drawing four cards during their turn.",
+    "explanation": "Sheoldred, the Apocalypse triggers whenever an opponent draws a card, causing them to lose 2 life for each card drawn. Your opponent draws three cards from Brainstorm and one additional card during their draw step, totaling four cards drawn, which results in 8 life lost (4 cards x 2 life).",
+    "citations": [
+     "CR 702.15b",
+     "Sheoldred, the Apocalypse",
+     "Brainstorm"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "card_interactions-15",
+   "category": "card_interactions",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer correctly states that Leyline of Sanctity prevents Thoughtseize from targeting you due to hexproof, matching the gold ruling's conclusion and reasoning.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000239,
+   "tokens": {
+    "input": 438,
+    "cached": 0,
+    "output": 40
+   },
+   "question": "Does Leyline of Sanctity stop my opponent from making me discard with Thoughtseize?",
+   "gold": "Yes. You have hexproof, so Thoughtseize can't target you.",
+   "answer": {
+    "ruling": "Yes, \"Leyline of Sanctity\" prevents your opponent from using \"Thoughtseize\" to make you discard a card.",
+    "explanation": "",
+    "citations": [
+     "CR 702.11b",
+     "CR 115.1a",
+     "Leyline of Sanctity",
+     "Thoughtseize"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "card_interactions-16",
+   "category": "card_interactions",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that you do not lose the game while Platinum Angel is on the battlefield at 0 life, matching the gold ruling's key points exactly. It correctly explains that the 'can't lose' effect prevents losing and that losing occurs only after Platinum Angel leaves if still at 0 life. No incorrect rules or hedging present.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000333,
+   "tokens": {
+    "input": 533,
+    "cached": 0,
+    "output": 75
+   },
+   "question": "If Platinum Angel is on my battlefield and I'm at 0 life, do I lose?",
+   "gold": "No. Platinum Angel says you can't lose the game, so you stay in at 0 or less life. Once it leaves, you lose the next time state-based actions are checked.",
+   "answer": {
+    "ruling": "You will not lose the game with Platinum Angel on the battlefield, even if your life total is 0.",
+    "explanation": "Platinum Angel's ability states that you can't lose the game, which overrides the normal game loss condition of having 0 or less life (CR 704.5a). Since the 'can't' effect takes precedence over the 'can' effect, you remain safe from losing as long as Platinum Angel is on the battlefield.",
+    "citations": [
+     "CR 704.5a",
+     "CR 101.2",
+     "Platinum Angel"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "card_interactions-17",
+   "category": "card_interactions",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that you can target your own creature with Swords to Plowshares and that the controller gains life equal to its power, matching the gold ruling exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000258,
+   "tokens": {
+    "input": 477,
+    "cached": 0,
+    "output": 42
+   },
+   "question": "Can Swords to Plowshares target my own creature?",
+   "gold": "Yes. It targets any creature, including your own. You exile it and gain life equal to its power.",
+   "answer": {
+    "ruling": "Yes, you can target your own creature with Swords to Plowshares.",
+    "explanation": "Swords to Plowshares allows you to exile any target creature, and there are no restrictions on which player's creature you can target. As long as the creature remains a legal target when the spell resolves, it will be exiled, and its controller will gain life equal to its power.",
+    "citations": [
+     "CR 608.2b",
+     "Swords to Plowshares"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "card_interactions-18",
+   "category": "card_interactions",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that if you exile your opponent's creature with Path to Exile, it is your opponent who searches for a basic land, matching the gold ruling's key points exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000246,
+   "tokens": {
+    "input": 436,
+    "cached": 0,
+    "output": 45
+   },
+   "question": "Does Path to Exile give me a land if I target my opponent's creature?",
+   "gold": "No. Path to Exile lets the creature's controller search for a basic land. If you exile your opponent's creature, your opponent may search.",
+   "answer": {
+    "ruling": "Correct, when you target your opponent's creature with \"Path to Exile,\" it is your opponent who may search for a basic land card, not you.",
+    "explanation": "",
+    "citations": [
+     "CR 701.3"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "clarify-01",
+   "category": "clarify",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly asks for the missing details needed to determine if the creature dies, matching the gold ruling's requirement for clarification.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000212,
+   "tokens": {
+    "input": 403,
+    "cached": 0,
+    "output": 32
+   },
+   "question": "Does my creature die?",
+   "gold": "Needs clarification. The bot should ask what creature, what's affecting it, and the game situation instead of guessing.",
+   "answer": {
+    "ruling": "I need specific details about your creature's toughness, damage taken, and any relevant effects or spells affecting it to determine if it dies.",
+    "explanation": "",
+    "citations": [],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "clarify-03",
+   "category": "clarify",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot asks for more details about the specific cards or actions, which aligns with the gold ruling's requirement to ask what action and what is being responded to.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000216,
+   "tokens": {
+    "input": 385,
+    "cached": 0,
+    "output": 39
+   },
+   "question": "Can I do that in response?",
+   "gold": "Needs clarification. The bot should ask what action and what it's responding to.",
+   "answer": {
+    "ruling": "I need more details about the specific cards or actions involved to provide an accurate answer.",
+    "explanation": "",
+    "citations": [],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "clarify-04",
+   "category": "clarify",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly asks for the specific cards and format, matching the gold ruling's requirement for clarification.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000199,
+   "tokens": {
+    "input": 389,
+    "cached": 0,
+    "output": 27
+   },
+   "question": "Is this combo legal?",
+   "gold": "Needs clarification. The bot should ask which cards and format.",
+   "answer": {
+    "ruling": "Please provide the specific card names and the format you are considering (e.g., Standard, Modern, Commander) to check the legality of the combo.",
+    "explanation": "",
+    "citations": [],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-03",
+   "category": "combat",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that 1 damage is lethal due to deathtouch and that 3 damage can trample over to the player, matching the gold ruling exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000264,
+   "tokens": {
+    "input": 491,
+    "cached": 0,
+    "output": 42
+   },
+   "question": "I attack with a 4/4 that has deathtouch and trample and it's blocked by a 5/5. How much can I trample over?",
+   "gold": "3. With deathtouch, 1 damage counts as lethal to the blocker, so you can assign 1 to the 5/5 and 3 to the player.",
+   "answer": {
+    "ruling": "You can assign 3 damage to the defending player or planeswalker after assigning 1 point of damage to the 5/5 blocker due to deathtouch.",
+    "explanation": "",
+    "citations": [
+     "CR 702.2b",
+     "CR 702.19b"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-04",
+   "category": "combat",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the creature remains blocked and does not deal damage to the player without trample, matching the gold ruling's key points and reasoning.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000253,
+   "tokens": {
+    "input": 481,
+    "cached": 0,
+    "output": 38
+   },
+   "question": "My attacker was blocked but the blocker was destroyed before damage. Does my creature deal damage to the player? It doesn't have trample.",
+   "gold": "No. It stays 'blocked' and, with no creatures blocking it, assigns no combat damage. Only trample (or a similar effect) would let it hit the player.",
+   "answer": {
+    "ruling": "Your creature will not deal damage to the player since it does not have trample and remains blocked even if the blocker is destroyed before combat damage is dealt.",
+    "explanation": "",
+    "citations": [
+     "CR 509.1h",
+     "CR 510.1c"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-05",
+   "category": "combat",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer matches the gold ruling exactly on both key points and cites correct rules without error.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000221,
+   "tokens": {
+    "input": 445,
+    "cached": 0,
+    "output": 27
+   },
+   "question": "Can a creature with reach block a flyer? Can a creature without flying or reach block a flyer?",
+   "gold": "A creature with reach can block a creature with flying. A creature with neither flying nor reach can't.",
+   "answer": {
+    "ruling": "A creature with reach can block a creature with flying, while a creature without flying or reach cannot block a creature with flying.",
+    "explanation": "",
+    "citations": [
+     "CR 702.9b",
+     "CR 702.17b"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-07",
+   "category": "combat",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the creature does not trigger 'whenever this creature attacks' abilities because it was never declared as an attacker, matching the gold ruling's conclusion and reasoning.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00025,
+   "tokens": {
+    "input": 454,
+    "cached": 0,
+    "output": 43
+   },
+   "question": "If a creature is put onto the battlefield tapped and attacking, do its 'whenever this creature attacks' abilities trigger?",
+   "gold": "No. It was never declared as an attacker, so 'whenever this attacks' abilities don't trigger.",
+   "answer": {
+    "ruling": "A creature that enters the battlefield tapped and attacking does not trigger its \"whenever this creature attacks\" abilities because it is not considered to have \"attacked\" for trigger purposes (CR 508.4).",
+    "explanation": "",
+    "citations": [
+     "CR 508.4"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-08",
+   "category": "combat",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that a tapped creature cannot block and that blockers must be untapped, matching the gold ruling's conclusion. The bot cites CR 506.4 instead of 509.1a, but this does not contradict the ruling or mislead. The answer is committed and correct.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000266,
+   "tokens": {
+    "input": 400,
+    "cached": 0,
+    "output": 66
+   },
+   "question": "Can a tapped creature block?",
+   "gold": "No. Only untapped creatures can be declared as blockers.",
+   "answer": {
+    "ruling": "A tapped creature cannot block because it must be untapped to be declared as a blocker during combat.",
+    "explanation": "",
+    "citations": [
+     "CR 506.4"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-09",
+   "category": "combat",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly concludes that the player survives at 1 life, explaining that damage and lifelink life gain happen simultaneously and state-based actions are checked afterward, matching the gold ruling's key points and reasoning.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00032,
+   "tokens": {
+    "input": 603,
+    "cached": 0,
+    "output": 49
+   },
+   "question": "I'm at 3 life. My opponent attacks with a 5/5 and a 3/3. I don't block the 5/5 but block the 3/3 with my 3/3 lifelink creature. Do I survive combat?",
+   "gold": "Yes. All combat damage is dealt simultaneously and lifelink life gain happens as the damage is dealt, so you go 3 - 5 + 3 = 1. State-based actions are only checked afterward, when you're at 1 life.",
+   "answer": {
+    "ruling": "You survive combat with 1 life remaining after gaining 3 life from your lifelink creature's damage, despite taking 5 damage from the unblocked attacker.",
+    "explanation": "You take 5 damage from the unblocked 5/5 creature, reducing your life total to -2. However, your 3/3 lifelink creature deals 3 damage simultaneously, allowing you to gain 3 life, which raises your life total to 1, thus you survive.",
+    "citations": [
+     "CR 702.15b",
+     "CR 510.1",
+     "CR 510.2"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-10",
+   "category": "combat",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the creature deals damage again in the regular combat damage step after gaining double strike post first-strike damage, matching the gold ruling's conclusion and key points. The cited rules support this without contradiction.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000271,
+   "tokens": {
+    "input": 474,
+    "cached": 0,
+    "output": 51
+   },
+   "question": "My creature with first strike already dealt damage in the first-strike step. If I give it double strike now, does it deal damage again in the regular step?",
+   "gold": "Yes. Giving double strike to a first striker after it dealt first-strike damage lets it assign combat damage again in the second combat damage step.",
+   "answer": {
+    "ruling": "Yes, a creature with first strike that gains double strike after the first-strike combat damage step will deal damage again in the regular combat damage step.",
+    "explanation": "",
+    "citations": [
+     "CR 702.4b",
+     "CR 702.7b",
+     "CR 510.1"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-11",
+   "category": "combat",
+   "split": "dev",
+   "correct": false,
+   "reason": "The bot incorrectly states that damage must be assigned to the 2/2 before the 3/3, contradicting the gold ruling that damage assignment order no longer exists and you can assign all damage to the 3/3.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000308,
+   "tokens": {
+    "input": 555,
+    "cached": 0,
+    "output": 54
+   },
+   "question": "My 4/4 without trample is blocked by a 2/2 and a 3/3. Can I put all 4 damage on the 3/3, or do I have to order blockers and kill the first one?",
+   "gold": "You can put all 4 on the 3/3. Damage assignment order no longer exists; you divide the attacker's damage among its blockers however you choose.",
+   "answer": {
+    "ruling": "You must assign at least 2 damage to the 2/2 before you can assign any damage to the 3/3, as per Rule 510.1c.",
+    "explanation": "When a creature is blocked by multiple creatures, you must assign lethal damage to the first blocker before assigning damage to subsequent blockers. In this case, the 2/2 must receive 2 damage before any damage can be assigned to the 3/3.",
+    "citations": [
+     "CR 510.1c"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-12",
+   "category": "combat",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer matches the gold ruling exactly on both key points: red creatures cannot block a creature with protection from red, and damage from red sources is prevented. The bot's citation is correct and does not contradict any rules.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000262,
+   "tokens": {
+    "input": 442,
+    "cached": 0,
+    "output": 53
+   },
+   "question": "Can red creatures block my creature that has protection from red? Does damage from them get through?",
+   "gold": "No to both. Creatures with protection can't be blocked by creatures of that quality, and damage from red sources is prevented.",
+   "answer": {
+    "ruling": "Creatures with protection from red cannot be blocked by red creatures, and any damage dealt by red sources to them is prevented.",
+    "explanation": "",
+    "citations": [
+     "CR 702.16e"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-13",
+   "category": "combat",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly concludes that the creature deals no combat damage and does not redirect damage to the player, matching the gold ruling's key points exactly. The bot's references and reasoning align with the gold ruling without introducing errors.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000318,
+   "tokens": {
+    "input": 592,
+    "cached": 0,
+    "output": 51
+   },
+   "question": "I'm attacking a planeswalker and my opponent removes it from the battlefield before damage. Does my unblocked creature's damage go to my opponent instead?",
+   "gold": "No. The creature is still attacking but there's nothing to deal damage to, so it deals no combat damage (unless it has something like trample over planeswalkers).",
+   "answer": {
+    "ruling": "Your creature will not deal damage to your opponent if the planeswalker it was attacking is removed before combat damage is dealt.",
+    "explanation": "According to CR 506.4, when a planeswalker being attacked is removed from combat, it stops being attacked. The attacking creature remains unblocked (CR 509.1h), but since its target is no longer in combat, it does not redirect its damage to the opponent. CR 510.1c states that if a creature is unblocked, it would normally assign its combat damage to the defending player or planeswalker it is attacking, but without the planeswalker present, the creature does not deal damage unless it has an ability like trample.",
+    "citations": [
+     "CR 506.4",
+     "CR 509.1h",
+     "CR 510.1c"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-16",
+   "category": "combat",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that ninjutsu cannot be activated during the declare attackers step and that it requires an unblocked attacker, which only exists after blockers are declared, i.e., during the declare blockers step or later. The reasoning and conclusion match the gold ruling exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000304,
+   "tokens": {
+    "input": 516,
+    "cached": 0,
+    "output": 61
+   },
+   "question": "Can I activate ninjutsu during the declare attackers step?",
+   "gold": "No. Ninjutsu requires returning an unblocked attacking creature, and a creature only becomes 'unblocked' once blockers have been declared. So the earliest is the declare blockers step.",
+   "answer": {
+    "ruling": "You cannot activate ninjutsu during the declare attackers step; it can only be activated during the declare blockers step after blockers have been declared.",
+    "explanation": "Ninjutsu requires an unblocked attacking creature to be activated, which can only occur after blockers have been declared in the combat phase. The declare attackers step occurs before blockers are declared, meaning no creatures are unblocked at that time.",
+    "citations": [
+     "CR 702.49a",
+     "CR 506.1"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-17",
+   "category": "combat",
+   "split": "dev",
+   "correct": false,
+   "reason": "The bot answer incorrectly states that a creature that stops being a creature before damage is still blocking, contradicting the gold ruling that such a permanent is removed from combat. This is a fundamental error about combat status.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000246,
+   "tokens": {
+    "input": 418,
+    "cached": 0,
+    "output": 49
+   },
+   "question": "If a blocking creature stops being a creature before damage, is it still blocking?",
+   "gold": "No. A permanent that stops being a creature is removed from combat.",
+   "answer": {
+    "ruling": "Yes, a blocking creature that stops being a creature before damage is assigned still retains its status as a blocker and can affect combat damage assignment.",
+    "explanation": "",
+    "citations": [
+     "CR 509.1",
+     "CR 510.1"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-18",
+   "category": "combat",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer matches the gold ruling exactly: it states that exalted triggers only when a creature attacks alone and that attacking with two creatures does not trigger it. It cites the correct rule and commits to the answer without hedging.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000251,
+   "tokens": {
+    "input": 411,
+    "cached": 0,
+    "output": 54
+   },
+   "question": "Does exalted trigger if I attack with two creatures?",
+   "gold": "No. Exalted triggers only when a creature you control attacks alone.",
+   "answer": {
+    "ruling": "Correct, exalted only triggers when a creature attacks alone, so attacking with two creatures does not activate it.",
+    "explanation": "",
+    "citations": [
+     "CR 702.83a"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-19",
+   "category": "combat",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly concludes that no life is gained if damage is prevented, matching the gold ruling's key points exactly. It correctly explains that lifelink triggers only on damage dealt and that prevented damage is not dealt, citing appropriate rules without misleading information.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000306,
+   "tokens": {
+    "input": 537,
+    "cached": 0,
+    "output": 57
+   },
+   "question": "If damage from my lifelink creature is prevented, do I still gain life?",
+   "gold": "No. Lifelink causes life gain equal to the damage dealt; prevented damage isn't dealt, so you gain no life.",
+   "answer": {
+    "ruling": "If the damage from a creature with lifelink is prevented, you do not gain life because lifelink triggers only when damage is actually dealt (CR 702.15b). Since no damage occurs when it is prevented, no life is gained.",
+    "explanation": "Lifelink specifically states that it triggers when damage is dealt, meaning if damage is prevented, the lifelink ability does not activate. CR 615.13 clarifies that while some triggered abilities can activate when damage is prevented, lifelink is not one of them, reinforcing that no life gain occurs in this scenario.",
+    "citations": [
+     "CR 702.15b",
+     "CR 615.13"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-20",
+   "category": "combat",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that deathtouch applies during fight damage and that any damage from a creature with deathtouch destroys the other creature, matching the gold ruling's conclusion and reasoning. The bot's references are slightly different but valid, and it commits to the answer without hedging.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000322,
+   "tokens": {
+    "input": 540,
+    "cached": 0,
+    "output": 66
+   },
+   "question": "Does deathtouch work when my creature fights another creature?",
+   "gold": "Yes. Fight damage is dealt by the creature, so deathtouch (and lifelink) apply. Any damage from it destroys the other creature.",
+   "answer": {
+    "ruling": "Yes, deathtouch works during a fight; any creature dealt damage by a creature with deathtouch is destroyed. This is due to CR 702.2b and the fight mechanic outlined in CR 701.14a.",
+    "explanation": "When a creature with deathtouch deals damage during a fight, that damage is sufficient to destroy any creature with toughness greater than 0, as per the deathtouch rule. The fight mechanic ensures that both creatures deal damage to each other, allowing deathtouch to take effect.",
+    "citations": [
+     "CR 701.14a",
+     "CR 702.2b"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "combat-23",
+   "category": "combat",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that Mutavault cannot attack if played this turn due to summoning sickness and can attack if controlled since the start of the turn, matching the gold ruling's key points exactly. It also correctly cites relevant rules without misleading information and commits to a clear answer.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000326,
+   "tokens": {
+    "input": 563,
+    "cached": 0,
+    "output": 63
+   },
+   "question": "I animate my Mutavault the same turn I played it. Can it attack? What if it was on the battlefield since my turn started?",
+   "gold": "If you played it this turn, no: it hasn't been under your control continuously since your turn began, so it has summoning sickness once it's a creature. If it's been there since the start of your turn, it can attack.",
+   "answer": {
+    "ruling": "Mutavault cannot attack if it was played this turn due to summoning sickness. If it has been under your control since the beginning of your turn, it can attack once animated.",
+    "explanation": "According to CR 302.6, a creature cannot attack if it has not been under its controller's control since the beginning of their most recent turn, which applies to animated lands like Mutavault. CR 305.7 confirms that while Mutavault becomes a creature, it retains its land type and is still subject to summoning sickness if it was just played.",
+    "citations": [
+     "CR 302.6",
+     "CR 305.7"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "commander-02",
+   "category": "commander",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer correctly states that only combat damage from a commander counts toward the 21 commander damage, matching the gold ruling exactly and citing the correct rule.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00023,
+   "tokens": {
+    "input": 419,
+    "cached": 0,
+    "output": 39
+   },
+   "question": "Does noncombat damage from a commander count toward the 21 commander damage?",
+   "gold": "No. Only combat damage from the same commander counts toward the 21.",
+   "answer": {
+    "ruling": "Correct, only combat damage dealt by a commander counts toward the 21 damage needed to eliminate a player.",
+    "explanation": "",
+    "citations": [
+     "CR 903.10a"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "commander-04",
+   "category": "commander",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that hybrid mana symbols count toward color identity and that reminder text is ignored, matching the gold ruling's key points exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000235,
+   "tokens": {
+    "input": 448,
+    "cached": 0,
+    "output": 35
+   },
+   "question": "Does reminder text or a hybrid symbol count toward a card's color identity?",
+   "gold": "Hybrid symbols in the mana cost or rules text count as both colors. Reminder text is ignored for color identity.",
+   "answer": {
+    "ruling": "Neither reminder text nor hybrid mana symbols within reminder text affect a card's color identity. Only mana symbols in the mana cost and rules text are considered (CR 903.4, CR 207.2).",
+    "explanation": "",
+    "citations": [
+     "CR 903.4",
+     "CR 207.2"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "commander-05",
+   "category": "commander",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the first mulligan in a multiplayer Commander game is free, matching the gold ruling's key point exactly. The reasoning and references are consistent and no incorrect information is given.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000249,
+   "tokens": {
+    "input": 438,
+    "cached": 0,
+    "output": 46
+   },
+   "question": "Do I get a free mulligan in a multiplayer Commander game?",
+   "gold": "Yes. In multiplayer games, the first mulligan a player takes doesn't count toward the cards they put on the bottom.",
+   "answer": {
+    "ruling": "Yes, in a multiplayer Commander game, you receive a free mulligan, allowing you to draw a new hand of seven cards without penalty for your first mulligan.",
+    "explanation": "",
+    "citations": [
+     "CR 800.6",
+     "CR 103.5c"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "commander-06",
+   "category": "commander",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the opponent cannot cast their commander from the command zone due to Drannith Magistrate's effect preventing casting from anywhere other than the hand, matching the gold ruling exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000253,
+   "tokens": {
+    "input": 449,
+    "cached": 0,
+    "output": 46
+   },
+   "question": "Drannith Magistrate is on the battlefield. Can my opponent cast their commander?",
+   "gold": "Not from the command zone. Drannith Magistrate stops your opponents from casting spells from anywhere other than their hands.",
+   "answer": {
+    "ruling": "Your opponent cannot cast their commander while Drannith Magistrate is on the battlefield, as its ability prevents them from casting spells from anywhere other than their hands, including the command zone.",
+    "explanation": "",
+    "citations": [
+     "CR 101.2",
+     "Drannith Magistrate"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "copies_objects-02",
+   "category": "copies_objects",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer matches the gold ruling exactly: Clone becomes a 2/2 creature with no name, text, or abilities because it copies the face-down characteristics. The bot correctly cites the relevant rules and commits to the correct outcome.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000285,
+   "tokens": {
+    "input": 493,
+    "cached": 0,
+    "output": 55
+   },
+   "question": "What happens if Clone copies a face-down morph creature?",
+   "gold": "Clone becomes a 2/2 creature with no name, types, mana cost or abilities, because those are the face-down creature's copiable values. Clone itself is face up and can't be turned face up into anything.",
+   "answer": {
+    "ruling": "When Clone copies a face-down morph creature, it becomes a 2/2 colorless creature with no name, abilities, types, or mana cost. This is due to the face-down status modifying the copiable values (CR 707.2, CR 706.2).",
+    "explanation": "",
+    "citations": [
+     "CR 707.2",
+     "CR 706.2"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "copies_objects-03",
+   "category": "copies_objects",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that Clone remains a non-token permanent when copying a token, matching the gold ruling's conclusion that token status isn't copied. The reasoning and citations align with the gold references, and no incorrect information is given.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00026,
+   "tokens": {
+    "input": 442,
+    "cached": 0,
+    "output": 52
+   },
+   "question": "If Clone copies a token, is the Clone a token?",
+   "gold": "No. Being a token isn't a copiable value, so Clone is still a card (a nontoken permanent).",
+   "answer": {
+    "ruling": "Clone remains a non-token permanent even when it copies a token, as it is represented by a card and tokens are defined as markers for permanents not represented by cards.",
+    "explanation": "",
+    "citations": [
+     "CR 111.1",
+     "CR 111.6"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "copies_objects-04",
+   "category": "copies_objects",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly concludes the second Clone becomes a Tarmogoyf, matching the gold ruling's key point. It correctly references copy effects as part of copiable values, consistent with the gold reasoning. The bot commits to the correct answer without hedging.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00028,
+   "tokens": {
+    "input": 463,
+    "cached": 0,
+    "output": 59
+   },
+   "question": "Clone copies another Clone that is copying Tarmogoyf. What does the second Clone become?",
+   "gold": "Tarmogoyf. It copies the copiable values of the first Clone, which include the copy effect, so it becomes a Tarmogoyf.",
+   "answer": {
+    "ruling": "Yes, the second Clone becomes a copy of Tarmogoyf, inheriting its characteristics including power and toughness based on the number of card types in graveyards.",
+    "explanation": "",
+    "citations": [
+     "CR 707.2",
+     "CR 707.3"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "copies_objects-05",
+   "category": "copies_objects",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer correctly states that the mana value of the back face is the same as the front face's mana cost, matching the gold ruling's key point exactly. It correctly references the relevant rule and commits to the correct conclusion.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000269,
+   "tokens": {
+    "input": 457,
+    "cached": 0,
+    "output": 54
+   },
+   "question": "What is the mana value of the back face of a transformed double-faced card?",
+   "gold": "The mana value of its front face. A transforming (nonmodal) DFC's back face uses the front face's mana cost for mana value.",
+   "answer": {
+    "ruling": "The mana value of the back face of a transformed double-faced card is the same as the front face's mana cost, as it does not have its own mana cost according to CR 712.4a.",
+    "explanation": "",
+    "citations": [
+     "CR 712.4a"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "copies_objects-06",
+   "category": "copies_objects",
+   "split": "dev",
+   "correct": false,
+   "reason": "The bot incorrectly states that the mana value is always based on the front face's mana cost, contradicting the gold ruling that the mana value is that of the face that's up (the back face land has mana value 0).",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000302,
+   "tokens": {
+    "input": 538,
+    "cached": 0,
+    "output": 54
+   },
+   "question": "What is the mana value of a modal double-faced card played as its back face land, like a pathway or MDFC land?",
+   "gold": "The mana value of the back face, since a modal DFC on the battlefield only has the characteristics of the face that's up. A land back face has mana value 0.",
+   "answer": {
+    "ruling": "The mana value of a modal double-faced card (MDFC) is determined by the mana cost of its front face, even when playing the back face.",
+    "explanation": "According to CR 202.3b, the mana value of the back face of a nonmodal double-faced permanent or spell is calculated using the mana cost of its front face. This principle similarly applies to MDFCs, meaning that regardless of which face is played, the mana value remains based on the front face's mana cost.",
+    "citations": [
+     "CR 202.3b"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "copies_objects-07",
+   "category": "copies_objects",
+   "split": "dev",
+   "correct": true,
+   "reason": "The answer correctly states the mana value is 4 in the graveyard and 2 when casting Ice, matching the gold ruling exactly. It does not contain any incorrect information and commits to the correct conclusion.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000287,
+   "tokens": {
+    "input": 526,
+    "cached": 0,
+    "output": 48
+   },
+   "question": "What's the mana value of Fire // Ice in my graveyard? And while I'm casting Ice?",
+   "gold": "In the graveyard it's 4 (halves combined: {1}{R} + {1}{U}). While casting Ice on the stack, it's 2.",
+   "answer": {
+    "ruling": "The mana value of the split card Fire // Ice is 4 in the graveyard and 2 when casting Ice.",
+    "explanation": "According to CR 106.10, the mana value of a split card is the sum of the mana values of both halves when in the graveyard, which for Fire // Ice is 4 (2 for Fire and 2 for Ice). When casting one half, the mana value is only that of the half being cast, so casting Ice has a mana value of 2.",
+    "citations": [
+     "CR 106.10"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "copies_objects-08",
+   "category": "copies_objects",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states the mana value as 2, matching the gold ruling, and correctly explains that only the Adventure's characteristics matter on the stack. The cited rules support this. No incorrect information is given.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000257,
+   "tokens": {
+    "input": 447,
+    "cached": 0,
+    "output": 49
+   },
+   "question": "When I cast Bonecrusher Giant's adventure Stomp, what is the spell's mana value?",
+   "gold": "2, because on the stack as an Adventure it has only the Adventure's characteristics (Stomp costs {1}{R}).",
+   "answer": {
+    "ruling": "The mana value of Stomp from Bonecrusher Giant is 2, based on its mana cost of \\(1\\text{R}\\).",
+    "explanation": "",
+    "citations": [
+     "CR 601.2f",
+     "CR 202.3f"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "copies_objects-09",
+   "category": "copies_objects",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer correctly states that the mana value of a face-down creature is 0 and cites the correct rule 708.2a, matching the gold ruling exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00023,
+   "tokens": {
+    "input": 408,
+    "cached": 0,
+    "output": 42
+   },
+   "question": "What's the mana value of a face-down creature?",
+   "gold": "0. A face-down permanent has no mana cost.",
+   "answer": {
+    "ruling": "The mana value of a face-down creature is 0, as it has no mana cost according to rule 708.2a.",
+    "explanation": "",
+    "citations": [
+     "CR 708.2a"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "copies_objects-10",
+   "category": "copies_objects",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer matches the gold ruling exactly: it confirms that the copy keeps the value of X and whether it was kicked, citing the correct rule. There is no misleading or incorrect information.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00025,
+   "tokens": {
+    "input": 442,
+    "cached": 0,
+    "output": 46
+   },
+   "question": "If I copy a spell that was cast with X=5 or that was kicked, does the copy keep X and kicker?",
+   "gold": "Yes. A copy of a spell copies the choices made when casting it, including the value of X and whether it was kicked.",
+   "answer": {
+    "ruling": "Yes, when you copy a spell, the copy retains the value of X and whether it was kicked, as per CR 707.10.",
+    "explanation": "",
+    "citations": [
+     "CR 707.10"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "copies_objects-11",
+   "category": "copies_objects",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the legend rule applies and that you must choose one to keep, matching the gold ruling exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00025,
+   "tokens": {
+    "input": 501,
+    "cached": 0,
+    "output": 31
+   },
+   "question": "I make a token copy of my legendary creature. Do I have to get rid of one?",
+   "gold": "Yes. The token has the same name and is legendary, so the legend rule applies and you choose one to keep.",
+   "answer": {
+    "ruling": "Yes, when you create a token copy of a legendary creature, you must choose one to keep and put the other into the graveyard due to the legend rule.",
+    "explanation": "According to rule 704.5j, if you control two or more legendary permanents with the same name, you must choose one to keep and put the others into their owners' graveyards. This applies when a token copy of a legendary creature is created, triggering the legend rule.",
+    "citations": [
+     "CR 704.5j"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "keywords-01",
+   "category": "keywords",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that Wrath of God does not target and thus can destroy creatures with hexproof, matching the gold ruling's key points exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000236,
+   "tokens": {
+    "input": 442,
+    "cached": 0,
+    "output": 37
+   },
+   "question": "Can Wrath of God destroy a creature with hexproof?",
+   "gold": "Yes. Hexproof only stops targeting, and Wrath of God doesn't target.",
+   "answer": {
+    "ruling": "\"Wrath of God\" can destroy a creature with hexproof because it does not target any creatures. Hexproof only prevents targeting, and since \"Wrath of God\" affects all creatures simultaneously, it bypasses that protection.",
+    "explanation": "",
+    "citations": [
+     "CR 702.11b",
+     "CR 115.10a"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "keywords-02",
+   "category": "keywords",
+   "split": "dev",
+   "correct": true,
+   "reason": "The answer correctly states that shroud prevents all players from targeting the creature, while hexproof only prevents opponents from targeting it, allowing you to target your own hexproof creature. It matches all key points and does not contain errors.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000291,
+   "tokens": {
+    "input": 516,
+    "cached": 0,
+    "output": 53
+   },
+   "question": "What's the difference between shroud and hexproof? Can I target my own hexproof creature?",
+   "gold": "Shroud means it can't be targeted by any spells or abilities, including yours. Hexproof only stops opponents' spells and abilities, so you can target your own hexproof creature.",
+   "answer": {
+    "ruling": "You can target your own hexproof creature with your spells and abilities, but you cannot target a creature with shroud at all.",
+    "explanation": "Shroud prevents any player from targeting the permanent, including its controller, while hexproof only prevents opponents from targeting it. Therefore, you can target your own hexproof creature, but not a creature with shroud.",
+    "citations": [
+     "CR 702.11",
+     "CR 702.18"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "keywords-03",
+   "category": "keywords",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that protection from white does not prevent destruction by Wrath of God because it does not target, matching the gold ruling's conclusion and reasoning.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000249,
+   "tokens": {
+    "input": 466,
+    "cached": 0,
+    "output": 39
+   },
+   "question": "Does protection from white save a creature from Wrath of God?",
+   "gold": "No. Protection stops damage, enchanting/equipping, blocking and targeting from white sources. Wrath of God doesn't target, it destroys, so the creature is destroyed.",
+   "answer": {
+    "ruling": "A creature with protection from white will still be destroyed by \"Wrath of God\" because it does not target creatures. Protection does not prevent destruction effects that do not involve targeting.",
+    "explanation": "",
+    "citations": [
+     "CR 702.16b",
+     "CR 701.7a",
+     "Wrath of God"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "keywords-04",
+   "category": "keywords",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that ward triggers and the spell or ability is countered if the cost is not paid, matching the gold ruling's key point. The bot's citation is slightly off (702.15b instead of 702.21a), but the explanation is accurate and not misleading.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00028,
+   "tokens": {
+    "input": 436,
+    "cached": 0,
+    "output": 66
+   },
+   "question": "If I target a creature with ward 2 and don't pay, what happens?",
+   "gold": "Ward triggers and counters your spell or ability unless you pay {2}. If you don't pay, it's countered.",
+   "answer": {
+    "ruling": "Ward is a protective ability that triggers when a creature is targeted by a spell or ability an opponent controls; if the ward cost is not paid, that spell or ability is countered.",
+    "explanation": "",
+    "citations": [
+     "CR 702.15b"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "keywords-10",
+   "category": "keywords",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the Aura is put into its owner's graveyard as a state-based action due to protection from the Aura's color, matching the gold ruling exactly. The bot's answer is accurate and commits to the correct outcome.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000262,
+   "tokens": {
+    "input": 439,
+    "cached": 0,
+    "output": 54
+   },
+   "question": "My creature has an Aura from my opponent and then gains protection from that Aura's color. What happens to the Aura?",
+   "gold": "The Aura is put into its owner's graveyard as a state-based action.",
+   "answer": {
+    "ruling": "Yes, if your creature gains protection from the color of an Aura controlled by your opponent, that Aura will be put into your opponent's graveyard as a state-based action.",
+    "explanation": "",
+    "citations": [
+     "CR 702.16c"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "keywords-11",
+   "category": "keywords",
+   "split": "dev",
+   "correct": false,
+   "reason": "invented rule number(s) ['702.34b', '702.34c']; The bot correctly states that you can cast the creature card during your opponent's turn when the madness trigger resolves, matching the gold ruling's conclusion and reasoning. The cited rules support this, and no incorrect information is given.",
+   "bad_citations": [
+    "702.34b",
+    "702.34c"
+   ],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00028,
+   "tokens": {
+    "input": 496,
+    "cached": 0,
+    "output": 51
+   },
+   "question": "If I discard a creature with madness, can I cast it during my opponent's turn?",
+   "gold": "Yes. When the madness trigger resolves, you may cast it for its madness cost right then, ignoring normal timing restrictions.",
+   "answer": {
+    "ruling": "Yes, you can cast a creature card with madness during your opponent's turn when you discard it, as madness allows you to do so immediately upon discarding.",
+    "explanation": "Madness allows you to cast a card for its madness cost immediately when it is discarded, overriding the normal timing restrictions for casting creature spells. This means that even during your opponent's turn, you can cast the discarded creature card.",
+    "citations": [
+     "CR 702.34b",
+     "CR 702.34c"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "keywords-12",
+   "category": "keywords",
+   "split": "dev",
+   "correct": false,
+   "reason": "The bot correctly states that you must sacrifice Solitude if you pay its evoke cost, but it fails to mention the possibility of flickering Solitude in response to the sacrifice trigger to keep it on the battlefield, which is the key point of the gold ruling. The bot does not commit to the correct answer that you can keep it by flickering it in response.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000321,
+   "tokens": {
+    "input": 482,
+    "cached": 0,
+    "output": 80
+   },
+   "question": "I evoke Solitude. Can I keep it on the battlefield?",
+   "gold": "Yes. In response to the evoke sacrifice trigger, flicker it (for example with Ephemerate). It returns as a new object, so it isn't sacrificed, and its enters ability triggers again.",
+   "answer": {
+    "ruling": "When you evoke Solitude, you must sacrifice it as soon as it enters the battlefield. This is due to the evoke ability requiring you to sacrifice the creature if its evoke cost was paid (CR 702.74a).",
+    "explanation": "",
+    "citations": [
+     "CR 702.74a",
+     "Solitude"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "keywords-13",
+   "category": "keywords",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the +1/+1 and -1/-1 counters cancel out, leaving no -1/-1 counter when the creature dies again, so persist triggers again. This matches the gold ruling's key points exactly and cites appropriate rules without error.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000326,
+   "tokens": {
+    "input": 575,
+    "cached": 0,
+    "output": 60
+   },
+   "question": "My persist creature came back with a -1/-1 counter. Then I put a +1/+1 counter on it. If it dies again, does persist bring it back?",
+   "gold": "Yes. The +1/+1 and -1/-1 counters cancel out as a state-based action, so it has no -1/-1 counter when it dies and persist triggers again.",
+   "answer": {
+    "ruling": "Yes, the creature will return to the battlefield with a -1/-1 counter if it dies after the counters have canceled each other out.",
+    "explanation": "When the creature with persist dies and returns with a -1/-1 counter, adding a +1/+1 counter will cause both counters to cancel each other out, leaving the creature with no counters. Since it has no -1/-1 counters at the time of death, persist will trigger again, allowing it to return to the battlefield with a -1/-1 counter.",
+    "citations": [
+     "CR 702.79a",
+     "CR 704.5q"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "keywords-15",
+   "category": "keywords",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that only one alternative cost can be used and that you must choose either the mana cost or one alternative cost, matching the gold ruling's conclusion. It does not contradict the gold ruling and commits to the answer.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000274,
+   "tokens": {
+    "input": 473,
+    "cached": 0,
+    "output": 53
+   },
+   "question": "Can I cast a spell using two alternative costs at once, like evoke and 'without paying its mana cost'?",
+   "gold": "No. Only one alternative cost can be applied to a spell. You can combine one alternative cost with additional costs, though.",
+   "answer": {
+    "ruling": "You cannot cast a spell using both evoke and \"without paying its mana cost\" simultaneously. According to CR 601.2b and CR 601.2f, you must choose either the mana cost or one alternative cost, but not both.",
+    "explanation": "",
+    "citations": [
+     "CR 601.2b",
+     "CR 601.2f"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "keywords-16",
+   "category": "keywords",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that cycling is not casting a card and that casting triggers do not occur, matching the gold ruling's key points exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000231,
+   "tokens": {
+    "input": 437,
+    "cached": 0,
+    "output": 35
+   },
+   "question": "Is cycling a card 'casting' it?",
+   "gold": "No. Cycling is an activated ability from your hand; you discard the card, so it doesn't trigger 'whenever you cast' abilities.",
+   "answer": {
+    "ruling": "Cycling a card does not involve casting it as a spell, so effects that trigger on casting a spell will not trigger, and counterspells cannot counter a cycling action.",
+    "explanation": "",
+    "citations": [
+     "CR 702.29a"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "keywords-17",
+   "category": "keywords",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer matches the gold ruling exactly: it confirms that changelings count as Elves for the effect and correctly cites the changeling ability as the reason.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000243,
+   "tokens": {
+    "input": 447,
+    "cached": 0,
+    "output": 40
+   },
+   "question": "Does a changeling creature count as an Elf for 'Elves you control get +1/+1'?",
+   "gold": "Yes. Changeling means it is every creature type, including Elf, in all zones.",
+   "answer": {
+    "ruling": "Yes, a changeling creature counts as an Elf for effects like \"Elves you control get +1/+1.\" This is due to the changeling ability, which makes it every creature type, including Elf.",
+    "explanation": "",
+    "citations": [
+     "CR 702.73a"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "keywords-18",
+   "category": "keywords",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that paying kicker does not increase a spell's mana value and cites appropriate rules, matching the gold ruling's conclusion and reasoning.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000237,
+   "tokens": {
+    "input": 448,
+    "cached": 0,
+    "output": 36
+   },
+   "question": "Does paying kicker increase a spell's mana value?",
+   "gold": "No. Mana value is based only on the mana cost; additional costs like kicker don't change it.",
+   "answer": {
+    "ruling": "Paying a kicker cost does not increase a spell's mana value; it remains equal to the mana cost printed on the card. This is supported by CR 202.3 and CR 702.33a.",
+    "explanation": "",
+    "citations": [
+     "CR 202.3",
+     "CR 702.33a"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "layers-02",
+   "category": "layers",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer correctly concludes the creature's final power and toughness is 1/2, matching the gold ruling. It correctly explains the layer order with base-setting in 7b and counters in 7c, consistent with the gold reasoning and references. No incorrect or misleading information is present.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000323,
+   "tokens": {
+    "input": 539,
+    "cached": 0,
+    "output": 67
+   },
+   "question": "My creature has a +1/+1 counter. An effect says it 'has base power and toughness 0/1'. What is it?",
+   "gold": "1/2. The base-setting effect applies in layer 7b, and the +1/+1 counter applies afterward in layer 7c.",
+   "answer": {
+    "ruling": "If a creature's base power and toughness are set to 0/1 and it has a +1/+1 counter, its final power and toughness will be 1/2.",
+    "explanation": "The base power and toughness are set first in layer 7b, resulting in 0/1. Then, in layer 7c, the +1/+1 counter is applied, increasing the power and toughness to 1/2.",
+    "citations": [
+     "CR 613.1",
+     "CR 613.3",
+     "CR 613.4",
+     "CR 613.6"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "layers-04",
+   "category": "layers",
+   "split": "dev",
+   "correct": false,
+   "reason": "The bot did not provide an answer, so it cannot be evaluated against the gold ruling.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00022,
+   "tokens": {
+    "input": 451,
+    "cached": 0,
+    "output": 25
+   },
+   "question": "Blood Moon is on the battlefield with Urborg, Tomb of Yawgmoth. Are all lands Swamps?",
+   "gold": "No. Urborg is nonbasic, so Blood Moon makes it a Mountain and it loses its ability. Urborg's effect depends on Blood Moon's, so Blood Moon applies first. Lands are not Swamps; Urborg just taps for {R}.",
+   "answer": {
+    "ruling": "",
+    "explanation": "",
+    "citations": [],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "layers-05",
+   "category": "layers",
+   "split": "dev",
+   "correct": false,
+   "reason": "The bot incorrectly states that Dryad Arbor remains a Forest and is unaffected by Blood Moon, which contradicts the gold ruling that it becomes a Mountain and loses Forest type. This is a fundamental error about how Blood Moon affects Dryad Arbor.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000307,
+   "tokens": {
+    "input": 547,
+    "cached": 0,
+    "output": 55
+   },
+   "question": "What happens to Dryad Arbor under Blood Moon?",
+   "gold": "It becomes a Mountain: it loses the Forest land type and gains Mountain, so it taps for {R} instead of {G}. It's still a 1/1 green Dryad creature land, since only its land type changed.",
+   "answer": {
+    "ruling": "Under Blood Moon, Dryad Arbor remains unchanged as a Forest land and a creature, retaining its ability to tap for green mana.",
+    "explanation": "Blood Moon changes nonbasic lands to Mountains, but Dryad Arbor is a basic land (Forest) and is not affected by this rule. According to CR 305.7, only nonbasic lands lose their old land types when affected by such effects, while CR 205.1a confirms that setting an object's subtype replaces existing subtypes without affecting card types or supertypes.",
+    "citations": [
+     "CR 305.7",
+     "CR 205.1a"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "layers-07",
+   "category": "layers",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer correctly concludes that Tarmogoyf becomes a 1/1 blue Frog with no abilities until end of turn, matching all key points exactly. It correctly explains that Turn to Frog removes abilities and sets base power/toughness to 1/1, consistent with the gold ruling. The cited rules support the reasoning and do not contradict the gold ruling.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000355,
+   "tokens": {
+    "input": 555,
+    "cached": 0,
+    "output": 83
+   },
+   "question": "Tarmogoyf gets hit by Turn to Frog. What is it?",
+   "gold": "A 1/1 blue Frog with no abilities until end of turn. Losing abilities removes its power/toughness-defining ability, and Turn to Frog sets base P/T to 1/1.",
+   "answer": {
+    "ruling": "When Tarmogoyf is affected by Turn to Frog, it becomes a 1/1 blue Frog creature with no abilities until end of turn.",
+    "explanation": "The interaction follows the layer system where Turn to Frog first changes Tarmogoyf's type and color, removes its abilities, and finally sets its power and toughness to 1/1. Tarmogoyf's characteristic-defining ability is overridden by Turn to Frog's effect, resulting in it being a 1/1 blue Frog with no abilities.",
+    "citations": [
+     "CR 613.1",
+     "CR 613.3",
+     "CR 613.7",
+     "CR 613.8"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "layers-08",
+   "category": "layers",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly concludes that Grindstone mills the entire library because all cards share the named color blue, matching the gold ruling's key points exactly without errors.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000266,
+   "tokens": {
+    "input": 512,
+    "cached": 0,
+    "output": 38
+   },
+   "question": "With Painter's Servant naming blue on the battlefield, what does Grindstone do?",
+   "gold": "Every card is blue, so any two milled cards share a color and Grindstone repeats until the target player's whole library is milled.",
+   "answer": {
+    "ruling": "With Painter's Servant naming blue, Grindstone will mill the entire library of the targeted player, as all milled cards will share the color blue.",
+    "explanation": "Painter's Servant's ability makes all cards blue, which means any two cards milled by Grindstone will always share the color blue. Since Grindstone's ability repeats as long as the milled cards share a color, it will continue milling until the target player's library is empty.",
+    "citations": [
+     "CR 201.4",
+     "CR 109.2",
+     "CR 109.5"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "layers-09",
+   "category": "layers",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the Aura remains under the control of its original controller, matching the gold ruling's key point exactly. The bot's references are slightly different but valid and do not contradict the ruling.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000261,
+   "tokens": {
+    "input": 460,
+    "cached": 0,
+    "output": 48
+   },
+   "question": "If I gain control of my opponent's creature that has their Aura on it, who controls the Aura?",
+   "gold": "Your opponent still controls the Aura. Changing control of the enchanted creature doesn't change control of the Aura.",
+   "answer": {
+    "ruling": "When you gain control of a creature with an Aura attached, the Aura remains under the control of its original controller. Control of an Aura is independent of the control of the creature it enchants (CR 303.4g, CR 303.4k).",
+    "explanation": "",
+    "citations": [
+     "CR 303.4g",
+     "CR 303.4k"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "layers-10",
+   "category": "layers",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly concludes the creature is 4/4, matching the gold ruling. It correctly explains that the later timestamped effect wins in the same layer, consistent with the gold reasoning and references. No incorrect or misleading information is present.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000294,
+   "tokens": {
+    "input": 516,
+    "cached": 0,
+    "output": 55
+   },
+   "question": "Two effects set a creature's base power and toughness: first one made it 1/1, then a later one made it 4/4. What is it?",
+   "gold": "4/4. Both apply in layer 7b in timestamp order, so the later effect wins.",
+   "answer": {
+    "ruling": "The creature's base power and toughness will be 4/4, as the most recent effect takes precedence according to the timestamp system outlined in CR 613.7.",
+    "explanation": "When multiple effects set a creature's base power and toughness, they are applied in layers according to their timestamps. CR 613.7 specifies that the most recent effect overrides earlier ones, resulting in the creature being 4/4.",
+    "citations": [
+     "CR 613.1",
+     "CR 613.7"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "replacement-01",
+   "category": "replacement",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that 'when this creature dies' abilities do not trigger because Rest in Peace exiles the creature instead of putting it into the graveyard, matching the gold ruling's conclusion and reasoning exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00029,
+   "tokens": {
+    "input": 528,
+    "cached": 0,
+    "output": 49
+   },
+   "question": "With Rest in Peace out, do 'when this creature dies' abilities trigger?",
+   "gold": "No. 'Dies' means put into a graveyard from the battlefield. Rest in Peace exiles it instead, so it never dies.",
+   "answer": {
+    "ruling": "Correct, \"Rest in Peace\" prevents \"when this creature dies\" abilities from triggering because it exiles creatures instead of sending them to the graveyard.",
+    "explanation": "\"When this creature dies\" abilities specifically trigger when a creature is put into a graveyard from the battlefield (CR 603.2f). Since \"Rest in Peace\" replaces this event by exiling the creature instead (CR 614.1c), the condition for the ability to trigger is never satisfied.",
+    "citations": [
+     "CR 603.2f",
+     "CR 614.1c",
+     "Rest in Peace"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "replacement-04",
+   "category": "replacement",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that Walking Ballista enters with 6 counters when Hardened Scales is applied first, matching the gold ruling's key points and reasoning. It commits to the correct final answer and does not contradict any rules.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000294,
+   "tokens": {
+    "input": 523,
+    "cached": 0,
+    "output": 53
+   },
+   "question": "I cast Walking Ballista for X=2 with Hardened Scales and Doubling Season out. How many counters does it enter with?",
+   "gold": "Up to 6. You choose the order of the replacement effects: Hardened Scales first (2+1=3), then Doubling Season (3x2=6). The other order gives 5.",
+   "answer": {
+    "ruling": "Walking Ballista enters the battlefield with 6 +1/+1 counters due to the interaction of Hardened Scales and Doubling Season. You can apply Hardened Scales first to increase the counters from 2 to 3, then Doubling Season doubles them to 6.",
+    "explanation": "",
+    "citations": [
+     "CR 614.1",
+     "CR 616.1",
+     "Hardened Scales",
+     "Doubling Season",
+     "Walking Ballista"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "replacement-07",
+   "category": "replacement",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that infect damage causes poison counters instead of life loss and mentions the loss condition. It does not contradict any key points and aligns with the gold ruling's conclusion.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000248,
+   "tokens": {
+    "input": 448,
+    "cached": 0,
+    "output": 43
+   },
+   "question": "Does infect damage make a player lose life?",
+   "gold": "No. Damage from an infect source gives the player that many poison counters instead of life loss; to creatures it gives -1/-1 counters.",
+   "answer": {
+    "ruling": "Infect damage causes a player to receive poison counters instead of losing life, and a player loses the game if they accumulate ten or more poison counters.",
+    "explanation": "",
+    "citations": [
+     "CR 702.90b"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "replacement-08",
+   "category": "replacement",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly identifies 'enters tapped' as a static ability (replacement effect) and that it does not use the stack, matching the gold ruling's conclusion that it is not a triggered ability and cannot be responded to before the permanent taps. Although the bot does not explicitly say 'no' or mention 'replacement effect,' it implies the same by stating it is a static ability and referencing the correct rule. Therefore, it reaches the same conclusion without error.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000338,
+   "tokens": {
+    "input": 450,
+    "cached": 0,
+    "output": 99
+   },
+   "question": "Is 'enters tapped' a triggered ability I can respond to before the permanent taps?",
+   "gold": "No. 'Enters tapped' is a replacement effect; the permanent simply enters the battlefield tapped and there's no window to respond.",
+   "answer": {
+    "ruling": "The \"enters tapped\" ability is a static ability that causes the permanent to enter the battlefield tapped without using the stack, as stated in CR 603.6d.",
+    "explanation": "",
+    "citations": [
+     "CR 603.6d"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "replacement-09",
+   "category": "replacement",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the creature stays exiled and does not return because Containment Priest exiles it when it tries to enter the battlefield without being cast. The reasoning matches the gold ruling exactly, and no incorrect rules are stated.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000302,
+   "tokens": {
+    "input": 540,
+    "cached": 0,
+    "output": 54
+   },
+   "question": "Containment Priest is out. I cast Ephemerate on my creature. What happens?",
+   "gold": "Your creature is exiled and never comes back. When Ephemerate tries to return it, it's a nontoken creature entering without being cast, so Containment Priest exiles it instead. Rebound still works for Ephemerate itself.",
+   "answer": {
+    "ruling": "Your creature will be exiled by **Containment Priest** instead of entering the battlefield after being returned from exile by **Ephemerate**.",
+    "explanation": "When **Ephemerate** resolves, it exiles your creature, and upon attempting to return, the creature is treated as a new object due to the zone change (CR 400.7). Since it wasn't cast, **Containment Priest**'s ability triggers, exiling the creature instead of allowing it to enter the battlefield.",
+    "citations": [
+     "CR 400.7",
+     "Containment Priest"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "replacement-10",
+   "category": "replacement",
+   "split": "dev",
+   "correct": true,
+   "reason": "The answer correctly states that you win the game instead of losing when drawing from an empty library with Laboratory Maniac, matching the gold ruling's key points and reasoning about replacement effects. It commits to the correct outcome without error.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000288,
+   "tokens": {
+    "input": 513,
+    "cached": 0,
+    "output": 52
+   },
+   "question": "With Laboratory Maniac on the battlefield, what happens if I draw from an empty library?",
+   "gold": "You win the game. Laboratory Maniac replaces drawing from an empty library with winning, so you never attempt the losing draw.",
+   "answer": {
+    "ruling": "You win the game when you draw a card from an empty library with Laboratory Maniac on the battlefield instead of losing.",
+    "explanation": "When you attempt to draw a card from an empty library, CR 704.5b states you would normally lose the game. However, Laboratory Maniac's ability replaces this outcome with a win condition, as it specifies that you win the game instead of losing when you would draw from an empty library, following the definition of replacement effects in CR 614.1a.",
+    "citations": [
+     "CR 704.5b",
+     "CR 614.1a",
+     "Laboratory Maniac"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "replacement-11",
+   "category": "replacement",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that a token creature does die when destroyed and triggers 'whenever a creature dies' abilities. It also correctly explains that the token goes to the graveyard briefly before ceasing to exist, matching the gold ruling's key points. The bot's citations are slightly different but valid and do not contradict the ruling.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000324,
+   "tokens": {
+    "input": 519,
+    "cached": 0,
+    "output": 73
+   },
+   "question": "Does a token creature 'die' if it's destroyed, for 'whenever a creature dies' triggers?",
+   "gold": "Yes. A token goes to the graveyard briefly before ceasing to exist, so it dies and those abilities trigger.",
+   "answer": {
+    "ruling": "Yes, a token creature does \"die\" when destroyed, triggering \"whenever a creature dies\" abilities.",
+    "explanation": "A token is treated like any other permanent and is subject to effects that destroy it. When a token is destroyed, it goes to the graveyard, which triggers any abilities that activate when a creature dies, even though the token ceases to exist shortly after.",
+    "citations": [
+     "CR 111.6",
+     "CR 700.4",
+     "CR 603.6c",
+     "CR 111.8"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "sba_zones-03",
+   "category": "sba_zones",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that a creature with 0 toughness is put into the graveyard as a state-based action and that indestructible does not prevent this because it is not destruction. The final ruling matches the gold ruling exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000294,
+   "tokens": {
+    "input": 523,
+    "cached": 0,
+    "output": 53
+   },
+   "question": "Does an indestructible creature with 0 toughness die?",
+   "gold": "Yes. A creature with 0 or less toughness is put into the graveyard as a state-based action. That isn't destruction, so indestructible doesn't stop it.",
+   "answer": {
+    "ruling": "A creature with 0 toughness is put into its owner's graveyard as a state-based action, regardless of whether it is indestructible.",
+    "explanation": "According to CR 704.5f, a creature with 0 toughness is immediately put into the graveyard as a state-based action. Indestructible (CR 702.12b) only prevents destruction from lethal damage or effects that say 'destroy', but does not prevent a creature from being put into the graveyard for having 0 toughness.",
+    "citations": [
+     "CR 704.5f",
+     "CR 702.12b"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "sba_zones-05",
+   "category": "sba_zones",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that one +1/+1 and one -1/-1 counter are removed, leaving one +1/+1 counter, matching the gold ruling's key points exactly. The citation number differs but the rule referenced is correct and not misleading.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000272,
+   "tokens": {
+    "input": 447,
+    "cached": 0,
+    "output": 58
+   },
+   "question": "My creature has two +1/+1 counters and one -1/-1 counter. What happens to the counters?",
+   "gold": "One +1/+1 and one -1/-1 counter are removed as a state-based action, leaving one +1/+1 counter.",
+   "answer": {
+    "ruling": "One +1/+1 counter and one -1/-1 counter will cancel each other out, leaving your creature with one +1/+1 counter.",
+    "explanation": "",
+    "citations": [
+     "CR 122.5"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "sba_zones-06",
+   "category": "sba_zones",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly concludes the game is a draw when both players reach 0 life simultaneously, matching the gold ruling's key point. The bot's reasoning and citations align with the gold references, and it commits to a clear answer.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000252,
+   "tokens": {
+    "input": 419,
+    "cached": 0,
+    "output": 53
+   },
+   "question": "Both players go to 0 life at the same time. Who wins?",
+   "gold": "Nobody. Both lose simultaneously, so the game is a draw.",
+   "answer": {
+    "ruling": "If both players reach 0 life simultaneously, the game results in a draw because neither player remains to win the game.",
+    "explanation": "",
+    "citations": [
+     "CR 704.5a",
+     "CR 104.2a"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "sba_zones-07",
+   "category": "sba_zones",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the player loses the game the next time state-based actions are checked after attempting to draw from an empty library, matching the gold ruling's key point exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000241,
+   "tokens": {
+    "input": 431,
+    "cached": 0,
+    "output": 43
+   },
+   "question": "If I have to draw a card from an empty library, do I lose right away?",
+   "gold": "You lose the next time state-based actions are checked, not at the moment of the draw.",
+   "answer": {
+    "ruling": "Yes, if you attempt to draw a card from an empty library, you will lose the game the next time state-based actions are checked.",
+    "explanation": "",
+    "citations": [
+     "CR 704.5b"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "sba_zones-08",
+   "category": "sba_zones",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the flickered creature returns as a new object, losing all +1/+1 counters, and that the Aura becomes unattached and goes to the graveyard. The reasoning and references align with the gold ruling.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000288,
+   "tokens": {
+    "input": 503,
+    "cached": 0,
+    "output": 54
+   },
+   "question": "If I flicker my creature that has an Aura and +1/+1 counters on it, what happens to them?",
+   "gold": "It returns as a new object. The counters are gone, and the Aura is no longer attached to anything, so it goes to the graveyard as a state-based action.",
+   "answer": {
+    "ruling": "When you flicker a creature, it loses all Auras and +1/+1 counters. Auras go to the graveyard because they are no longer attached (CR 704.5n), and +1/+1 counters are removed since the creature is treated as a new object (CR 400.7).",
+    "explanation": "",
+    "citations": [
+     "CR 704.5n",
+     "CR 400.7"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "sba_zones-10",
+   "category": "sba_zones",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the token ceases to exist when it leaves the battlefield and is bounced to the hand, matching the gold ruling's key point. The bot's citation is slightly off (111.6 vs 111.8), but the explanation is accurate and not misleading.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000277,
+   "tokens": {
+    "input": 436,
+    "cached": 0,
+    "output": 64
+   },
+   "question": "What happens to a token that's bounced to my hand?",
+   "gold": "It ceases to exist as a state-based action once it's in a zone other than the battlefield.",
+   "answer": {
+    "ruling": "When a token is bounced to your hand, it ceases to exist as it cannot exist in that zone. According to CR 111.6, tokens only exist on the battlefield and disappear when moved to another zone.",
+    "explanation": "",
+    "citations": [
+     "CR 111.6"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "sba_zones-11",
+   "category": "sba_zones",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly concludes that you cannot save the creature after the spell resolves because state-based actions (SBAs) are checked before anyone receives priority, causing the creature to die before you can respond. This matches the gold ruling's key points exactly and does not contain any misleading information.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000329,
+   "tokens": {
+    "input": 570,
+    "cached": 0,
+    "output": 63
+   },
+   "question": "My 2/2 was just dealt 2 damage by a spell. Can I give it +0/+1 after the spell resolves to save it?",
+   "gold": "No. State-based actions are checked before anyone gets priority, so it dies before you could respond. You'd have to pump it in response to the spell.",
+   "answer": {
+    "ruling": "You cannot save your 2/2 creature by giving it +0/+1 after the spell resolves, as it will be destroyed due to having damage marked on it equal to its toughness before you can respond.",
+    "explanation": "According to CR 119.6, damage marked on a creature remains until the end of the turn. CR 704.5g states that if a creature has damage equal to or greater than its toughness, it is destroyed as a state-based action. Since state-based actions are checked immediately after the spell resolves, your creature will be destroyed before you can give it +0/+1.",
+    "citations": [
+     "CR 119.6",
+     "CR 704.5g"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "sba_zones-12",
+   "category": "sba_zones",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that phased-out tokens continue to exist and that Auras attached to phased-out permanents phase out and back in with them, matching the gold ruling's key points. It does not contradict any rules or hedge its answer. The mention about Aura effects expiring is additional detail but not contradictory.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000319,
+   "tokens": {
+    "input": 522,
+    "cached": 0,
+    "output": 69
+   },
+   "question": "What does a creature 'phased out' mean for tokens and Auras? Does a phased-out token cease to exist?",
+   "gold": "Phased-out permanents are treated as though they don't exist, but they don't change zones. Tokens continue to exist while phased out, and Auras and Equipment attached to it phase out with it.",
+   "answer": {
+    "ruling": "Phased-out tokens continue to exist on the battlefield, and Auras attached to phased-out permanents also phase out and back in with them. However, if an Aura's effect expires while it is phased out, it will not affect the permanent when it phases back in.",
+    "explanation": "",
+    "citations": [
+     "CR 702.26b",
+     "CR 702.26d",
+     "CR 702.26f"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "sba_zones-13",
+   "category": "sba_zones",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that you cannot pay 2 life if you are at 1 life, matching the gold ruling's conclusion and reasoning. It cites the correct rule and does not contradict any key points.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000256,
+   "tokens": {
+    "input": 448,
+    "cached": 0,
+    "output": 48
+   },
+   "question": "Can I pay 2 life for something when I'm at 1 life?",
+   "gold": "No. You can only pay life if your life total is at least the amount. (You can always pay 0 life.)",
+   "answer": {
+    "ruling": "You cannot pay 2 life if you are at 1 life, as your life total must be greater than or equal to the amount you need to pay (CR 119.4).",
+    "explanation": "",
+    "citations": [
+     "CR 119.4",
+     "CR 118.3"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "sba_zones-14",
+   "category": "sba_zones",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that there is no mana burn and that unspent mana empties at the end of each step and phase, matching the gold ruling exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000238,
+   "tokens": {
+    "input": 438,
+    "cached": 0,
+    "output": 39
+   },
+   "question": "Is there still mana burn? What happens to mana I don't use?",
+   "gold": "There's no mana burn. Unused mana simply empties from your mana pool at the end of each step and phase.",
+   "answer": {
+    "ruling": "Mana burn no longer exists in Magic: The Gathering, and unspent mana simply disappears at the end of each step and phase without causing any damage or penalties.",
+    "explanation": "",
+    "citations": [
+     "CR 106.4"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "sba_zones-15",
+   "category": "sba_zones",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that the Equipment stays attached and that you still control the Equipment, matching all key points of the gold ruling. It also correctly references relevant rules and commits to the answer without hedging.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00027,
+   "tokens": {
+    "input": 483,
+    "cached": 0,
+    "output": 48
+   },
+   "question": "My opponent gains control of my creature that has my Equipment attached. What happens to the Equipment?",
+   "gold": "It stays attached, and you still control the Equipment. You can move it back to one of your creatures with its equip ability at sorcery speed.",
+   "answer": {
+    "ruling": "When your opponent gains control of your creature with Equipment attached, you still control the Equipment, which remains attached to the creature unless an effect causes it to become unattached.",
+    "explanation": "",
+    "citations": [
+     "CR 301.5c",
+     "CR 301.5d",
+     "CR 301.5e"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "stack_timing-02",
+   "category": "stack_timing",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer correctly states that you cannot respond to tapping a land for mana because it is a mana ability that resolves immediately and does not use the stack, matching the gold ruling exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000245,
+   "tokens": {
+    "input": 432,
+    "cached": 0,
+    "output": 45
+   },
+   "question": "Can I respond when my opponent taps a land for mana?",
+   "gold": "No. Mana abilities don't use the stack, so they resolve immediately and can't be responded to.",
+   "answer": {
+    "ruling": "You cannot respond directly to your opponent tapping a land for mana, as this action is a mana ability that resolves immediately and does not use the stack.",
+    "explanation": "",
+    "citations": [
+     "CR 605.1a",
+     "CR 605.3b"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "stack_timing-03",
+   "category": "stack_timing",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that no player receives priority during the untap step and that instants cannot be cast then, matching the gold ruling's key points. The citation difference is acceptable and the answer commits to the correct conclusion.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000262,
+   "tokens": {
+    "input": 448,
+    "cached": 0,
+    "output": 52
+   },
+   "question": "Does anyone get priority during the untap step? Could I cast an instant there?",
+   "gold": "No. No player receives priority during the untap step, so no instants can be cast then. Abilities that trigger there wait until the upkeep.",
+   "answer": {
+    "ruling": "You cannot cast instants or activate abilities during the untap step, as no player receives priority and untapping is a turn-based action that doesn't use the stack.",
+    "explanation": "",
+    "citations": [
+     "CR 502.3"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "stack_timing-05",
+   "category": "stack_timing",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that Lightning Bolt does not resolve because its only target is illegal, matching the gold ruling exactly and citing the correct rule. It commits to the correct outcome without error.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000252,
+   "tokens": {
+    "input": 454,
+    "cached": 0,
+    "output": 44
+   },
+   "question": "My opponent casts Lightning Bolt on my creature and I sacrifice that creature in response. What happens to the Bolt?",
+   "gold": "Lightning Bolt doesn't resolve. Its only target is gone, so it is illegal and the spell is removed from the stack without doing anything (it 'fizzles').",
+   "answer": {
+    "ruling": "Yes, sacrificing your creature in response to Lightning Bolt makes it an illegal target, causing the Bolt to be countered upon resolution.",
+    "explanation": "",
+    "citations": [
+     "CR 608.2b",
+     "Lightning Bolt"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "stack_timing-07",
+   "category": "stack_timing",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that players receive priority after combat damage is dealt in the combat damage step, matching the gold ruling's conclusion and reasoning.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000234,
+   "tokens": {
+    "input": 444,
+    "cached": 0,
+    "output": 35
+   },
+   "question": "After combat damage is dealt, do players get priority in the combat damage step before moving on?",
+   "gold": "Yes. After combat damage is dealt, the active player gets priority in the combat damage step, so instants and abilities can be used then.",
+   "answer": {
+    "ruling": "Correct, after combat damage is dealt, the active player receives priority, allowing both players to cast spells and activate abilities before proceeding to the next step.",
+    "explanation": "",
+    "citations": [
+     "CR 510.3"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "stack_timing-08",
+   "category": "stack_timing",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer correctly states that mana abilities and special actions like turning a morph face up are allowed during split second, matching the gold ruling's key points exactly and citing the correct rules.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000283,
+   "tokens": {
+    "input": 527,
+    "cached": 0,
+    "output": 45
+   },
+   "question": "While a spell with split second is on the stack, can I tap a land for mana or turn a morph face up?",
+   "gold": "Yes to both. Split second stops casting spells and activating non-mana abilities, but mana abilities and special actions like turning a face-down creature face up are still allowed. Triggered abilities still trigger too.",
+   "answer": {
+    "ruling": "Yes, you can tap a land for mana and turn a morph creature face up while a spell with split second is on the stack.",
+    "explanation": "Split second prevents players from casting spells or activating abilities that aren't mana abilities (CR 702.61a). However, it allows for the activation of mana abilities and special actions, such as turning a morph creature face up (CR 702.61b).",
+    "citations": [
+     "CR 702.61a",
+     "CR 702.61b"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "stack_timing-09",
+   "category": "stack_timing",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that playing a land is a special action that does not use the stack, so opponents cannot respond to it, matching the gold ruling's key points exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000246,
+   "tokens": {
+    "input": 447,
+    "cached": 0,
+    "output": 42
+   },
+   "question": "Can my opponent respond to me playing a land?",
+   "gold": "No. Playing a land is a special action that doesn't use the stack, so there's nothing to respond to (though they can respond to any abilities it triggers).",
+   "answer": {
+    "ruling": "Your opponent cannot respond to you playing a land, as it is a special action that does not use the stack.",
+    "explanation": "",
+    "citations": [
+     "CR 116.1",
+     "CR 116.2a"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "stack_timing-11",
+   "category": "stack_timing",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer matches the gold ruling exactly on the mana value in hand (1) and on the stack with X=4 (5). It correctly states that X counts as 0 in hand and as 4 on the stack, and cites appropriate rules without error.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000313,
+   "tokens": {
+    "input": 535,
+    "cached": 0,
+    "output": 62
+   },
+   "question": "Fireball has X in its cost. What is its mana value in my hand versus on the stack when I cast it with X=4?",
+   "gold": "In your hand X counts as 0, so Fireball ({X}{R}) has mana value 1. On the stack with X=4 its mana value is 5.",
+   "answer": {
+    "ruling": "The mana value of Fireball is 1 when it's in your hand and 5 when it's on the stack with X set to 4.",
+    "explanation": "When Fireball is in your hand, X is treated as 0, making its mana value 1 (the red mana symbol). When cast with a chosen value for X, such as 4, the mana value becomes 5, reflecting the total of X plus the red mana symbol.",
+    "citations": [
+     "CR 107.3g",
+     "CR 202.3e"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "stack_timing-12",
+   "category": "stack_timing",
+   "split": "dev",
+   "correct": false,
+   "reason": "The bot incorrectly states that Carnage Tyrant is an illegal target for Counterspell and that you cannot cast Counterspell targeting it. The gold ruling correctly states you can target Carnage Tyrant, but it won't be countered when Counterspell resolves because it can't be countered. The bot's answer contradicts the gold ruling on the key point about targeting.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000339,
+   "tokens": {
+    "input": 532,
+    "cached": 0,
+    "output": 79
+   },
+   "question": "Can I cast Counterspell targeting Carnage Tyrant?",
+   "gold": "Yes, you can cast Counterspell targeting it, but when Counterspell resolves it won't counter Carnage Tyrant, because Tyrant can't be countered.",
+   "answer": {
+    "ruling": "You cannot cast \"Counterspell\" targeting \"Carnage Tyrant\" because it has the ability \"This spell can't be countered,\" making it an illegal target for \"Counterspell.\"",
+    "explanation": "According to CR 101.2, the effect of \"Carnage Tyrant\" stating it can't be countered takes precedence over the effect of \"Counterspell.\" Additionally, CR 608.2b indicates that if a target is illegal, the spell cannot resolve, confirming that \"Counterspell\" cannot target \"Carnage Tyrant.\"",
+    "citations": [
+     "CR 101.2",
+     "CR 608.2b",
+     "Carnage Tyrant",
+     "Counterspell"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "stack_timing-15",
+   "category": "stack_timing",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer matches the gold ruling exactly: it confirms the trigger resolves despite the creature being destroyed, and correctly explains that the ability is independent of its source once on the stack. The bot's citation is different but valid and does not contradict the ruling.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000288,
+   "tokens": {
+    "input": 483,
+    "cached": 0,
+    "output": 59
+   },
+   "question": "My creature's 'when this enters' trigger is on the stack and my opponent kills the creature in response. Does the trigger still resolve?",
+   "gold": "Yes. Once triggered, the ability exists on the stack independently of its source, so it still resolves even though the creature is gone.",
+   "answer": {
+    "ruling": "Yes, the triggered ability will still resolve even if the creature is destroyed in response.",
+    "explanation": "Once a triggered ability is placed on the stack, it operates independently of its source. Therefore, even if the creature that triggered the ability is destroyed, the ability will still resolve unless it is countered or removed from the stack.",
+    "citations": [
+     "CR 603.3"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "stack_timing-16",
+   "category": "stack_timing",
+   "split": "dev",
+   "correct": false,
+   "reason": "invented rule number(s) ['112.3b', '112.7a']; The bot correctly states that Counterspell cannot counter triggered abilities because they are not spells, matching the gold ruling's conclusion and reasoning. It also correctly mentions that cards like Stifle or Disallow are needed to counter abilities. The references and explanation align with the gold ruling without errors or hedging.",
+   "bad_citations": [
+    "112.3b",
+    "112.7a"
+   ],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000314,
+   "tokens": {
+    "input": 520,
+    "cached": 0,
+    "output": 66
+   },
+   "question": "Can Counterspell counter a triggered ability?",
+   "gold": "No. Counterspell can only target spells. Triggered abilities aren't spells; you'd need something that counters abilities, like Stifle.",
+   "answer": {
+    "ruling": "\"Counterspell\" cannot counter a triggered ability because triggered abilities are not spells. You would need cards like \"Stifle\" or \"Disallow\" to counter abilities instead.",
+    "explanation": "According to CR 112.1, a spell is defined as a card on the stack, while triggered abilities do not qualify as spells. Therefore, \"Counterspell\" cannot target them, necessitating the use of cards like \"Stifle\" or \"Disallow\" that are specifically designed to counter abilities.",
+    "citations": [
+     "CR 112.1",
+     "CR 112.3b",
+     "CR 112.7a",
+     "Counterspell",
+     "Stifle",
+     "Disallow"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "stack_timing-17",
+   "category": "stack_timing",
+   "split": "dev",
+   "correct": false,
+   "reason": "invented rule number(s) ['116.4']; The bot correctly states that only the top object resolves when both players pass priority, and that the active player receives priority again before the next object resolves, matching the gold ruling's key points exactly.",
+   "bad_citations": [
+    "116.4"
+   ],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000279,
+   "tokens": {
+    "input": 513,
+    "cached": 0,
+    "output": 46
+   },
+   "question": "When both players pass priority in succession with two spells on the stack, does everything resolve at once?",
+   "gold": "No. Only the top object resolves. Then the active player gets priority again, and both players must pass again before the next object resolves.",
+   "answer": {
+    "ruling": "When both players pass priority, the top object on the stack resolves. After it resolves, players receive priority again before the next object resolves.",
+    "explanation": "In Magic: The Gathering, when players pass priority in succession, the top object on the stack resolves according to CR 116.3. After the resolution, players are given priority again (CR 116.4), allowing them to respond before the next object resolves.",
+    "citations": [
+     "CR 116.3",
+     "CR 116.4"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "stack_timing-18",
+   "category": "stack_timing",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot's answer correctly states that the ability does not trigger because the creature never enters the battlefield, matching the gold ruling's conclusion and reasoning exactly. The cited rules are appropriate and do not mislead.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000253,
+   "tokens": {
+    "input": 440,
+    "cached": 0,
+    "output": 48
+   },
+   "question": "If a creature spell gets countered, does its 'when this creature enters' ability trigger?",
+   "gold": "No. A countered creature spell never enters the battlefield, so its enters ability never triggers.",
+   "answer": {
+    "ruling": "Correct, a countered creature spell does not trigger its \"when this creature enters\" ability because it never enters the battlefield.",
+    "explanation": "",
+    "citations": [
+     "CR 601.2a",
+     "CR 701.5a",
+     "CR 603.6a"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "stack_timing-19",
+   "category": "stack_timing",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that Stifle can counter the fetch land's activated ability and that it prevents the search. It correctly identifies that fetch lands have activated abilities that can be countered by Stifle. However, it does not explicitly mention that the fetch land is sacrificed as a cost and that the land is not returned, which is a key point in the gold ruling. Despite this omission, the bot's answer does not contradict the gold ruling and reaches the same conclusion on all key points.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000378,
+   "tokens": {
+    "input": 526,
+    "cached": 0,
+    "output": 105
+   },
+   "question": "Can I Stifle my opponent's fetch land ability?",
+   "gold": "Yes. Fetch lands' search ability is an activated ability that isn't a mana ability, so it uses the stack and Stifle can counter it. The land was already sacrificed as a cost, so they get nothing.",
+   "answer": {
+    "ruling": "Yes, you can use \"Stifle\" to counter the activated ability of a fetch land, preventing the player from searching for a land.",
+    "explanation": "Fetch lands have activated abilities that can be countered by \"Stifle,\" which specifically targets activated or triggered abilities. When \"Stifle\" resolves, it negates the fetch land's ability, stopping the search for a land.",
+    "citations": [
+     "CR 602.1",
+     "CR 115.1a",
+     "CR 608.2b"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "triggers-03",
+   "category": "triggers",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that Blood Artist triggers four times, including for itself and the three other creatures, and correctly explains that leaves-the-battlefield triggers look back in time to see all creatures that died simultaneously. The final ruling matches the gold ruling exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000295,
+   "tokens": {
+    "input": 505,
+    "cached": 0,
+    "output": 58
+   },
+   "question": "Blood Artist and three other creatures die at the same time to a board wipe. How many times does Blood Artist trigger?",
+   "gold": "Four times: once for itself and once for each of the three other creatures. Leaves-the-battlefield abilities look back in time, so it sees everything that died with it.",
+   "answer": {
+    "ruling": "Blood Artist's ability will trigger four times when it and three other creatures die simultaneously.",
+    "explanation": "Blood Artist's ability triggers whenever a creature dies, which is a leaves-the-battlefield ability. When Blood Artist and three other creatures die at the same time, its ability triggers for each creature that died, resulting in four triggers.",
+    "citations": [
+     "CR 603.6c",
+     "CR 603.10"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "triggers-04",
+   "category": "triggers",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly concludes that the delayed trigger will occur at the beginning of the next turn's end step, matching the gold ruling exactly. It correctly references the relevant rule and does not contradict the gold reasoning.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000276,
+   "tokens": {
+    "input": 498,
+    "cached": 0,
+    "output": 48
+   },
+   "question": "If something creates a delayed trigger 'at the beginning of the next end step' during the end step, when does it trigger?",
+   "gold": "At the beginning of the next turn's end step, since the current end step has already begun.",
+   "answer": {
+    "ruling": "A delayed triggered ability created during the end step with the condition \"at the beginning of the next end step\" will trigger at the beginning of the next turn's end step, not during the current end step.",
+    "explanation": "According to CR 603.7b, a delayed triggered ability only triggers once at the next occurrence of its trigger event. Since the current end step is already in progress when the ability is created, it cannot trigger until the next turn's end step.",
+    "citations": [
+     "CR 603.7b"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "triggers-06",
+   "category": "triggers",
+   "split": "dev",
+   "correct": false,
+   "reason": "The bot incorrectly states that Panharmonicon does not cause the landfall ability to trigger twice, contradicting the gold ruling that it does because Dryad Arbor is a creature entering the battlefield. This is a key point and the bot's answer is incorrect.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000292,
+   "tokens": {
+    "input": 493,
+    "cached": 0,
+    "output": 59
+   },
+   "question": "With Panharmonicon out, I play Dryad Arbor. Does my landfall ability trigger twice?",
+   "gold": "Yes. Dryad Arbor is a creature, so a creature entering caused the landfall trigger and Panharmonicon makes it trigger an additional time.",
+   "answer": {
+    "ruling": "Panharmonicon does not cause landfall abilities to trigger twice when you play Dryad Arbor, as landfall abilities are triggered by lands entering the battlefield, not creatures.",
+    "explanation": "Panharmonicon specifically affects triggered abilities from artifacts or creatures entering the battlefield. Since landfall abilities are triggered by lands entering the battlefield, they do not benefit from Panharmonicon's effect.",
+    "citations": [
+     "CR 603.6a",
+     "Dryad Arbor"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "triggers-07",
+   "category": "triggers",
+   "split": "dev",
+   "correct": false,
+   "reason": "invented rule number(s) ['706.10']; The bot correctly states that the copy is not cast and thus does not trigger prowess, matching the gold ruling's key points exactly. The bot's references and explanation are accurate and consistent with the gold ruling.",
+   "bad_citations": [
+    "706.10"
+   ],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000259,
+   "tokens": {
+    "input": 456,
+    "cached": 0,
+    "output": 48
+   },
+   "question": "Does a copy of an instant made by Twincast trigger prowess?",
+   "gold": "No. Copying a spell isn't casting it, so prowess doesn't trigger.",
+   "answer": {
+    "ruling": "A copy of an instant made by Twincast does not trigger prowess because the copy is not cast.",
+    "explanation": "According to CR 702.109a, prowess triggers when you cast a noncreature spell. Since a copy created by Twincast is not cast, it does not trigger prowess.",
+    "citations": [
+     "CR 702.109a",
+     "CR 706.10"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "triggers-08",
+   "category": "triggers",
+   "split": "dev",
+   "correct": false,
+   "reason": "The bot incorrectly states that the order is determined by APNAP order, which is not correct for a single player's simultaneous triggers. The gold ruling correctly states that you choose the order of your own simultaneous triggers. Therefore, the bot's answer is incorrect.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000262,
+   "tokens": {
+    "input": 426,
+    "cached": 0,
+    "output": 57
+   },
+   "question": "I control several abilities that trigger at the beginning of my upkeep. Who decides the order?",
+   "gold": "You do. You put your own simultaneous triggers on the stack in any order you choose.",
+   "answer": {
+    "ruling": "You choose the order of your triggered abilities when they occur simultaneously, placing them on the stack in APNAP order, which gives you control over your own abilities first.",
+    "explanation": "",
+    "citations": [
+     "CR 603.3b"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "triggers-10",
+   "category": "triggers",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that sacrificing a creature triggers its 'when this dies' abilities because it moves from the battlefield to the graveyard, matching the gold ruling's conclusion and reasoning. The bot's citation (CR 603.6c) is relevant and does not contradict the gold references. Therefore, the answer is correct.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00029,
+   "tokens": {
+    "input": 437,
+    "cached": 0,
+    "output": 72
+   },
+   "question": "If I sacrifice a creature as a cost, do its 'when this dies' abilities trigger?",
+   "gold": "Yes. Sacrificing puts it into the graveyard from the battlefield, which is dying.",
+   "answer": {
+    "ruling": "Yes, when you sacrifice a creature, its \"when this dies\" abilities do trigger because it moves from the battlefield to the graveyard.",
+    "explanation": "",
+    "citations": [
+     "CR 603.6c"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "triggers-11",
+   "category": "triggers",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that Torpor Orb prevents Thassa's Oracle's enters-the-battlefield ability from triggering, so you do not win the game. This matches the gold ruling's key points exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.000281,
+   "tokens": {
+    "input": 511,
+    "cached": 0,
+    "output": 48
+   },
+   "question": "With Torpor Orb out, does Thassa's Oracle still win me the game with an empty library?",
+   "gold": "No. Torpor Orb stops creatures entering the battlefield from causing abilities to trigger, so Oracle's enters ability never triggers and you don't win.",
+   "answer": {
+    "ruling": "With Torpor Orb on the battlefield, Thassa's Oracle will not win you the game when it enters, even if your library is empty, because its ability does not trigger due to Torpor Orb's effect.",
+    "explanation": "Torpor Orb prevents creatures' enters-the-battlefield abilities from triggering (CR 603.6a). Since Thassa's Oracle has an ability that triggers upon entering the battlefield, it will not activate, meaning you cannot win the game.",
+    "citations": [
+     "CR 603.6a",
+     "Torpor Orb",
+     "Thassa's Oracle"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  },
+  {
+   "id": "triggers-12",
+   "category": "triggers",
+   "split": "dev",
+   "correct": true,
+   "reason": "The bot correctly states that Phyrexian Obliterator dies and that its controller must sacrifice 2 permanents due to its triggered ability. It also correctly explains that the trigger still resolves after Obliterator is destroyed. The conclusion matches the gold ruling exactly.",
+   "bad_citations": [],
+   "error": null,
+   "latency_s": 0.0,
+   "bot_cost_usd": 0,
+   "total_cost_usd": 0.00032,
+   "tokens": {
+    "input": 568,
+    "cached": 0,
+    "output": 58
+   },
+   "question": "Phyrexian Obliterator is blocked by my 2/2 deathtouch creature. What happens?",
+   "gold": "Both deal damage. Obliterator is destroyed by deathtouch, but its trigger still happens: you sacrifice 2 permanents because your creature dealt 2 damage to it.",
+   "answer": {
+    "ruling": "When Phyrexian Obliterator is blocked by a 2/2 creature with deathtouch, both creatures are destroyed due to lethal damage. The controller of the 2/2 must also sacrifice 2 permanents because of Phyrexian Obliterator's triggered ability.",
+    "explanation": "The 2/2 deathtouch creature deals 2 damage to Phyrexian Obliterator, which is considered lethal due to deathtouch. Consequently, Phyrexian Obliterator's ability triggers, requiring its controller to sacrifice 2 permanents, while both creatures are destroyed due to lethal damage.",
+    "citations": [
+     "CR 702.2b",
+     "CR 510.3a",
+     "CR 603.1"
+    ],
+    "needs_clarification": false,
+    "trace": {}
+   }
+  }
+ ]
+}
