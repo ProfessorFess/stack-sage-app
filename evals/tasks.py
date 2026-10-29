@@ -167,7 +167,8 @@ def scryfall_index() -> None:
     print("without headers:", bare.status_code, bare.text[:300])
     ok = httpx.get(url, headers=SCRYFALL_HEADERS, timeout=20)
     data = ok.json()
-    print("with headers:", ok.status_code, {k: data.get(k) for k in ("type", "updated_at", "download_uri", "size")})
+    print("with headers:", ok.status_code)
+    print(json.dumps(data, indent=1))
 
 
 if __name__ == "__main__":
