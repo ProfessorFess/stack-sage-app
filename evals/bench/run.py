@@ -14,6 +14,7 @@ Options (key=value, space separated):
   tier     flex (default: half price, slower) | default (real latency)
   conc     concurrent questions (default 10)
   limit    first N questions
+  suffix   only ids ending with this (variants: -v1 for one card-swapped version per question)
   tag      results go to evals/results/bench/<tag>.jsonl (resumable: finished ids are skipped)
 
 Grading is the same as evals.run: a grader model checks the answer against the
@@ -137,6 +138,8 @@ async def main(opts: dict) -> None:
     tag = opts.get("tag") or f"{set_name}-{opts.get('subset', 'all')}-{system}-{effort}"
     items = load_set(set_name, subset=opts.get("subset"))
     items = [i for i in items if i.get("gradable", True)]
+    if "suffix" in opts:  # e.g. suffix=-v1: only the first card-swapped version of each question
+        items = [i for i in items if i["id"].endswith(opts["suffix"])]
     if "limit" in opts:
         items = items[: int(opts["limit"])]
 

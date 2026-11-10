@@ -39,7 +39,7 @@ exist in the Comprehensive Rules fails the answer.
 ```bash
 make bench-data      # download RulesGuru, build all sets, warm the card cache (about $1.50)
 make bench-smoke     # 251 questions covering every tag, cited rule and level (about $1.60)
-make bench           # everything (about $17 on the flex tier)
+make bench           # everything (about $17–19 on the flex tier; the Nov 10 run cost $18.91 including dataset building)
 make bench-report    # write evals/reports/bench.md and bench.json
 ```
 

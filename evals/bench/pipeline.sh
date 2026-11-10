@@ -16,5 +16,7 @@ step evals.bench.review misses rg-full                              >> $L/review
 step evals.bench.review misses rulings                              >> $L/review-rulings.log 2>&1
 step evals.bench.review regrade rg-full n=300                       >> $L/regrade.log 2>&1
 step evals.bench.run set=rulesguru subset=repeat tag=rg-repeat conc=10 >> $L/repeat.log 2>&1
+step evals.bench.run set=variants tag=rg-variants conc=10            >> $L/variants-run.log 2>&1
+step evals.bench.report                                             >> $L/report.log 2>&1
 echo "PIPELINE DONE $(date +%H:%M:%S)"
 python3 -c "import json;print('spent: \$%.2f' % json.load(open('.overnight/spend-bench.json'))['usd'])"

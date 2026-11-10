@@ -2,7 +2,15 @@
 
 A Magic: The Gathering rules judge. Ask a rules or card-interaction question and Stack Sage gives a ruling, the steps behind it, and the exact Comprehensive Rules it rests on, using each card's current Oracle text and official rulings.
 
-**Measured accuracy:** 96.1% (49/51) on a held-out set of rules and interaction questions it was never tuned on, at about 4 seconds and $0.006 per answer. The previous general-purpose agent scored 86.5% on the dev set. See [Evaluation](#evaluation).
+**Measured accuracy (Stack Sage Bench, Nov 2026):**
+
+| Question set | Questions | Accuracy (95% interval) |
+|---|---|---|
+| RulesGuru, written independently by the community | 1,406 | **67.6%** (65.1–70.0); 74.9% after review of every miss |
+| Official Wizards rulings on rules RulesGuru doesn't test | 250 | 89.2% (84.7–92.5) |
+| Stack Sage's own frozen hard held-out set | 53 | 94.3% (84.6–98.1) |
+
+The judge adds 25.7 points over the same model answering without card data or rules lookup (p < 0.001), never cited a rule number that doesn't exist, and answers in a median 9.2 s at about $0.012 per question. Details, methods and caveats: [evals/reports/bench.md](evals/reports/bench.md) and [evals/bench/README.md](evals/bench/README.md). The earlier 96.1% figure was measured on Stack Sage's own test set; the independent benchmark is the more reliable number.
 
 ---
 

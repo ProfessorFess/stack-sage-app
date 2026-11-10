@@ -86,6 +86,8 @@ clean:
 bench-data:
 	uv run python -m evals.bench.rulesguru snapshot
 	uv run python -m evals.bench.rulesguru items
+	uv run python -m evals.bench.rulesguru variants 100
+	uv run python -m evals.bench.rulesguru variant-items
 	uv run python -m evals.bench.rulings select
 	uv run python -m evals.bench.rulings build 500
 	uv run python -m evals.bench.datasets

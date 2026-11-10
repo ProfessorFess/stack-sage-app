@@ -83,7 +83,7 @@ def _review(tag: str, rows: list[dict]) -> dict:
         "misses": len(misses),
         "verdicts": dict(verdicts),
         "adjusted": {"n": len(pool), "correct": k, "accuracy": round(k / len(pool), 4) if pool else 0, "ci95": [round(lo, 4), round(hi, 4)]},
-        "note": "Adjusted accuracy drops ambiguous questions and counts misses the reviewer found correct under current rules (grader errors, outdated or wrong gold answers). The reviewer is a model; see the spot-check sample.",
+        "note": "Adjusted accuracy drops ambiguous questions and counts misses the reviewer found correct under current rules (grader errors, outdated or wrong gold answers). Treat it as an upper estimate: the reviewer is gpt-5.4-mini, the same model as the judge, and may favor its answers. A 30-item spot-check sample is in evals/data/external/spot_check.md.",
     }
 
 
@@ -210,7 +210,14 @@ def build() -> dict:
     trust: dict = {}
     reg = read_jsonl(RESULTS / "regrade-rg-full.jsonl")
     if reg:
-        trust["second_grader"] = {"model": "gpt-5.4-mini", **agreement([g["first"] for g in reg], [g["second"] for g in reg])}
+        trust["second_grader"] = {
+            "model": "gpt-5.4-mini",
+            **agreement([g["first"] for g in reg], [g["second"] for g in reg]),
+            "first_accuracy": round(sum(g["first"] for g in reg) / len(reg), 4),
+            "second_accuracy": round(sum(g["second"] for g in reg) / len(reg), 4),
+            "only_first_passed": sum(1 for g in reg if g["first"] and not g["second"]),
+            "only_second_passed": sum(1 for g in reg if g["second"] and not g["first"]),
+        }
     rep_rows = _rows("rg-repeat")
     if rep_rows and rg:
         trust["repeatability"] = _paired(rg, rep_rows, "same judge, run twice", "run_1", "run_2")
@@ -302,13 +309,13 @@ def markdown(rep: dict) -> str:
         L += ["", "## Can the numbers be trusted?", ""]
         if "second_grader" in t:
             g = t["second_grader"]
-            L.append(f"- **Second grader** ({g['model']}) on {g['n']} answers: agrees {_pct(g['agreement'])} of the time, Cohen's kappa {g['kappa']}.")
+            L.append(f"- **Second grader** ({g['model']}) on {g['n']} answers: agrees {_pct(g['agreement'])} of the time, Cohen's kappa {g['kappa']}. It is stricter: it failed {g['only_first_passed']} answers the main grader passed and passed {g['only_second_passed']} the main grader failed, so on this sample it scores the judge {_pct(g['second_accuracy'])} against {_pct(g['first_accuracy'])}. Accuracy depends on how strictly 'reaches every required conclusion' is read.")
         if "repeatability" in t:
             r = t["repeatability"]
-            L.append(f"- **Repeatability**: the same {r['n']} questions run twice: {_pct(r['run_1'])} vs {_pct(r['run_2'])}; {r['only_first_correct'] + r['only_second_correct']} answers changed correctness ({_pct((r['only_first_correct'] + r['only_second_correct']) / r['n'])}).")
+            L.append(f"- **Repeatability**: the same {r['n']} questions run twice: {_pct(r['run_1'])} vs {_pct(r['run_2'])}; {r['only_first_correct'] + r['only_second_correct']} answers changed correctness ({_pct((r['only_first_correct'] + r['only_second_correct']) / r['n'])}). The judge is not deterministic on hard questions, so a difference of a few points between two single runs is noise; compare versions on the full set with a paired test.")
         if "card_swap" in t:
             c = t["card_swap"]
-            L.append(f"- **Card-swap consistency**: {c['questions']} questions asked with different but equivalent cards ({c['versions_per_question']} versions each): the judge was equally right or wrong on every version for {_pct(c['consistency'])} of them.")
+            L.append(f"- **Card-swap consistency**: {c['questions']} questions asked with different but equivalent cards ({c['versions_per_question']} versions each): the judge was equally right or wrong on every version for {_pct(c['consistency'])} of them; accuracy {_pct(c['accuracy_original'])} on the original cards and {_pct(c['accuracy_swapped'])} on swapped ones. Given the run-to-run changes above, most of this inconsistency is randomness rather than sensitivity to which card is named.")
     if rep.get("comparisons"):
         L += ["", "## Comparisons (same questions, paired)", "", "| Comparison | Questions | Judge | Other | Difference (95% CI) | p (McNemar) |", "|---|---|---|---|---|---|"]
         for c in rep["comparisons"]:
@@ -332,7 +339,130 @@ def main() -> None:
     rep = build()
     (REPORTS / "bench.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
     (REPORTS / "bench.md").write_text(markdown(rep))
+    write_page_data()
+    spot_check()
     print(markdown(rep)[:3000])
+
+
+
+VERDICT_LABEL = {
+    "judge_wrong": "Judge was wrong",
+    "grader_error": "Grader too strict",
+    "gold_outdated": "Gold answer outdated",
+    "gold_wrong": "Gold answer wrong",
+    "ambiguous": "Question ambiguous",
+}
+SET_LABEL = {
+    "rulesguru": "RulesGuru (independent)",
+    "rulings": "Official rulings gap set",
+    "inhouse": "In-house v1 + hard dev",
+    "inhouse_final": "In-house hard held-out",
+}
+
+
+def page_data(rep: dict) -> dict:
+    """Flat tables for the results page (written next to the raw data: the examples quote RulesGuru)."""
+    def ci(s):
+        return {"accuracy": s["accuracy"], "lo": s["ci95"][0], "hi": s["ci95"][1]}
+
+    head = []
+    for k, s in rep["sets"].items():
+        adj = s.get("review", {}).get("adjusted")
+        head.append({
+            "set": k, "label": SET_LABEL.get(k, k), "n": s["n"], "correct": s["correct"], **ci(s),
+            "adj_accuracy": adj["accuracy"] if adj else None, "adj_lo": adj["ci95"][0] if adj else None,
+            "adj_hi": adj["ci95"][1] if adj else None, "invented_citations": s["invented_citation_answers"],
+            "cost_per_question": s["cost_per_question_usd"], "citation_recall": s.get("citation_recall"),
+        })
+    rg = rep["sets"].get("rulesguru", {})
+    rul = rep["sets"].get("rulings", {})
+    verdicts = []
+    for name, s in (("rulesguru", rg), ("rulings", rul)):
+        for v, c in (s.get("review", {}).get("verdicts") or {}).items():
+            verdicts.append({"set": name, "verdict": v, "label": VERDICT_LABEL.get(v, v), "count": c})
+    trust = []
+    t = rep.get("trust", {})
+    if "second_grader" in t:
+        g = t["second_grader"]
+        trust.append({"check": "second_grader", "label": "Second grader agrees", "value": g["agreement"], "n": g["n"], "detail": f"kappa {g['kappa']}; stricter grader scores {100 * g['second_accuracy']:.1f}% vs {100 * g['first_accuracy']:.1f}%"})
+    if "repeatability" in t:
+        r = t["repeatability"]
+        changed = r["only_first_correct"] + r["only_second_correct"]
+        trust.append({"check": "repeatability", "label": "Same result when run twice", "value": round(1 - changed / r["n"], 4), "n": r["n"], "detail": f"{changed} answers changed; {100 * r['run_1']:.1f}% vs {100 * r['run_2']:.1f}%"})
+    if "card_swap" in t:
+        c = t["card_swap"]
+        trust.append({"check": "card_swap", "label": "Same result with swapped cards", "value": c["consistency"], "n": c["questions"], "detail": f"{c['versions_per_question']} versions per question"})
+    comps = []
+    for c in rep.get("comparisons", []):
+        other = [k for k in c if k not in ("name", "n", "judge", "difference", "difference_ci95", "only_first_correct", "only_second_correct", "p_value", "agreement")][0]
+        comps.append({"name": c["name"], "other": other, "n": c["n"], "judge": c["judge"], "other_accuracy": c[other], "difference": c["difference"], "lo": c["difference_ci95"][0], "hi": c["difference_ci95"][1], "p_value": c["p_value"]})
+    sp = rep.get("speed", {})
+    speed = [{"stage": k, "p50": v, "p95": sp["stages_p95_s"].get(k)} for k, v in (sp.get("stages_p50_s") or {}).items()]
+    speed_total = [{k: sp[k] for k in ("n", "mean_s", "p50_s", "p90_s", "p95_s", "max_s", "cost_per_question_usd")}] if sp else []
+    cov = rep["coverage"]
+    coverage = [
+        {"measure": "Rules sections", "covered": cov["sections"][0], "total": cov["sections"][1]},
+        {"measure": "Numbered rules", "covered": cov["numbered_rules"][0], "total": cov["numbered_rules"][1]},
+        {"measure": "Keyword rules", "covered": cov["keyword_rules"][0], "total": cov["keyword_rules"][1]},
+    ]
+    examples = json.loads((EXTERNAL / "bench_examples.json").read_text()) if (EXTERNAL / "bench_examples.json").exists() else []
+    for e in examples:
+        e["verdict_label"] = VERDICT_LABEL.get(e["verdict"], e["verdict"])
+        e["level_label"] = LEVEL_NAME.get(e["level"], e["level"])
+        e["tags"] = ", ".join(e["tags"])
+    return {
+        "meta": [{**rep["judge"], "generated_at": rep["generated_at"], "spend_usd": rep["spend_usd"], "previous_agent_accuracy": rep["previous_agent"]["accuracy"], "previous_agent_n": rep["previous_agent"]["n"]}],
+        "headline": head,
+        "by_level": [{**g, "label": LEVEL_NAME.get(g["group"], g["group"]), "lo": g["ci95"][0], "hi": g["ci95"][1]} for g in rg.get("by_level", [])],
+        "by_tag": [{**g, "lo": g["ci95"][0], "hi": g["ci95"][1]} for g in rg.get("by_tag", [])],
+        "by_complexity": [{**g, "lo": g["ci95"][0], "hi": g["ci95"][1]} for g in rg.get("by_complexity", [])],
+        "rulings_by_chapter": [{**g, "lo": g["ci95"][0], "hi": g["ci95"][1]} for g in rul.get("by_chapter", [])],
+        "verdicts": verdicts,
+        "trust": trust,
+        "comparisons": comps,
+        "speed": speed,
+        "speed_total": speed_total,
+        "coverage": coverage,
+        "examples": examples,
+    }
+
+
+def write_page_data() -> None:
+    rep = json.loads((REPORTS / "bench.json").read_text())
+    for g in ("by_level", "by_tag", "by_complexity"):
+        for row in rep["sets"].get("rulesguru", {}).get(g, []):
+            row.pop("ci95_str", None)
+    out = EXTERNAL / "bench_page.json"
+    out.write_text(json.dumps(page_data(rep), ensure_ascii=False))
+    print("wrote", out)
+
+def spot_check(n: int = 30, seed: int = 5) -> None:
+    """A random sample of reviewed misses for a person to check (quotes RulesGuru, so stays local)."""
+    import random
+
+    rev = read_jsonl(RESULTS / "review-rg-full.jsonl")
+    if not rev:
+        return
+    rows = {r["id"]: r for r in _rows("rg-full")}
+    items = {i["id"]: i for i in load_set("rulesguru")}
+    # half from the verdicts that raise the score, so the adjustment itself gets checked
+    lift = [v for v in rev if v["bot_correct"] or v["verdict"] == "ambiguous"]
+    rest = [v for v in rev if v not in lift]
+    rng = random.Random(seed)
+    pick = rng.sample(lift, min(len(lift), n // 2)) + rng.sample(rest, min(len(rest), n - min(len(lift), n // 2)))
+    L = ["# Spot-check: reviewer verdicts on judge misses", "",
+         f"{len(pick)} of {len(rev)} reviewed RulesGuru misses. Half are verdicts that raise the adjusted score "
+         "(grader error, outdated or wrong gold, ambiguous), half are 'judge was wrong'. For each, tick whether you agree.", ""]
+    for k, v in enumerate(pick, 1):
+        it, r = items.get(v["id"]), rows.get(v["id"])
+        if not it or not r:
+            continue
+        L += [f"## {k}. {v['id']} ({LEVEL_NAME.get(it['level'], it['level'])}) — reviewer: {v['verdict'].replace('_', ' ')} ({v['confidence']})",
+              f"[RulesGuru]({it['url']})", "", f"**Question.** {it['question']}", "", f"**RulesGuru answer.** {it['gold']}", "",
+              f"**Stack Sage.** {r['answer']['ruling']} {r['answer']['explanation']}", "", f"**Grader.** {r['reason']}", "",
+              f"**Reviewer.** {v['explanation']}", "", "- [ ] I agree with the reviewer", "- [ ] I disagree:", ""]
+    (EXTERNAL / "spot_check.md").write_text("\n".join(L))
+    print("wrote", EXTERNAL / "spot_check.md")
 
 
 if __name__ == "__main__":
