@@ -24,7 +24,7 @@ import json
 import re
 import time
 from collections.abc import Awaitable, Callable
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 
 from openai import AsyncOpenAI
 
@@ -382,8 +382,11 @@ class Judge:
         reasoning_effort: str = "medium",
         risk_effort: str | None = None,
         self_check: bool = False,
+        service_tier: str = "",
     ):
         self.cr = cr
+        # OpenAI service tier for the reasoning model ("flex" = half price, slower; "" = default)
+        self.service_tier = service_tier
         self.cards = cards
         self.client = client
         self.model = model
@@ -421,19 +424,33 @@ class Judge:
         if risk_effort in ("", "none", "same"):
             risk_effort = None
         self_check = settings.JUDGE_SELF_CHECK if self_check is None else self_check
-        key = f"{model}:{effort}:{risk_effort}:{self_check}"
+        tier = settings.JUDGE_SERVICE_TIER
+        key = f"{model}:{effort}:{risk_effort}:{self_check}:{tier}"
         if key not in cls._shared:
+            # flex requests queue on OpenAI's side, so they need a long timeout and patient retries
+            client = (
+                AsyncOpenAI(api_key=settings.OPENAI_API_KEY, timeout=900, max_retries=6)
+                if tier == "flex"
+                else AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+            )
             cls._shared[key] = cls(
                 get_cr(),
                 get_store(),
-                AsyncOpenAI(api_key=settings.OPENAI_API_KEY),
+                client,
                 model=model,
                 planner_model=settings.JUDGE_PLANNER_MODEL or PLANNER_MODEL,
                 reasoning_effort=effort,
                 risk_effort=risk_effort,
                 self_check=self_check,
+                service_tier=tier,
             )
         return cls._shared[key]
+
+    def _reasoning_extra(self, effort: str) -> dict:
+        extra: dict = {"reasoning_effort": effort}
+        if self.service_tier:
+            extra["service_tier"] = self.service_tier
+        return extra
 
     # ── stage 1 ─────────────────────────────────────────────────────────
     async def plan(self, question: str, history: list[dict]) -> dict:
@@ -686,7 +703,7 @@ class Judge:
             "max_completion_tokens": MAX_OUTPUT_TOKENS,
         }
         if self.model.startswith(("gpt-5", "o")):
-            kwargs["extra_body"] = {"reasoning_effort": effort}
+            kwargs["extra_body"] = self._reasoning_extra(effort)
         else:
             kwargs["temperature"] = 0
         last_exc: Exception | None = None
@@ -756,7 +773,7 @@ class Judge:
             "max_completion_tokens": MAX_OUTPUT_TOKENS,
         }
         if self.model.startswith(("gpt-5", "o")):
-            kwargs["extra_body"] = {"reasoning_effort": self.risk_effort or self.reasoning_effort}
+            kwargs["extra_body"] = self._reasoning_extra(self.risk_effort or self.reasoning_effort)
         else:
             kwargs["temperature"] = 0
         r = await self.client.chat.completions.create(**kwargs)
@@ -806,8 +823,13 @@ class Judge:
         question: str,
         history: list[dict] | None = None,
         on_stage: Callable[[str, dict], Awaitable[None]] | None = None,
+        hide_rulings: list[str] | None = None,
     ) -> JudgeResult:
-        """Answer one question. `history` is prior turns as {role, content}; `on_stage` reports progress."""
+        """Answer one question. `history` is prior turns as {role, content}; `on_stage` reports progress.
+
+        `hide_rulings` removes official rulings with these texts from the card data the model
+        sees. Benchmarks built from official rulings use it so the judge can't copy the answer.
+        """
         history = history or []
 
         async def stage(name: str, data: dict | None = None) -> None:
@@ -843,6 +865,12 @@ class Judge:
         )
         if gtrace.get("unclear_cards"):
             return self._ask_which_card(gtrace["unclear_cards"], plan, gtrace, t0, t_plan, t_gather)
+        if hide_rulings:
+            hidden = {_norm_text(h) for h in hide_rulings}
+            cards = [
+                replace(c, rulings=[r for r in c.rulings if _norm_text(r.get("comment", "")) not in hidden])
+                for c in cards
+            ]
         context = self._context(cards, rule_ids)
         high_risk = plan.get("risk") == "high"
         effort = self.risk_effort if (high_risk and self.risk_effort) else self.reasoning_effort

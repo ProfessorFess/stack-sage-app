@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     JUDGE_RISK_EFFORT: str = ""
     # Have a second judge review high-risk rulings before answering
     JUDGE_SELF_CHECK: bool = False
+    # OpenAI service tier for the reasoning model: "" (default) or "flex" (half price, slower; for benchmarks)
+    JUDGE_SERVICE_TIER: str = ""
 
     # ── Scryfall ──────────────────────────────────────────────────────────────
     SCRYFALL_BULK_DATA_URL: str = "https://api.scryfall.com/bulk-data/oracle-cards"
