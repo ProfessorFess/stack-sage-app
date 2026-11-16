@@ -1,9 +1,9 @@
 {
- "effective_date": "2026-09-25",
- "effective_date_text": "September 25, 2026",
- "source_url": "https://media.wizards.com/2026/downloads/MagicCompRules 20260925.txt",
- "sha256": "8d860e451f20f38865b725b42d82feb714c725373dd8f3b32b8652b3eeb070ca",
- "rules": 3165,
- "glossary_entries": 741,
- "downloaded_at": "2026-10-29T15:44:27Z"
+ "effective_date": "2026-11-06",
+ "effective_date_text": "November 6, 2026",
+ "source_url": "https://media.wizards.com/2026/downloads/MagicCompRules 20261106.txt",
+ "sha256": "d7cdcc11f2b7ab88b1164791dd0cafb6bf0c4e1f0863e0ee6abca2d3a7fb7674",
+ "rules": 3182,
+ "glossary_entries": 744,
+ "downloaded_at": "2026-11-16T23:50:30Z"
 }
