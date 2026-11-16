@@ -39,6 +39,7 @@ dev = [
     "mypy==1.13.0",
     "ipython==8.30.0",
     "rich==13.9.4",
+    "pytest-cov>=7.1.0",
 ]
 
 [tool.uv]

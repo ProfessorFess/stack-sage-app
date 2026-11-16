@@ -32,6 +32,9 @@ PRICES: dict[str, tuple[float, float, float]] = {
 _UNKNOWN = (5.00, 5.00, 30.00)
 
 
+FLEX_DISCOUNT = 0.5
+
+
 def price_for(model: str) -> tuple[float, float, float]:
     m = (model or "").lower()
     if m in PRICES:
@@ -57,10 +60,14 @@ class Call:
 class Ledger:
     calls: list[Call] = field(default_factory=list)
 
-    def record(self, model: str, input_tokens: int, output_tokens: int, cached_tokens: int = 0, label: str = "") -> None:
+    def record(
+        self, model: str, input_tokens: int, output_tokens: int, cached_tokens: int = 0, label: str = "", tier: str = ""
+    ) -> None:
         pin, pcached, pout = price_for(model)
         uncached = max(input_tokens - cached_tokens, 0)
         cost = (uncached * pin + cached_tokens * pcached + output_tokens * pout) / 1_000_000
+        if tier == "flex":  # flex processing is billed at half the standard rate
+            cost *= FLEX_DISCOUNT
         self.calls.append(Call(model, input_tokens, cached_tokens, output_tokens, cost, label))
 
     def record_openai(self, response: Any, label: str = "") -> None:
@@ -73,7 +80,8 @@ class Ledger:
         out = getattr(usage, "completion_tokens", None) or getattr(usage, "output_tokens", 0) or 0
         details = getattr(usage, "prompt_tokens_details", None)
         cached = getattr(details, "cached_tokens", 0) if details else 0
-        self.record(model, inp, out, cached or 0, label)
+        tier = getattr(response, "service_tier", "") or ""
+        self.record(model, inp, out, cached or 0, label, tier=tier if isinstance(tier, str) else "")
 
     @property
     def cost(self) -> float:

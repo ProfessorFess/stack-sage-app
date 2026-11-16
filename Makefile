@@ -1,6 +1,7 @@
 .PHONY: dev fe fe-install migrate migrate-create migrate-downgrade seed seed-cards ingest-cr \
         update-rules update-rules-check update-data \
-        test lint format typecheck docker-up docker-down docker-logs clean
+        test test-cov lint format typecheck docker-up docker-down docker-logs clean \
+        bench-data bench-smoke bench bench-report
 
 # ── Dev servers ───────────────────────────────────────────────────────────────
 dev:
@@ -48,7 +49,7 @@ test:
 	uv run pytest -v
 
 test-cov:
-	uv run pytest -v --cov=stack_sage --cov-report=term-missing
+	uv run pytest -q --cov=stack_sage --cov=evals --cov-report=term-missing:skip-covered
 
 # ── Code quality ──────────────────────────────────────────────────────────────
 lint:
@@ -79,3 +80,24 @@ clean:
 	find . -type f -name "*.pyc" -delete
 	find . -type d -name ".pytest_cache" -exec rm -rf {} +
 	find . -type d -name ".mypy_cache" -exec rm -rf {} +
+
+# ── Stack Sage Bench (see evals/bench/README.md) ──────────────────────────────
+# Spend is metered into .overnight/spend-bench.json and capped by STACK_SAGE_CAP_USD (default 20).
+bench-data:
+	uv run python -m evals.bench.rulesguru snapshot
+	uv run python -m evals.bench.rulesguru items
+	uv run python -m evals.bench.rulesguru variants 100
+	uv run python -m evals.bench.rulesguru variant-items
+	uv run python -m evals.bench.rulings select
+	uv run python -m evals.bench.rulings build 500
+	uv run python -m evals.bench.datasets
+	uv run python -m evals.bench.warm_cards
+
+bench-smoke:
+	uv run python -m evals.bench.run set=rulesguru subset=smoke tag=smoke
+
+bench:
+	bash evals/bench/pipeline.sh
+
+bench-report:
+	uv run python -m evals.bench.report

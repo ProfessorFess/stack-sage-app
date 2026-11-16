@@ -11,9 +11,11 @@ touch it.
 """
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,11 +32,32 @@ def enabled() -> bool:
     return LEDGER.parent.is_dir()
 
 
+@contextmanager
+def _locked():
+    """Hold an exclusive lock across a read-modify-write: several runs share one ledger."""
+    LEDGER.parent.mkdir(parents=True, exist_ok=True)
+    with open(LEDGER.with_suffix(".lock"), "w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def _read() -> dict:
+    data = json.loads(LEDGER.read_text())
+    data.setdefault("entries", [])
+    return data
+
+
 def spent() -> float:
-    try:
-        return float(json.loads(LEDGER.read_text())["usd"])
-    except Exception:
+    if not LEDGER.exists():
         return 0.0
+    with _locked():
+        try:
+            return float(_read()["usd"])
+        except FileNotFoundError:
+            return 0.0
 
 
 def remaining() -> float:
@@ -45,12 +68,16 @@ def add(usd: float, label: str = "") -> float:
     """Record spend and return the new total (no-op outside a dev checkout)."""
     if not enabled() or usd <= 0:
         return spent()
+    with _locked():
+        return _add_locked(usd, label)
+
+
+def _add_locked(usd: float, label: str) -> float:
     data = {"usd": 0.0, "entries": []}
-    try:
-        data = json.loads(LEDGER.read_text())
-        data.setdefault("entries", [])
-    except Exception:
-        pass
+    if LEDGER.exists():
+        # A ledger that exists but can't be read must never be silently reset to zero:
+        # that would switch off the cap. Raise instead.
+        data = _read()
     data["usd"] = round(float(data.get("usd", 0)) + usd, 6)
     data["updated"] = time.strftime("%F %T")
     data["entries"].append({"at": data["updated"], "usd": round(usd, 6), "label": label})

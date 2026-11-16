@@ -1,0 +1,1247 @@
+{
+ "generated_at": "2026-11-10 02:31",
+ "judge": {
+  "model": "gpt-5.4-mini",
+  "effort": "low",
+  "planner": "gpt-4.1-mini",
+  "rules_effective": "September 25, 2026"
+ },
+ "sets": {
+  "rulesguru": {
+   "n": 1406,
+   "correct": 950,
+   "accuracy": 0.6757,
+   "ci95": [
+    0.6508,
+    0.6996
+   ],
+   "invented_citation_answers": 0,
+   "asked_for_clarification": 36,
+   "declined_out_of_scope": 2,
+   "errors": 0,
+   "second_pass_rate": 0.386,
+   "citation_recall": 0.432,
+   "citation_precision": 0.227,
+   "cost_per_question_usd": 0.00684,
+   "cost_total_usd": 9.619,
+   "by_level": [
+    {
+     "group": "0",
+     "n": 207,
+     "correct": 162,
+     "accuracy": 0.7826,
+     "ci95": [
+      0.7215,
+      0.8334
+     ]
+    },
+    {
+     "group": "1",
+     "n": 564,
+     "correct": 403,
+     "accuracy": 0.7145,
+     "ci95": [
+      0.6759,
+      0.7503
+     ]
+    },
+    {
+     "group": "2",
+     "n": 406,
+     "correct": 262,
+     "accuracy": 0.6453,
+     "ci95": [
+      0.5976,
+      0.6903
+     ]
+    },
+    {
+     "group": "3",
+     "n": 160,
+     "correct": 91,
+     "accuracy": 0.5687,
+     "ci95": [
+      0.4913,
+      0.643
+     ]
+    },
+    {
+     "group": "Corner Case",
+     "n": 69,
+     "correct": 32,
+     "accuracy": 0.4638,
+     "ci95": [
+      0.3511,
+      0.5802
+     ]
+    }
+   ],
+   "by_complexity": [
+    {
+     "group": "Simple",
+     "n": 1294,
+     "correct": 900,
+     "accuracy": 0.6955,
+     "ci95": [
+      0.6699,
+      0.72
+     ]
+    },
+    {
+     "group": "Intermediate",
+     "n": 100,
+     "correct": 48,
+     "accuracy": 0.48,
+     "ci95": [
+      0.3846,
+      0.5768
+     ]
+    },
+    {
+     "group": "Complicated",
+     "n": 12,
+     "correct": 2,
+     "accuracy": 0.1667,
+     "ci95": [
+      0.047,
+      0.448
+     ]
+    }
+   ],
+   "by_tag": [
+    {
+     "group": "Layers",
+     "n": 70,
+     "correct": 38,
+     "accuracy": 0.5429,
+     "ci95": [
+      0.427,
+      0.6543
+     ]
+    },
+    {
+     "group": "State-based actions",
+     "n": 77,
+     "correct": 43,
+     "accuracy": 0.5584,
+     "ci95": [
+      0.4474,
+      0.6639
+     ]
+    },
+    {
+     "group": "Face-down objects",
+     "n": 37,
+     "correct": 21,
+     "accuracy": 0.5676,
+     "ci95": [
+      0.4091,
+      0.7133
+     ]
+    },
+    {
+     "group": "Double-faced cards",
+     "n": 37,
+     "correct": 21,
+     "accuracy": 0.5676,
+     "ci95": [
+      0.4091,
+      0.7133
+     ]
+    },
+    {
+     "group": "Replacement effects",
+     "n": 254,
+     "correct": 147,
+     "accuracy": 0.5787,
+     "ci95": [
+      0.5173,
+      0.6378
+     ]
+    },
+    {
+     "group": "Multiplayer",
+     "n": 44,
+     "correct": 26,
+     "accuracy": 0.5909,
+     "ci95": [
+      0.4441,
+      0.7231
+     ]
+    },
+    {
+     "group": "Continuous effects",
+     "n": 154,
+     "correct": 92,
+     "accuracy": 0.5974,
+     "ci95": [
+      0.5185,
+      0.6716
+     ]
+    },
+    {
+     "group": "Counters",
+     "n": 53,
+     "correct": 32,
+     "accuracy": 0.6038,
+     "ci95": [
+      0.4694,
+      0.7241
+     ]
+    },
+    {
+     "group": "Control-changing effects",
+     "n": 65,
+     "correct": 40,
+     "accuracy": 0.6154,
+     "ci95": [
+      0.4938,
+      0.724
+     ]
+    },
+    {
+     "group": "Drawing a card",
+     "n": 39,
+     "correct": 24,
+     "accuracy": 0.6154,
+     "ci95": [
+      0.459,
+      0.7511
+     ]
+    },
+    {
+     "group": "Auras",
+     "n": 58,
+     "correct": 36,
+     "accuracy": 0.6207,
+     "ci95": [
+      0.492,
+      0.7344
+     ]
+    },
+    {
+     "group": "Abilities",
+     "n": 132,
+     "correct": 82,
+     "accuracy": 0.6212,
+     "ci95": [
+      0.5361,
+      0.6994
+     ]
+    },
+    {
+     "group": "Zone-changes",
+     "n": 276,
+     "correct": 173,
+     "accuracy": 0.6268,
+     "ci95": [
+      0.5684,
+      0.6818
+     ]
+    },
+    {
+     "group": "The stack",
+     "n": 86,
+     "correct": 54,
+     "accuracy": 0.6279,
+     "ci95": [
+      0.5223,
+      0.7225
+     ]
+    },
+    {
+     "group": "Triggered abilities",
+     "n": 325,
+     "correct": 207,
+     "accuracy": 0.6369,
+     "ci95": [
+      0.5833,
+      0.6873
+     ]
+    },
+    {
+     "group": "Static abilities",
+     "n": 69,
+     "correct": 44,
+     "accuracy": 0.6377,
+     "ci95": [
+      0.5198,
+      0.741
+     ]
+    },
+    {
+     "group": "Copy effects",
+     "n": 101,
+     "correct": 65,
+     "accuracy": 0.6436,
+     "ci95": [
+      0.5465,
+      0.7301
+     ]
+    },
+    {
+     "group": "Mana",
+     "n": 62,
+     "correct": 40,
+     "accuracy": 0.6452,
+     "ci95": [
+      0.5208,
+      0.7526
+     ]
+    },
+    {
+     "group": "Turn structure",
+     "n": 61,
+     "correct": 40,
+     "accuracy": 0.6557,
+     "ci95": [
+      0.5305,
+      0.7625
+     ]
+    },
+    {
+     "group": "Leaving the game",
+     "n": 51,
+     "correct": 34,
+     "accuracy": 0.6667,
+     "ci95": [
+      0.5297,
+      0.7803
+     ]
+    },
+    {
+     "group": "Damage",
+     "n": 95,
+     "correct": 64,
+     "accuracy": 0.6737,
+     "ci95": [
+      0.5743,
+      0.7596
+     ]
+    },
+    {
+     "group": "Combat",
+     "n": 92,
+     "correct": 62,
+     "accuracy": 0.6739,
+     "ci95": [
+      0.5728,
+      0.7611
+     ]
+    },
+    {
+     "group": "Non-evergreen keywords",
+     "n": 208,
+     "correct": 141,
+     "accuracy": 0.6779,
+     "ci95": [
+      0.6117,
+      0.7377
+     ]
+    },
+    {
+     "group": "Resolving objects",
+     "n": 230,
+     "correct": 156,
+     "accuracy": 0.6783,
+     "ci95": [
+      0.6154,
+      0.7353
+     ]
+    },
+    {
+     "group": "Type-changing effects",
+     "n": 94,
+     "correct": 64,
+     "accuracy": 0.6809,
+     "ci95": [
+      0.5811,
+      0.7664
+     ]
+    },
+    {
+     "group": "Tokens",
+     "n": 47,
+     "correct": 32,
+     "accuracy": 0.6809,
+     "ci95": [
+      0.5383,
+      0.796
+     ]
+    },
+    {
+     "group": "Card names",
+     "n": 22,
+     "correct": 15,
+     "accuracy": 0.6818,
+     "ci95": [
+      0.4732,
+      0.8364
+     ]
+    },
+    {
+     "group": "Life",
+     "n": 26,
+     "correct": 18,
+     "accuracy": 0.6923,
+     "ci95": [
+      0.5001,
+      0.835
+     ]
+    },
+    {
+     "group": "Linked abilities",
+     "n": 20,
+     "correct": 14,
+     "accuracy": 0.7,
+     "ci95": [
+      0.481,
+      0.8545
+     ]
+    },
+    {
+     "group": "Evergreen keywords",
+     "n": 108,
+     "correct": 76,
+     "accuracy": 0.7037,
+     "ci95": [
+      0.6118,
+      0.7816
+     ]
+    },
+    {
+     "group": "Costs",
+     "n": 109,
+     "correct": 77,
+     "accuracy": 0.7064,
+     "ci95": [
+      0.6151,
+      0.7837
+     ]
+    },
+    {
+     "group": "Timing and priority",
+     "n": 58,
+     "correct": 41,
+     "accuracy": 0.7069,
+     "ci95": [
+      0.5799,
+      0.8082
+     ]
+    },
+    {
+     "group": "Special actions",
+     "n": 38,
+     "correct": 27,
+     "accuracy": 0.7105,
+     "ci95": [
+      0.5524,
+      0.83
+     ]
+    },
+    {
+     "group": "Casting spells",
+     "n": 188,
+     "correct": 134,
+     "accuracy": 0.7128,
+     "ci95": [
+      0.6443,
+      0.7727
+     ]
+    },
+    {
+     "group": "Mana abilities",
+     "n": 63,
+     "correct": 45,
+     "accuracy": 0.7143,
+     "ci95": [
+      0.593,
+      0.811
+     ]
+    },
+    {
+     "group": "Numbers and symbols",
+     "n": 42,
+     "correct": 30,
+     "accuracy": 0.7143,
+     "ci95": [
+      0.5643,
+      0.8283
+     ]
+    },
+    {
+     "group": "Graveyard",
+     "n": 21,
+     "correct": 15,
+     "accuracy": 0.7143,
+     "ci95": [
+      0.5004,
+      0.8619
+     ]
+    },
+    {
+     "group": "Activated abilities",
+     "n": 91,
+     "correct": 66,
+     "accuracy": 0.7253,
+     "ci95": [
+      0.6259,
+      0.8064
+     ]
+    },
+    {
+     "group": "Last known information",
+     "n": 33,
+     "correct": 24,
+     "accuracy": 0.7273,
+     "ci95": [
+      0.5578,
+      0.8493
+     ]
+    },
+    {
+     "group": "\"Can't\" effects",
+     "n": 37,
+     "correct": 27,
+     "accuracy": 0.7297,
+     "ci95": [
+      0.5702,
+      0.846
+     ]
+    },
+    {
+     "group": "Lands",
+     "n": 53,
+     "correct": 40,
+     "accuracy": 0.7547,
+     "ci95": [
+      0.6243,
+      0.8507
+     ]
+    },
+    {
+     "group": "Targets",
+     "n": 93,
+     "correct": 71,
+     "accuracy": 0.7634,
+     "ci95": [
+      0.6677,
+      0.8383
+     ]
+    },
+    {
+     "group": "Starting the game",
+     "n": 22,
+     "correct": 17,
+     "accuracy": 0.7727,
+     "ci95": [
+      0.5656,
+      0.8988
+     ]
+    },
+    {
+     "group": "Alternative Costs",
+     "n": 37,
+     "correct": 29,
+     "accuracy": 0.7838,
+     "ci95": [
+      0.628,
+      0.8861
+     ]
+    },
+    {
+     "group": "Libraries",
+     "n": 24,
+     "correct": 20,
+     "accuracy": 0.8333,
+     "ci95": [
+      0.6415,
+      0.9332
+     ]
+    },
+    {
+     "group": "Reading cards",
+     "n": 56,
+     "correct": 49,
+     "accuracy": 0.875,
+     "ci95": [
+      0.7637,
+      0.9381
+     ]
+    }
+   ],
+   "review": {
+    "reviewed": 456,
+    "misses": 456,
+    "verdicts": {
+     "gold_wrong": 69,
+     "judge_wrong": 331,
+     "ambiguous": 11,
+     "grader_error": 40,
+     "gold_outdated": 5
+    },
+    "adjusted": {
+     "n": 1395,
+     "correct": 1045,
+     "accuracy": 0.7491,
+     "ci95": [
+      0.7257,
+      0.7711
+     ]
+    },
+    "note": "Adjusted accuracy drops ambiguous questions and counts misses the reviewer found correct under current rules (grader errors, outdated or wrong gold answers). Treat it as an upper estimate: the reviewer is gpt-5.4-mini, the same model as the judge, and may favor its answers. A 30-item spot-check sample is in evals/data/external/spot_check.md."
+   }
+  },
+  "rulings": {
+   "n": 250,
+   "correct": 223,
+   "accuracy": 0.892,
+   "ci95": [
+    0.8474,
+    0.9247
+   ],
+   "invented_citation_answers": 0,
+   "asked_for_clarification": 4,
+   "declined_out_of_scope": 0,
+   "errors": 0,
+   "second_pass_rate": 0.26,
+   "citation_recall": 0.823,
+   "citation_precision": 0.27,
+   "cost_per_question_usd": 0.00572,
+   "cost_total_usd": 1.43,
+   "by_chapter": [
+    {
+     "group": "Card types (3xx)",
+     "n": 4,
+     "correct": 3,
+     "accuracy": 0.75,
+     "ci95": [
+      0.3006,
+      0.9544
+     ]
+    },
+    {
+     "group": "Additional rules (7xx)",
+     "n": 11,
+     "correct": 9,
+     "accuracy": 0.8182,
+     "ci95": [
+      0.523,
+      0.9486
+     ]
+    },
+    {
+     "group": "Keyword abilities (702)",
+     "n": 171,
+     "correct": 152,
+     "accuracy": 0.8889,
+     "ci95": [
+      0.833,
+      0.9277
+     ]
+    },
+    {
+     "group": "Keyword actions (701)",
+     "n": 60,
+     "correct": 55,
+     "accuracy": 0.9167,
+     "ci95": [
+      0.8193,
+      0.9639
+     ]
+    },
+    {
+     "group": "Turn structure (5xx)",
+     "n": 2,
+     "correct": 2,
+     "accuracy": 1.0,
+     "ci95": [
+      0.3424,
+      1.0
+     ]
+    },
+    {
+     "group": "Game concepts (1xx)",
+     "n": 2,
+     "correct": 2,
+     "accuracy": 1.0,
+     "ci95": [
+      0.3424,
+      1.0
+     ]
+    }
+   ],
+   "by_kind": [
+    {
+     "group": "needs the rules",
+     "n": 231,
+     "correct": 204,
+     "accuracy": 0.8831,
+     "ci95": [
+      0.8353,
+      0.9184
+     ]
+    },
+    {
+     "group": "answer in card text",
+     "n": 19,
+     "correct": 19,
+     "accuracy": 1.0,
+     "ci95": [
+      0.8318,
+      1.0
+     ]
+    }
+   ],
+   "review": {
+    "reviewed": 27,
+    "misses": 27,
+    "verdicts": {
+     "judge_wrong": 12,
+     "gold_wrong": 11,
+     "grader_error": 4
+    },
+    "adjusted": {
+     "n": 250,
+     "correct": 237,
+     "accuracy": 0.948,
+     "ci95": [
+      0.9131,
+      0.9694
+     ]
+    },
+    "note": "Adjusted accuracy drops ambiguous questions and counts misses the reviewer found correct under current rules (grader errors, outdated or wrong gold answers). Treat it as an upper estimate: the reviewer is gpt-5.4-mini, the same model as the judge, and may favor its answers. A 30-item spot-check sample is in evals/data/external/spot_check.md."
+   }
+  },
+  "inhouse": {
+   "n": 212,
+   "correct": 201,
+   "accuracy": 0.9481,
+   "ci95": [
+    0.9095,
+    0.9708
+   ],
+   "invented_citation_answers": 0,
+   "asked_for_clarification": 9,
+   "declined_out_of_scope": 4,
+   "errors": 0,
+   "second_pass_rate": 0.307,
+   "citation_recall": 0.823,
+   "citation_precision": 0.418,
+   "cost_per_question_usd": 0.00506,
+   "cost_total_usd": 1.072,
+   "by_category": [
+    {
+     "group": "h_layers",
+     "n": 5,
+     "correct": 3,
+     "accuracy": 0.6,
+     "ci95": [
+      0.2307,
+      0.8824
+     ]
+    },
+    {
+     "group": "h_copies",
+     "n": 5,
+     "correct": 4,
+     "accuracy": 0.8,
+     "ci95": [
+      0.3755,
+      0.9638
+     ]
+    },
+    {
+     "group": "keywords",
+     "n": 18,
+     "correct": 15,
+     "accuracy": 0.8333,
+     "ci95": [
+      0.6078,
+      0.9416
+     ]
+    },
+    {
+     "group": "h_triggers",
+     "n": 8,
+     "correct": 7,
+     "accuracy": 0.875,
+     "ci95": [
+      0.5291,
+      0.9776
+     ]
+    },
+    {
+     "group": "layers",
+     "n": 10,
+     "correct": 9,
+     "accuracy": 0.9,
+     "ci95": [
+      0.5958,
+      0.9821
+     ]
+    },
+    {
+     "group": "combat",
+     "n": 24,
+     "correct": 22,
+     "accuracy": 0.9167,
+     "ci95": [
+      0.7415,
+      0.9768
+     ]
+    },
+    {
+     "group": "card_interactions",
+     "n": 19,
+     "correct": 18,
+     "accuracy": 0.9474,
+     "ci95": [
+      0.7536,
+      0.9906
+     ]
+    },
+    {
+     "group": "stack_timing",
+     "n": 19,
+     "correct": 19,
+     "accuracy": 1.0,
+     "ci95": [
+      0.8318,
+      1.0
+     ]
+    },
+    {
+     "group": "sba_zones",
+     "n": 17,
+     "correct": 17,
+     "accuracy": 1.0,
+     "ci95": [
+      0.8157,
+      1.0
+     ]
+    },
+    {
+     "group": "copies_objects",
+     "n": 15,
+     "correct": 15,
+     "accuracy": 1.0,
+     "ci95": [
+      0.7961,
+      1.0
+     ]
+    },
+    {
+     "group": "triggers",
+     "n": 12,
+     "correct": 12,
+     "accuracy": 1.0,
+     "ci95": [
+      0.7575,
+      1.0
+     ]
+    },
+    {
+     "group": "replacement",
+     "n": 11,
+     "correct": 11,
+     "accuracy": 1.0,
+     "ci95": [
+      0.7412,
+      1.0
+     ]
+    },
+    {
+     "group": "h_combat",
+     "n": 8,
+     "correct": 8,
+     "accuracy": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ]
+    },
+    {
+     "group": "commander",
+     "n": 6,
+     "correct": 6,
+     "accuracy": 1.0,
+     "ci95": [
+      0.6097,
+      1.0
+     ]
+    },
+    {
+     "group": "h_new2026",
+     "n": 6,
+     "correct": 6,
+     "accuracy": 1.0,
+     "ci95": [
+      0.6097,
+      1.0
+     ]
+    },
+    {
+     "group": "h_zones",
+     "n": 5,
+     "correct": 5,
+     "accuracy": 1.0,
+     "ci95": [
+      0.5655,
+      1.0
+     ]
+    },
+    {
+     "group": "clarify",
+     "n": 4,
+     "correct": 4,
+     "accuracy": 1.0,
+     "ci95": [
+      0.5101,
+      1.0
+     ]
+    },
+    {
+     "group": "h_stack",
+     "n": 4,
+     "correct": 4,
+     "accuracy": 1.0,
+     "ci95": [
+      0.5101,
+      1.0
+     ]
+    },
+    {
+     "group": "h_costs",
+     "n": 4,
+     "correct": 4,
+     "accuracy": 1.0,
+     "ci95": [
+      0.5101,
+      1.0
+     ]
+    },
+    {
+     "group": "h_scope",
+     "n": 4,
+     "correct": 4,
+     "accuracy": 1.0,
+     "ci95": [
+      0.5101,
+      1.0
+     ]
+    },
+    {
+     "group": "h_commander",
+     "n": 3,
+     "correct": 3,
+     "accuracy": 1.0,
+     "ci95": [
+      0.4385,
+      1.0
+     ]
+    },
+    {
+     "group": "h_locks",
+     "n": 3,
+     "correct": 3,
+     "accuracy": 1.0,
+     "ci95": [
+      0.4385,
+      1.0
+     ]
+    },
+    {
+     "group": "h_clarify",
+     "n": 2,
+     "correct": 2,
+     "accuracy": 1.0,
+     "ci95": [
+      0.3424,
+      1.0
+     ]
+    }
+   ]
+  },
+  "inhouse_final": {
+   "n": 53,
+   "correct": 50,
+   "accuracy": 0.9434,
+   "ci95": [
+    0.8463,
+    0.9806
+   ],
+   "invented_citation_answers": 0,
+   "asked_for_clarification": 2,
+   "declined_out_of_scope": 4,
+   "errors": 0,
+   "second_pass_rate": 0.226,
+   "citation_recall": 0.8,
+   "citation_precision": 0.37,
+   "cost_per_question_usd": 0.00505,
+   "cost_total_usd": 0.268,
+   "by_category": [
+    {
+     "group": "h_zones",
+     "n": 4,
+     "correct": 3,
+     "accuracy": 0.75,
+     "ci95": [
+      0.3006,
+      0.9544
+     ]
+    },
+    {
+     "group": "h_new2026",
+     "n": 6,
+     "correct": 5,
+     "accuracy": 0.8333,
+     "ci95": [
+      0.4365,
+      0.9699
+     ]
+    },
+    {
+     "group": "h_triggers",
+     "n": 8,
+     "correct": 7,
+     "accuracy": 0.875,
+     "ci95": [
+      0.5291,
+      0.9776
+     ]
+    },
+    {
+     "group": "h_combat",
+     "n": 7,
+     "correct": 7,
+     "accuracy": 1.0,
+     "ci95": [
+      0.6457,
+      1.0
+     ]
+    },
+    {
+     "group": "h_layers",
+     "n": 5,
+     "correct": 5,
+     "accuracy": 1.0,
+     "ci95": [
+      0.5655,
+      1.0
+     ]
+    },
+    {
+     "group": "h_copies",
+     "n": 5,
+     "correct": 5,
+     "accuracy": 1.0,
+     "ci95": [
+      0.5655,
+      1.0
+     ]
+    },
+    {
+     "group": "h_costs",
+     "n": 4,
+     "correct": 4,
+     "accuracy": 1.0,
+     "ci95": [
+      0.5101,
+      1.0
+     ]
+    },
+    {
+     "group": "h_scope",
+     "n": 4,
+     "correct": 4,
+     "accuracy": 1.0,
+     "ci95": [
+      0.5101,
+      1.0
+     ]
+    },
+    {
+     "group": "h_stack",
+     "n": 3,
+     "correct": 3,
+     "accuracy": 1.0,
+     "ci95": [
+      0.4385,
+      1.0
+     ]
+    },
+    {
+     "group": "h_commander",
+     "n": 3,
+     "correct": 3,
+     "accuracy": 1.0,
+     "ci95": [
+      0.4385,
+      1.0
+     ]
+    },
+    {
+     "group": "h_locks",
+     "n": 2,
+     "correct": 2,
+     "accuracy": 1.0,
+     "ci95": [
+      0.3424,
+      1.0
+     ]
+    },
+    {
+     "group": "h_clarify",
+     "n": 2,
+     "correct": 2,
+     "accuracy": 1.0,
+     "ci95": [
+      0.3424,
+      1.0
+     ]
+    }
+   ]
+  }
+ },
+ "trust": {
+  "second_grader": {
+   "model": "gpt-5.4-mini",
+   "n": 300,
+   "agreement": 0.8233,
+   "kappa": 0.63,
+   "first_accuracy": 0.71,
+   "second_accuracy": 0.5533,
+   "only_first_passed": 50,
+   "only_second_passed": 3
+  },
+  "repeatability": {
+   "name": "same judge, run twice",
+   "n": 200,
+   "run_1": 0.73,
+   "run_2": 0.69,
+   "difference": 0.04,
+   "difference_ci95": [
+    -0.025,
+    0.1
+   ],
+   "only_first_correct": 24,
+   "only_second_correct": 16,
+   "p_value": 0.2682,
+   "agreement": {
+    "n": 200,
+    "agreement": 0.8,
+    "kappa": 0.515
+   }
+  },
+  "card_swap": {
+   "questions": 104,
+   "versions_per_question": 2.95,
+   "consistent_questions": 63,
+   "consistency": 0.6058,
+   "accuracy_original": 0.6154,
+   "accuracy_swapped": 0.6798
+  }
+ },
+ "comparisons": [
+  {
+   "name": "judge vs the same model with no card data or rules lookup",
+   "n": 300,
+   "judge": 0.6767,
+   "bare_model": 0.42,
+   "difference": 0.2567,
+   "difference_ci95": [
+    0.1867,
+    0.3233
+   ],
+   "only_first_correct": 100,
+   "only_second_correct": 23,
+   "p_value": 0.0,
+   "agreement": {
+    "n": 300,
+    "agreement": 0.59,
+    "kappa": 0.224
+   }
+  }
+ ],
+ "previous_agent": {
+  "accuracy": 0.8654,
+  "n": 104,
+  "set": "in-house v1 dev",
+  "source": "evals/results/baseline-dev-g3.json"
+ },
+ "speed": {
+  "n": 60,
+  "mean_s": 9.25,
+  "p50_s": 9.16,
+  "p90_s": 15.25,
+  "p95_s": 16.56,
+  "max_s": 17.7,
+  "stages_p50_s": {
+   "plan": 1.33,
+   "gather": 0.35,
+   "reason": 7.13
+  },
+  "stages_p95_s": {
+   "plan": 1.78,
+   "gather": 0.65,
+   "reason": 14.69
+  },
+  "cost_per_question_usd": 0.01174
+ },
+ "coverage": {
+  "sections": [
+   109,
+   147
+  ],
+  "numbered_rules": [
+   566,
+   1175
+  ],
+  "keyword_rules": [
+   233,
+   264
+  ],
+  "uncovered_sections": [
+   "123 Stickers",
+   "200 General",
+   "203 Illustration",
+   "206 Expansion Symbol",
+   "207 Text Box",
+   "209 Loyalty",
+   "210 Defense",
+   "211 Hand Modifier",
+   "212 Life Modifier",
+   "213 Information Below the Text Box",
+   "311 Planes",
+   "312 Phenomena",
+   "313 Vanguards",
+   "314 Schemes",
+   "315 Conspiracies",
+   "403 Battlefield",
+   "407 Ante",
+   "408 Command",
+   "507 Beginning of Combat Step",
+   "512 Ending Phase",
+   "600 General",
+   "713 Substitute Cards",
+   "717 Attraction Cards",
+   "721 Station Cards",
+   "732 Taking Shortcuts",
+   "733 Handling Illegal Actions",
+   "802 Attack Multiple Players Option",
+   "803 Attack Left and Attack Right Options",
+   "804 Deploy Creatures Option",
+   "806 Free-for-All Variant",
+   "807 Grand Melee Variant",
+   "808 Team vs. Team Variant",
+   "811 Alternating Teams Variant",
+   "900 General",
+   "901 Planechase",
+   "902 Vanguard",
+   "904 Archenemy",
+   "905 Conspiracy Draft"
+  ]
+ },
+ "spend_usd": 18.91
+}

@@ -57,3 +57,6 @@ CLAUDE.local.md
 
 # overnight job runner (local only)
 .overnight/
+evals/data/external/
+# Stack Sage Bench: per-question results quote RulesGuru text, so they stay local (see evals/bench/README.md)
+evals/results/bench/
