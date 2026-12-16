@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import sys
 import time
@@ -36,7 +37,7 @@ from stack_sage.judge import budget
 from stack_sage.judge.cr import get_cr
 from stack_sage.judge.usage import start_ledger
 
-JUDGE_MODEL = "gpt-5.4-mini"
+JUDGE_MODEL = os.environ.get("STACK_SAGE_JUDGE_MODEL", "gpt-5.4-mini")  # the sweep sets this
 EST_COST = {"judge": 0.0055, "bare": 0.0015}  # per question incl. grading, at flex prices
 
 BARE_SYSTEM = """You are a Magic: The Gathering rules judge. Answer the player's rules question.
