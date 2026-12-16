@@ -30,8 +30,13 @@ from openai import AsyncOpenAI
 
 from stack_sage.config import get_settings
 from stack_sage.core.logging import get_logger
-from stack_sage.judge.cards import CardInfo, CardStore, get_store, named_in
+from stack_sage.judge import playbooks as pb
+from stack_sage.judge.cards import CardInfo, CardStore, Resolution, get_store, named_in
 from stack_sage.judge.cr import ComprehensiveRules, get_cr
+from stack_sage.judge.ensemble import EnsembleTrace, EscalationPolicy, verdict_key, vote
+from stack_sage.judge.exemplars import ExemplarStore
+from stack_sage.judge.exemplars import render as render_examples
+from stack_sage.judge.lookup import complete_with_tools
 from stack_sage.judge.usage import record_openai
 
 logger = get_logger(__name__)
@@ -145,7 +150,9 @@ Answer rules:
 - Give a definite ruling. Lead with the verdict in plain words ("Yes.", "No.", "4 damage.", "It survives.").
 - Make sure the verdict answers the question exactly as the player phrased it. "Does X stop Y?" is answered "Yes" if Y is stopped. Re-read the question before committing, and make sure the ruling and explanation agree.
 - If something can't happen by default but there's a standard, legal way a player can make it happen (responding to a trigger, flickering, holding priority, a specific card type), give the default answer and then name that way.
-- If the outcome genuinely depends on something the player didn't say (which card, what state), set needs_clarification and ask one short, specific question. Don't ask for clarification when a reasonable default reading exists; instead answer and state the assumption.
+- If the outcome depends on a choice a player makes during the game (the order of triggers or replacement effects, a mode, a target, whether to pay an optional cost), don't ask which one: answer for each option, e.g. "If Ashley puts X's trigger on the stack last, ...; if she puts Y's last, ...". Never collapse several legal outcomes into one.
+- Names like "Nico" or "Alex" are players. A player's name before a card ("Nico's Sworn Guardian") just says who controls the card.
+- Only if the outcome genuinely depends on a fact the player didn't give (which card, what the board looks like) and no reasonable default reading exists, set needs_clarification and ask one short, specific question. Otherwise answer and state the assumption.
 - Cite the specific rules that decide the question, using only rule numbers that appear in the COMPREHENSIVE RULES or CORE RULES excerpts. For each, copy a short exact quote from that rule's text that supports your point. Never invent rule numbers or rule text.
 - Keep the explanation short and concrete: the steps that decide the outcome, in order.
 - confidence: "high" if the rules clearly decide it, "medium" if it relies on rules not shown or an interpretation, "low" if you are unsure."""
@@ -189,6 +196,50 @@ JUDGE_SCHEMA = {
             "assumptions",
             "confidence",
         ],
+    },
+}
+
+# Optional structured scratchpad (JUDGE_SCRATCHPAD): written before the ruling so the model
+# lays out the timeline, classifies each effect, and names the other readings it rejected.
+SCRATCH_NOTE = """
+
+Before the ruling, fill in analysis:
+- timeline: the events in the order they happen (casting, costs, triggers, resolution, state-based actions), one short line each.
+- effects: each effect that matters and what kind it is (cost, one-shot, continuous, replacement, prevention, triggered, state-based action, rule). Getting the kind right decides most questions.
+- alternatives: other answers a player might expect, each with the reason it is wrong (or right). If one of them is actually right, change your ruling."""
+
+_ANALYSIS = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "timeline": {"type": "array", "items": {"type": "string"}},
+        "effects": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "effect": {"type": "string"},
+                    "kind": {
+                        "type": "string",
+                        "enum": ["cost", "one-shot", "continuous", "replacement", "prevention", "triggered", "state-based action", "rule"],
+                    },
+                },
+                "required": ["effect", "kind"],
+            },
+        },
+        "alternatives": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["timeline", "effects", "alternatives"],
+}
+
+JUDGE_SCHEMA_SCRATCH = {
+    "name": "ruling",
+    "strict": True,
+    "schema": {
+        **JUDGE_SCHEMA["schema"],
+        "properties": {"analysis": _ANALYSIS, **JUDGE_SCHEMA["schema"]["properties"]},
+        "required": ["analysis", *JUDGE_SCHEMA["schema"]["required"]],
     },
 }
 
@@ -369,7 +420,7 @@ CHECK_SCHEMA = {
 
 # ── the judge ─────────────────────────────────────────────────────────────────
 class Judge:
-    _shared: dict[str, "Judge"] = {}
+    _shared: dict[str, Judge] = {}
 
     def __init__(
         self,
@@ -383,8 +434,33 @@ class Judge:
         risk_effort: str | None = None,
         self_check: bool = False,
         service_tier: str = "",
+        planner_effort: str = "low",
+        samples: int = 1,
+        escalate_model: str = "",
+        escalate_effort: str = "medium",
+        escalation: EscalationPolicy | None = None,
+        scratchpad: bool = False,
+        playbooks: bool = False,
+        section_headings: bool = False,
+        lookup_tool: bool = False,
+        context_chars: int = CONTEXT_CHAR_BUDGET,
+        exemplars: ExemplarStore | None = None,
     ):
         self.cr = cr
+        # Phase 3 (all off by default): vote over several tier-1 samples, escalate hard ones to tier 2
+        self.samples = max(1, samples)
+        self.escalate_model = escalate_model
+        self.escalate_effort = escalate_effort
+        self.escalation = escalation or EscalationPolicy()
+        self.scratchpad = scratchpad
+        # Phase 4 (off by default): topic playbooks, section headings, tier-2 rule lookup, context size
+        self.playbooks = playbooks
+        self.section_headings = section_headings
+        self.lookup_tool = lookup_tool
+        self.context_chars = context_chars
+        # Phase 5 (off by default): similar solved questions shown as worked examples
+        self.exemplars = exemplars
+        self.planner_effort = planner_effort  # only used when the planner is a reasoning model
         # OpenAI service tier for the reasoning model ("flex" = half price, slower; "" = default)
         self.service_tier = service_tier
         self.cards = cards
@@ -396,6 +472,7 @@ class Judge:
         self.risk_effort = risk_effort  # effort for questions the planner marks high-risk (None = same)
         self.self_check = self_check  # second-judge review of high-risk rulings
         self.core_ids = self._core_ids()
+        self.type_words = _type_words(cr)
         self.core_block = "\n".join(self.cr.format(r) for r in self.core_ids)
 
     def _core_ids(self) -> list[str]:
@@ -416,7 +493,7 @@ class Judge:
         effort: str | None = None,
         risk_effort: str | None = None,
         self_check: bool | None = None,
-    ) -> "Judge":
+    ) -> Judge:
         settings = get_settings()
         model = model or settings.JUDGE_MODEL or JUDGE_MODEL
         effort = effort or settings.JUDGE_REASONING_EFFORT or JUDGE_EFFORT
@@ -439,10 +516,12 @@ class Judge:
                 client,
                 model=model,
                 planner_model=settings.JUDGE_PLANNER_MODEL or PLANNER_MODEL,
+                planner_effort=settings.JUDGE_PLANNER_EFFORT,
                 reasoning_effort=effort,
                 risk_effort=risk_effort,
                 self_check=self_check,
                 service_tier=tier,
+                **ensemble_kwargs(settings),
             )
         return cls._shared[key]
 
@@ -456,14 +535,22 @@ class Judge:
     async def plan(self, question: str, history: list[dict]) -> dict:
         convo = "".join(f"{m['role'].upper()}: {m['content']}\n" for m in history[-6:])
         user = (f"Conversation so far:\n{convo}\n" if convo else "") + f"Question: {question}"
+        kwargs: dict = {}
+        if _is_reasoning_model(self.planner_model):
+            extra: dict = {"reasoning_effort": self.planner_effort}
+            if self.service_tier:
+                extra["service_tier"] = self.service_tier
+            kwargs["extra_body"] = extra
+        else:
+            kwargs["temperature"] = 0
         r = await self.client.chat.completions.create(
             model=self.planner_model,
-            temperature=0,
             messages=[
                 {"role": "system", "content": PLAN_SYSTEM.format(toc=self.cr.table_of_contents())},
                 {"role": "user", "content": user},
             ],
             response_format={"type": "json_schema", "json_schema": PLAN_SCHEMA},
+            **kwargs,
         )
         record_openai(r, "plan")
         return json.loads(r.choices[0].message.content)
@@ -493,6 +580,38 @@ class Judge:
             logger.warning("judge: embedding search unavailable", error=str(exc)[:200])
             return []
 
+    async def _clean_resolutions(self, resolved: dict[str, Resolution]) -> tuple[dict[str, Resolution], list[str]]:
+        """Fix names the planner mistook for cards before deciding to ask "which card?".
+
+        - "Nico's Sworn Guardian": if the full name isn't a card, a leading possessive is usually a
+          player's name, so try "Sworn Guardian". (Real names like "Urza's Saga" match first.)
+        - A lone card type or subtype ("Gate", "Aura", "Elf") is a category, not a card.
+        - Any other single word that matches no card confidently is almost always a player's
+          name ("Aviana"), unless it is a legendary card's short name ("Thalia"), which still
+          gets a "which card?" question. Nicknames like "Bolt" are matched earlier by aliases.
+        Multi-word names that stay unclear still get a clarifying question.
+        """
+        out: dict[str, Resolution] = {}
+        dropped: list[str] = []
+        for name, r in resolved.items():
+            if r.confident:
+                out[name] = r
+                continue
+            m = _POSSESSIVE.match(name.strip())
+            if m:
+                r2 = await self.cards.resolve(m.group(2))
+                if r2.confident:
+                    out[name] = r2
+                    continue
+            key = _fold_word(name)
+            short_names = {_fold_word(o.split(",")[0].split(" // ")[0]) for o in r.options}
+            # "Thalia" is the short name of several legendary cards: keep it and ask which one
+            if key in self.type_words or (len(name.split()) == 1 and key not in short_names):
+                dropped.append(name)
+                continue
+            out[name] = r
+        return out, dropped
+
     async def gather(
         self, question: str, plan: dict, early_embed: asyncio.Task | None = None
     ) -> tuple[list[CardInfo], list[str], dict]:
@@ -507,6 +626,7 @@ class Judge:
         cards_task = asyncio.create_task(self.cards.resolve_many(card_names))
         embed_task = asyncio.create_task(self._embed_search(queries[1:] if early_embed else queries))
         resolved = await cards_task
+        resolved, dropped = await self._clean_resolutions(resolved)
         found = {n: (r.card if r.confident else None) for n, r in resolved.items()}
         cards = list({c.name: c for c in found.values() if c is not None}.values())
         # A name the player actually typed that we can't match confidently: ask instead of guessing.
@@ -644,7 +764,7 @@ class Judge:
         out, used = [], 0
         for rid in picked:
             t = cr.doc_text(rid)
-            if used + len(t) > CONTEXT_CHAR_BUDGET:
+            if used + len(t) > self.context_chars:
                 continue
             out.append(rid)
             used += len(t)
@@ -654,11 +774,12 @@ class Judge:
             "cards_missing": [n for n, c in found.items() if c is None],
             "card_matches": {n: r.match for n, r in resolved.items()},
             "unclear_cards": unclear,
+            "names_dropped": dropped,
         }
         return cards, out, trace
 
     # ── stage 3 ─────────────────────────────────────────────────────────
-    def _context(self, cards: list[CardInfo], rule_ids: list[str]) -> str:
+    def _context(self, cards: list[CardInfo], rule_ids: list[str], question: str = "") -> str:
         parts = ["CARD DATA"]
         if cards:
             parts += [c.to_prompt() for c in cards]
@@ -668,8 +789,21 @@ class Judge:
         # group by rule number order so related rules read together
         rules = sorted((r for r in rule_ids if not r.startswith("glossary:")), key=_rule_sort_key)
         gloss = [r for r in rule_ids if r.startswith("glossary:")]
-        parts += [self.cr.format(r) for r in rules]
+        section = ""
+        for r in rules:
+            if self.section_headings and r[:3] != section:
+                section = r[:3]
+                parts.append(f"— {section}. {self.cr.title(section)} —")
+            parts.append(self.cr.format(r))
         parts += [self.cr.doc_text(g) for g in gloss]
+        if self.exemplars is not None and question:
+            shown = render_examples(self.exemplars.search(question, cards=[c.name for c in cards]))
+            if shown:
+                parts.append("\n" + shown)
+        if self.playbooks:
+            book = pb.render(pb.select(question, rule_ids))
+            if book:
+                parts.append("\n" + book)
         return "\n".join(parts)
 
     async def reason(
@@ -681,8 +815,12 @@ class Judge:
         feedback: list[str] | None = None,
         feedback_header: str = "Your previous answer had citation problems:",
         feedback_footer: str = "Answer again. Cite only rules from the excerpts, with quotes copied exactly from them.",
+        model: str | None = None,
     ) -> dict:
+        model = model or self.model
         system = JUDGE_SYSTEM.format(cr_date=self.cr.effective_date)
+        if self.scratchpad:
+            system += SCRATCH_NOTE
         system += "\n\nCORE RULES (always apply; part of the COMPREHENSIVE RULES excerpts)\n" + self.core_block
         messages = [{"role": "system", "content": system}]
         for m in history[-6:]:
@@ -696,24 +834,33 @@ class Judge:
                 }
             )
         kwargs: dict = {
-            "model": self.model,
+            "model": model,
             "messages": messages,
-            "response_format": {"type": "json_schema", "json_schema": JUDGE_SCHEMA},
+            "response_format": {"type": "json_schema", "json_schema": JUDGE_SCHEMA_SCRATCH if self.scratchpad else JUDGE_SCHEMA},
             # Hard cap: a degenerate generation once ran to 32k tokens. Real answers use < 3k.
             "max_completion_tokens": MAX_OUTPUT_TOKENS,
         }
-        if self.model.startswith(("gpt-5", "o")):
+        if _is_reasoning_model(model):
             kwargs["extra_body"] = self._reasoning_extra(effort)
         else:
-            kwargs["temperature"] = 0
+            # several samples only help if they can differ
+            kwargs["temperature"] = 0 if self.samples == 1 else 0.7
+        use_tools = self.lookup_tool and bool(self.escalate_model) and model == self.escalate_model
         last_exc: Exception | None = None
         for _attempt in range(2):
-            r = await self.client.chat.completions.create(**kwargs)
-            record_openai(r, f"reason:{effort}")
+            looked_up: list[str] = []
+            if use_tools:
+                r, looked_up = await complete_with_tools(self.client, kwargs, self.cr, record_openai)
+            else:
+                r = await self.client.chat.completions.create(**kwargs)
+                record_openai(r, f"reason:{effort}")
             try:
                 if r.choices[0].finish_reason == "length":
                     raise ValueError("judge output hit the token cap")
-                return json.loads(r.choices[0].message.content)
+                out = json.loads(r.choices[0].message.content)
+                if looked_up:
+                    out["_looked_up"] = looked_up
+                return out
             except (ValueError, TypeError) as exc:  # json.JSONDecodeError is a ValueError
                 last_exc = exc
                 logger.warning("judge: unusable model output, retrying", error=str(exc)[:200])
@@ -727,7 +874,7 @@ class Judge:
         checks out if the rule exists, was in the judge's context (core block or
         retrieved), and its quote really appears in that rule.
         """
-        provided = set(rule_ids) | set(self.core_ids)
+        provided = set(rule_ids) | set(self.core_ids) | set(out.get("_looked_up", []))
         cites: list[Citation] = []
         invented: list[str] = []
         problems: list[str] = []
@@ -782,6 +929,33 @@ class Judge:
             return json.loads(r.choices[0].message.content)
         except (ValueError, TypeError):
             return {"agree": True, "problem": "", "own_analysis": ""}
+
+    async def _first_answer(
+        self, question: str, history: list[dict], context: str, effort: str, high_risk: bool, n_cards: int
+    ) -> tuple[dict, EnsembleTrace]:
+        """Tier 1: one or more samples and a vote. Tier 2: a stronger model for contested or hard questions."""
+        if self.samples == 1:
+            outs = [await self.reason(question, history, context, effort)]
+        else:
+            outs = list(await asyncio.gather(*(self.reason(question, history, context, effort) for _ in range(self.samples))))
+        v = vote(outs)
+        out = outs[v.winner]
+        ens = EnsembleTrace(samples=self.samples, keys=v.keys, split=v.split)
+        if self.escalate_model:
+            why = self.escalation.reasons(
+                split=v.split,
+                high_risk=high_risk,
+                n_cards=n_cards,
+                context_chars=len(context),
+                confidence=out.get("confidence", ""),
+            )
+            if why:
+                out2 = await self.reason(question, history, context, self.escalate_effort, model=self.escalate_model)
+                ens.escalated = why
+                ens.tier2_model = self.escalate_model
+                ens.tier2_agreed_with_vote = verdict_key(out2) == v.keys[v.winner]
+                out = out2
+        return out, ens
 
     def _decline(self, scope: str, plan, gtrace, t0, t_plan, t_gather) -> JudgeResult:
         return JudgeResult(
@@ -871,10 +1045,10 @@ class Judge:
                 replace(c, rulings=[r for r in c.rulings if _norm_text(r.get("comment", "")) not in hidden])
                 for c in cards
             ]
-        context = self._context(cards, rule_ids)
+        context = self._context(cards, rule_ids, question)
         high_risk = plan.get("risk") == "high"
         effort = self.risk_effort if (high_risk and self.risk_effort) else self.reasoning_effort
-        out = await self.reason(question, history, context, effort)
+        out, ens = await self._first_answer(question, history, context, effort, high_risk, len(cards))
         cites, invented, problems = self.verify(out, rule_ids)
         passes = 1
         review = None
@@ -908,7 +1082,7 @@ class Judge:
                 cites2, invented2, problems2 = self.verify(out2, rule_ids)
                 passes += 1
                 out, cites, invented, problems = out2, cites2, invented2, problems2
-        if out.get("confidence") == "low":
+        if out.get("confidence") == "low" and not ens.escalated:
             await stage("double-checking")
             # second look with more effort; keep it if it is at least as confident and clean
             out2 = await self.reason(question, history, context, "high")
@@ -936,10 +1110,12 @@ class Judge:
                 "plan": plan,
                 **gtrace,
                 "rules": rule_ids,
+                "looked_up": out.get("_looked_up", []),
                 "invented_citations": invented,
                 "citation_problems": problems,
                 "risk": plan.get("risk"),
                 "effort_used": effort,
+                "ensemble": asdict(ens),
                 "review": review,
                 "first_pass_citation_problems": first_problems,
                 "passes": passes,
@@ -969,6 +1145,37 @@ def _quote_in(quote: str, text: str) -> bool:
     return bool(q) and q in _norm_text(text)
 
 
+def _is_reasoning_model(model: str) -> bool:
+    """gpt-5.x / o-series take reasoning_effort and reject temperature; gpt-4.x is the reverse."""
+    return model.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4"))
+
+
+_POSSESSIVE = re.compile(r"^([A-Z][\w-]*)['’]s\s+(.+)$")
+_TYPE_LISTS = ["205.2a", "205.3g", "205.3h", "205.3i", "205.3j", "205.3k", "205.3m", "205.3q", "205.4a"]
+
+
+def _fold_word(s: str) -> str:
+    return s.strip().lower().replace("’", "'")
+
+
+def _type_words(cr: ComprehensiveRules) -> set[str]:
+    """Card types, supertypes and subtypes from the CR lists (lowercased), e.g. {"gate", "aura", "elf"}."""
+    words: set[str] = set()
+    for num in _TYPE_LISTS:
+        r = cr.get(num)
+        if r is None:
+            continue
+        text = re.sub(r"\s*\(see rules? [^)]*\)", "", r.text)
+        lists = re.findall(r" are ([^.]*)\.", text)
+        if not lists:
+            continue
+        for part in re.split(r",\s*(?:and\s+)?|\s+and\s+", max(lists, key=len)):
+            part = part.strip()
+            if part and len(part.split()) <= 2:
+                words.add(_fold_word(part))
+    return words
+
+
 def _which_card_question(unclear: list[dict]) -> str:
     parts = []
     for u in unclear:
@@ -993,3 +1200,33 @@ def _strip_numbers(text: str, nums: list[str]) -> str:
     for n in nums:
         text = re.sub(rf"\s*\(?(?:CR|rule)?\s*{re.escape(n)}\)?", "", text)
     return text
+
+
+def ensemble_kwargs(settings) -> dict:
+    """Judge keyword arguments for the Phase 3 settings (voting, escalation, scratchpad)."""
+    return {
+        "samples": settings.JUDGE_SAMPLES,
+        "escalate_model": settings.JUDGE_ESCALATE_MODEL,
+        "escalate_effort": settings.JUDGE_ESCALATE_EFFORT,
+        "escalation": EscalationPolicy(
+            min_cards=settings.JUDGE_ESCALATE_MIN_CARDS,
+            max_context_chars=settings.JUDGE_ESCALATE_CONTEXT_CHARS,
+        ),
+        "scratchpad": settings.JUDGE_SCRATCHPAD,
+        "playbooks": settings.JUDGE_PLAYBOOKS,
+        "section_headings": settings.JUDGE_SECTION_HEADINGS,
+        "lookup_tool": settings.JUDGE_LOOKUP_TOOL,
+        "context_chars": settings.JUDGE_CONTEXT_CHARS,
+        "exemplars": _exemplar_store(settings.JUDGE_EXEMPLARS_PATH),
+    }
+
+
+_STORES: dict[str, ExemplarStore] = {}
+
+
+def _exemplar_store(path: str) -> ExemplarStore | None:
+    if not path:
+        return None
+    if path not in _STORES:
+        _STORES[path] = ExemplarStore.load(path)
+    return _STORES[path]

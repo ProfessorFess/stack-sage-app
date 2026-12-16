@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import sys
 import time
@@ -36,7 +37,7 @@ from stack_sage.judge import budget
 from stack_sage.judge.cr import get_cr
 from stack_sage.judge.usage import start_ledger
 
-JUDGE_MODEL = "gpt-5.4-mini"
+JUDGE_MODEL = os.environ.get("STACK_SAGE_JUDGE_MODEL", "gpt-5.4-mini")  # the sweep sets this
 EST_COST = {"judge": 0.0055, "bare": 0.0015}  # per question incl. grading, at flex prices
 
 BARE_SYSTEM = """You are a Magic: The Gathering rules judge. Answer the player's rules question.
@@ -62,7 +63,7 @@ _judges: dict = {}
 def _judge(effort: str, tier: str):
     from stack_sage.config import get_settings
     from stack_sage.judge.cards import get_store
-    from stack_sage.judge.pipeline import PLANNER_MODEL, Judge
+    from stack_sage.judge.pipeline import PLANNER_MODEL, Judge, ensemble_kwargs
 
     key = (effort, tier)
     if key not in _judges:
@@ -75,6 +76,8 @@ def _judge(effort: str, tier: str):
             planner_model=s.JUDGE_PLANNER_MODEL or PLANNER_MODEL,
             reasoning_effort=effort,
             service_tier="flex" if tier == "flex" else "",
+            planner_effort=s.JUDGE_PLANNER_EFFORT,
+            **ensemble_kwargs(s),
         )
     return _judges[key]
 
@@ -87,7 +90,7 @@ async def answer_judge(item: dict, effort: str, tier: str) -> BotAnswer:
         explanation=res.explanation,
         citations=[c.rule for c in res.citations],
         needs_clarification=res.needs_clarification,
-        trace={**res.trace, "scope": res.scope},
+        trace={**res.trace, "scope": res.scope, "confidence": res.confidence, "cards_seen": [c.name for c in res.cards]},
     )
 
 
@@ -204,6 +207,15 @@ async def main(opts: dict) -> None:
                 "total_cost_usd": round(ledger.cost, 6),
                 "tokens": ledger.tokens,
                 "rule_overlap": _rule_overlap(ans.citations, item.get("refs", [])),
+                # what the judge was shown, so retrieval misses can be told apart from reasoning misses
+                "seen": {
+                    "rules": trace.get("rules"),
+                    "cards": trace.get("cards_seen"),
+                    "card_matches": trace.get("card_matches"),
+                    "names_dropped": trace.get("names_dropped"),
+                    "plan_rules": (trace.get("plan") or {}).get("rules"),
+                },
+                "confidence": trace.get("confidence"),
                 "answer": {"ruling": ans.ruling, "explanation": ans.explanation, "citations": ans.citations},
             }
             async with lock:

@@ -7,9 +7,9 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-# The bench keeps its own spend ledger and cap, separate from earlier work rounds.
-os.environ.setdefault("STACK_SAGE_LEDGER", str(ROOT / ".overnight" / "spend-bench.json"))
-os.environ.setdefault("STACK_SAGE_CAP_USD", "20")
+# The bench keeps its own spend ledger and cap per work round (v3: $0 until the owner raises STACK_SAGE_CAP_USD).
+os.environ.setdefault("STACK_SAGE_LEDGER", str(ROOT / ".overnight" / "spend-v3.json"))
+os.environ.setdefault("STACK_SAGE_CAP_USD", "0")
 # no SQL echo or dev-mode error detail during benchmark runs
 os.environ["ENVIRONMENT"] = "test"
 
