@@ -7,6 +7,8 @@ Sets:
   inhouse         Stack Sage's own sets: v1 (155) + hard-dev (57)
   inhouse-final   the frozen hard held-out set (53); scored once
   variants        RulesGuru questions re-fetched with different cards (card-swap consistency)
+  stackexchange   ~750 Board & Card Games Stack Exchange questions since 2020 (CC BY-SA; tunable)
+  se-dev / se-test  its stable 70/30 split: tune on se-dev only, report on se-test
 
 Subsets (of rulesguru, fixed by seed so every run uses the same questions):
   smoke           ~250 questions that together touch every topic tag, cited rule and level
@@ -51,6 +53,12 @@ def load_set(name: str, subset: str | None = None) -> list[dict]:
         rows = _inhouse()
     elif name == "inhouse-final":
         rows = _inhouse(final=True)
+    elif name in ("stackexchange", "se-dev", "se-test"):
+        from evals.bench.stackexchange import SE_ITEMS
+
+        rows = read_jsonl(SE_ITEMS)
+        if name != "stackexchange":
+            rows = [r for r in rows if r["split"] == name[3:]]
     elif name == "variants":
         from evals.bench.rulesguru import variant_items
 
