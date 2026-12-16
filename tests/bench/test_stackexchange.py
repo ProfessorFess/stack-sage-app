@@ -34,3 +34,12 @@ def test_keep_filters_off_topic_and_images():
     assert se.keep({**q, "title": "How much is my Black Lotus worth?"}, a) == "off-topic title"
     assert se.keep({**q, "body": '<img src="x">'}, a) == "needs an image"
     assert se.keep(q, {**a, "score": 0}) == "low answer score"
+
+
+def test_recall_counts_parent_rules_but_not_siblings():
+    from evals.bench.recall import covered, recall
+
+    assert covered("702.19b", {"702.19"}) and covered("702.19b", {"702.19b"})
+    assert not covered("702.19b", {"702.19c"})
+    r = recall([(["702.19b", "613.8"], ["702.19", "101.1"]), (["704.5g"], ["704.5g"]), ([], ["1"])])
+    assert r == {"questions": 2, "gold_rules": 3, "recall": 0.667, "all_found": 0.5}

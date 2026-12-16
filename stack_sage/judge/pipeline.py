@@ -32,7 +32,9 @@ from stack_sage.config import get_settings
 from stack_sage.core.logging import get_logger
 from stack_sage.judge.cards import CardInfo, CardStore, Resolution, get_store, named_in
 from stack_sage.judge.cr import ComprehensiveRules, get_cr
+from stack_sage.judge import playbooks as pb
 from stack_sage.judge.ensemble import EnsembleTrace, EscalationPolicy, verdict_key, vote
+from stack_sage.judge.lookup import complete_with_tools
 from stack_sage.judge.usage import record_openai
 
 logger = get_logger(__name__)
@@ -436,6 +438,10 @@ class Judge:
         escalate_effort: str = "medium",
         escalation: EscalationPolicy | None = None,
         scratchpad: bool = False,
+        playbooks: bool = False,
+        section_headings: bool = False,
+        lookup_tool: bool = False,
+        context_chars: int = CONTEXT_CHAR_BUDGET,
     ):
         self.cr = cr
         # Phase 3 (all off by default): vote over several tier-1 samples, escalate hard ones to tier 2
@@ -444,6 +450,11 @@ class Judge:
         self.escalate_effort = escalate_effort
         self.escalation = escalation or EscalationPolicy()
         self.scratchpad = scratchpad
+        # Phase 4 (off by default): topic playbooks, section headings, tier-2 rule lookup, context size
+        self.playbooks = playbooks
+        self.section_headings = section_headings
+        self.lookup_tool = lookup_tool
+        self.context_chars = context_chars
         self.planner_effort = planner_effort  # only used when the planner is a reasoning model
         # OpenAI service tier for the reasoning model ("flex" = half price, slower; "" = default)
         self.service_tier = service_tier
@@ -748,7 +759,7 @@ class Judge:
         out, used = [], 0
         for rid in picked:
             t = cr.doc_text(rid)
-            if used + len(t) > CONTEXT_CHAR_BUDGET:
+            if used + len(t) > self.context_chars:
                 continue
             out.append(rid)
             used += len(t)
@@ -763,7 +774,7 @@ class Judge:
         return cards, out, trace
 
     # ── stage 3 ─────────────────────────────────────────────────────────
-    def _context(self, cards: list[CardInfo], rule_ids: list[str]) -> str:
+    def _context(self, cards: list[CardInfo], rule_ids: list[str], question: str = "") -> str:
         parts = ["CARD DATA"]
         if cards:
             parts += [c.to_prompt() for c in cards]
@@ -773,8 +784,17 @@ class Judge:
         # group by rule number order so related rules read together
         rules = sorted((r for r in rule_ids if not r.startswith("glossary:")), key=_rule_sort_key)
         gloss = [r for r in rule_ids if r.startswith("glossary:")]
-        parts += [self.cr.format(r) for r in rules]
+        section = ""
+        for r in rules:
+            if self.section_headings and r[:3] != section:
+                section = r[:3]
+                parts.append(f"— {section}. {self.cr.title(section)} —")
+            parts.append(self.cr.format(r))
         parts += [self.cr.doc_text(g) for g in gloss]
+        if self.playbooks:
+            book = pb.render(pb.select(question, rule_ids))
+            if book:
+                parts.append("\n" + book)
         return "\n".join(parts)
 
     async def reason(
@@ -816,14 +836,22 @@ class Judge:
         else:
             # several samples only help if they can differ
             kwargs["temperature"] = 0 if self.samples == 1 else 0.7
+        use_tools = self.lookup_tool and bool(self.escalate_model) and model == self.escalate_model
         last_exc: Exception | None = None
         for _attempt in range(2):
-            r = await self.client.chat.completions.create(**kwargs)
-            record_openai(r, f"reason:{effort}")
+            looked_up: list[str] = []
+            if use_tools:
+                r, looked_up = await complete_with_tools(self.client, kwargs, self.cr, record_openai)
+            else:
+                r = await self.client.chat.completions.create(**kwargs)
+                record_openai(r, f"reason:{effort}")
             try:
                 if r.choices[0].finish_reason == "length":
                     raise ValueError("judge output hit the token cap")
-                return json.loads(r.choices[0].message.content)
+                out = json.loads(r.choices[0].message.content)
+                if looked_up:
+                    out["_looked_up"] = looked_up
+                return out
             except (ValueError, TypeError) as exc:  # json.JSONDecodeError is a ValueError
                 last_exc = exc
                 logger.warning("judge: unusable model output, retrying", error=str(exc)[:200])
@@ -837,7 +865,7 @@ class Judge:
         checks out if the rule exists, was in the judge's context (core block or
         retrieved), and its quote really appears in that rule.
         """
-        provided = set(rule_ids) | set(self.core_ids)
+        provided = set(rule_ids) | set(self.core_ids) | set(out.get("_looked_up", []))
         cites: list[Citation] = []
         invented: list[str] = []
         problems: list[str] = []
@@ -1008,7 +1036,7 @@ class Judge:
                 replace(c, rulings=[r for r in c.rulings if _norm_text(r.get("comment", "")) not in hidden])
                 for c in cards
             ]
-        context = self._context(cards, rule_ids)
+        context = self._context(cards, rule_ids, question)
         high_risk = plan.get("risk") == "high"
         effort = self.risk_effort if (high_risk and self.risk_effort) else self.reasoning_effort
         out, ens = await self._first_answer(question, history, context, effort, high_risk, len(cards))
@@ -1073,6 +1101,7 @@ class Judge:
                 "plan": plan,
                 **gtrace,
                 "rules": rule_ids,
+                "looked_up": out.get("_looked_up", []),
                 "invented_citations": invented,
                 "citation_problems": problems,
                 "risk": plan.get("risk"),
@@ -1175,4 +1204,8 @@ def ensemble_kwargs(settings) -> dict:
             max_context_chars=settings.JUDGE_ESCALATE_CONTEXT_CHARS,
         ),
         "scratchpad": settings.JUDGE_SCRATCHPAD,
+        "playbooks": settings.JUDGE_PLAYBOOKS,
+        "section_headings": settings.JUDGE_SECTION_HEADINGS,
+        "lookup_tool": settings.JUDGE_LOOKUP_TOOL,
+        "context_chars": settings.JUDGE_CONTEXT_CHARS,
     }

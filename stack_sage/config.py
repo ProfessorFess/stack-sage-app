@@ -48,6 +48,12 @@ class Settings(BaseSettings):
     JUDGE_ESCALATE_CONTEXT_CHARS: int = 18000
     # ask for a timeline / effect-kind / alternatives scratchpad before the ruling
     JUDGE_SCRATCHPAD: bool = False
+    # Phase 4 (off by default): topic playbooks in the context, section headings between rule
+    # groups, a rule-lookup tool for the tier-2 model, and the retrieved-rules character budget
+    JUDGE_PLAYBOOKS: bool = False
+    JUDGE_SECTION_HEADINGS: bool = False
+    JUDGE_LOOKUP_TOOL: bool = False
+    JUDGE_CONTEXT_CHARS: int = 24000
 
     # ── Scryfall ──────────────────────────────────────────────────────────────
     SCRYFALL_BULK_DATA_URL: str = "https://api.scryfall.com/bulk-data/oracle-cards"
