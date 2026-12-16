@@ -87,7 +87,7 @@ async def answer_judge(item: dict, effort: str, tier: str) -> BotAnswer:
         explanation=res.explanation,
         citations=[c.rule for c in res.citations],
         needs_clarification=res.needs_clarification,
-        trace={**res.trace, "scope": res.scope},
+        trace={**res.trace, "scope": res.scope, "confidence": res.confidence, "cards_seen": [c.name for c in res.cards]},
     )
 
 
@@ -204,6 +204,15 @@ async def main(opts: dict) -> None:
                 "total_cost_usd": round(ledger.cost, 6),
                 "tokens": ledger.tokens,
                 "rule_overlap": _rule_overlap(ans.citations, item.get("refs", [])),
+                # what the judge was shown, so retrieval misses can be told apart from reasoning misses
+                "seen": {
+                    "rules": trace.get("rules"),
+                    "cards": trace.get("cards_seen"),
+                    "card_matches": trace.get("card_matches"),
+                    "names_dropped": trace.get("names_dropped"),
+                    "plan_rules": (trace.get("plan") or {}).get("rules"),
+                },
+                "confidence": trace.get("confidence"),
                 "answer": {"ruling": ans.ruling, "explanation": ans.explanation, "citations": ans.citations},
             }
             async with lock:

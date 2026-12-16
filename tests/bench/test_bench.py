@@ -184,3 +184,30 @@ def test_crashed_answers_count_as_unanswered(tmp_path):
     p.write_text("".join(json.dumps(r) + "\n" for r in rows))
     got = {r["id"]: r["correct"] for r in read_results(p)}
     assert got == {"a": True, "b": True}
+
+
+async def test_grader_panel_needs_every_grader(monkeypatch):
+    """With STACK_SAGE_GRADER="a,b", an answer passes only if both graders pass it."""
+    import json as _json
+    from types import SimpleNamespace
+
+    import evals.run as er
+
+    verdict = {"gpt-6-luna": True, "gpt-4.1-mini": False}
+    seen = []
+
+    async def create(**kw):
+        seen.append(kw)
+        content = _json.dumps({"correct": verdict[kw["model"]], "reason": kw["model"]})
+        return SimpleNamespace(model=kw["model"], usage=None, service_tier=None,
+                               choices=[SimpleNamespace(message=SimpleNamespace(content=content))])
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    item = {"kind": "rules", "question": "q", "gold": "g", "key_points": ["k"], "refs": []}
+    monkeypatch.setattr(er, "GRADER_MODEL", "gpt-6-luna, gpt-4.1-mini")
+    ok, why = await er.grade(client, item, er.BotAnswer(ruling="r"))
+    assert not ok and "XX gpt-4.1-mini" in why
+    # reasoning models get an effort, older chat models get temperature 0
+    by_model = {k["model"]: k for k in seen}
+    assert "extra_body" in by_model["gpt-6-luna"] and "temperature" not in by_model["gpt-6-luna"]
+    assert by_model["gpt-4.1-mini"]["temperature"] == 0

@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import sys
 import time
@@ -44,7 +45,11 @@ ROOT = Path(__file__).resolve().parent.parent
 QUESTIONS = ROOT / "evals" / "data" / "questions.jsonl"
 RESULTS = ROOT / "evals" / "results"
 # Spend is tracked in the shared round ledger (stack_sage.judge.budget); the cap comes from there.
-GRADER_MODEL = "gpt-4.1-mini"
+# gpt-4.1-mini shuts down Jan 14, 2027. Set STACK_SAGE_GRADER (comma-separated for a panel) to a
+# current model once one has been validated against the Claude-labelled sample
+# (evals/bench/grader_check.py); a panel's graders must all agree for an answer to pass.
+GRADER_MODEL = os.environ.get("STACK_SAGE_GRADER", "gpt-4.1-mini")
+GRADER_EFFORT = os.environ.get("STACK_SAGE_GRADER_EFFORT", "low")
 
 
 # ── answers ───────────────────────────────────────────────────────────────────
@@ -134,7 +139,8 @@ Mark the answer CORRECT only if all of these hold:
 - Its ruling reaches every one of the required_conclusions (numbers must match exactly).
 - It doesn't contradict the background reasoning. The background is only there to help you check the answer; the bot does NOT need to mention it, and missing background details is never a reason to mark an answer incorrect.
 - It does not state a rule or card behavior that is wrong in a way that would mislead a player about this situation.
-- It commits to an answer. Hedging between two different outcomes, or saying it can't determine the answer, is INCORRECT.
+- It commits to an answer. Hedging between two different outcomes, or saying it can't determine the answer, is INCORRECT. One exception: when the outcome depends on a choice a player makes during the game (the order of their triggers or replacement effects, a mode, a target, paying an optional cost), an answer that gives the correct outcome for each option is CORRECT, as long as the options and their outcomes are right and the gold's outcome is among them for the matching choice.
+- Asking a clarifying question about a fully specified scenario (for example, asking which card a player's name refers to, or which order the player will choose) is INCORRECT.
 
 Do not penalize: different wording, extra correct detail, citing different (but real) rule numbers than the gold refs, or briefly mentioning edge cases.
 
@@ -172,11 +178,25 @@ async def grade(client: AsyncOpenAI, item: dict, ans: BotAnswer) -> tuple[bool, 
         },
         ensure_ascii=False,
     )
+    verdicts = await asyncio.gather(*(_grade_one(client, m.strip(), user) for m in GRADER_MODEL.split(",") if m.strip()))
+    ok = all(v[0] for v in verdicts)
+    if len(verdicts) == 1:
+        return verdicts[0]
+    reason = " | ".join(f"{'ok' if v[0] else 'XX'} {v[1]}" for v in verdicts)
+    return ok, reason
+
+
+async def _grade_one(client: AsyncOpenAI, model: str, user: str) -> tuple[bool, str]:
+    kwargs: dict = {}
+    if model.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4")):
+        kwargs["extra_body"] = {"reasoning_effort": GRADER_EFFORT}
+    else:
+        kwargs["temperature"] = 0
     r = await client.chat.completions.create(
-        model=GRADER_MODEL,
-        temperature=0,
+        model=model,
         messages=[{"role": "system", "content": GRADER_SYSTEM}, {"role": "user", "content": user}],
         response_format={"type": "json_schema", "json_schema": GRADE_SCHEMA},
+        **kwargs,
     )
     record_openai(r, "grader")
     g = json.loads(r.choices[0].message.content)

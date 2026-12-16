@@ -26,6 +26,18 @@ PRICES: dict[str, tuple[float, float, float]] = {
     "gpt-5.4-nano": (0.20, 0.02, 1.25),
     "gpt-5.4": (2.50, 0.25, 15.00),
     "gpt-5.5": (5.00, 0.50, 30.00),
+    # standard-tier list prices, Dec 2026 (flex is half; see FLEX_DISCOUNT)
+    "gpt-5.6-luna": (0.20, 0.02, 1.20),
+    "gpt-5.6-terra": (2.00, 0.20, 12.00),
+    "gpt-5.6-sol": (5.00, 0.50, 30.00),
+    "gpt-6-luna": (0.10, 0.01, 0.50),
+    "gpt-6-sol": (2.00, 0.20, 10.00),
+    "gpt-6-astra": (10.00, 1.00, 50.00),
+    "gpt-6.1-terra": (1.00, 0.05, 5.00),
+    "gpt-6.1-sol": (2.00, 0.10, 10.00),
+    "gpt-6.2-sol": (2.00, 0.10, 10.00),
+    "gpt-6.2-astra": (8.00, 0.40, 40.00),
+    "gpt-6.3-astra": (8.00, 0.40, 40.00),
     "text-embedding-3-small": (0.02, 0.02, 0.0),
     "text-embedding-3-large": (0.13, 0.13, 0.0),
 }

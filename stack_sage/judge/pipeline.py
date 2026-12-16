@@ -30,7 +30,7 @@ from openai import AsyncOpenAI
 
 from stack_sage.config import get_settings
 from stack_sage.core.logging import get_logger
-from stack_sage.judge.cards import CardInfo, CardStore, get_store, named_in
+from stack_sage.judge.cards import CardInfo, CardStore, Resolution, get_store, named_in
 from stack_sage.judge.cr import ComprehensiveRules, get_cr
 from stack_sage.judge.usage import record_openai
 
@@ -145,7 +145,9 @@ Answer rules:
 - Give a definite ruling. Lead with the verdict in plain words ("Yes.", "No.", "4 damage.", "It survives.").
 - Make sure the verdict answers the question exactly as the player phrased it. "Does X stop Y?" is answered "Yes" if Y is stopped. Re-read the question before committing, and make sure the ruling and explanation agree.
 - If something can't happen by default but there's a standard, legal way a player can make it happen (responding to a trigger, flickering, holding priority, a specific card type), give the default answer and then name that way.
-- If the outcome genuinely depends on something the player didn't say (which card, what state), set needs_clarification and ask one short, specific question. Don't ask for clarification when a reasonable default reading exists; instead answer and state the assumption.
+- If the outcome depends on a choice a player makes during the game (the order of triggers or replacement effects, a mode, a target, whether to pay an optional cost), don't ask which one: answer for each option, e.g. "If Ashley puts X's trigger on the stack last, ...; if she puts Y's last, ...". Never collapse several legal outcomes into one.
+- Names like "Nico" or "Alex" are players. A player's name before a card ("Nico's Sworn Guardian") just says who controls the card.
+- Only if the outcome genuinely depends on a fact the player didn't give (which card, what the board looks like) and no reasonable default reading exists, set needs_clarification and ask one short, specific question. Otherwise answer and state the assumption.
 - Cite the specific rules that decide the question, using only rule numbers that appear in the COMPREHENSIVE RULES or CORE RULES excerpts. For each, copy a short exact quote from that rule's text that supports your point. Never invent rule numbers or rule text.
 - Keep the explanation short and concrete: the steps that decide the outcome, in order.
 - confidence: "high" if the rules clearly decide it, "medium" if it relies on rules not shown or an interpretation, "low" if you are unsure."""
@@ -383,8 +385,10 @@ class Judge:
         risk_effort: str | None = None,
         self_check: bool = False,
         service_tier: str = "",
+        planner_effort: str = "low",
     ):
         self.cr = cr
+        self.planner_effort = planner_effort  # only used when the planner is a reasoning model
         # OpenAI service tier for the reasoning model ("flex" = half price, slower; "" = default)
         self.service_tier = service_tier
         self.cards = cards
@@ -396,6 +400,7 @@ class Judge:
         self.risk_effort = risk_effort  # effort for questions the planner marks high-risk (None = same)
         self.self_check = self_check  # second-judge review of high-risk rulings
         self.core_ids = self._core_ids()
+        self.type_words = _type_words(cr)
         self.core_block = "\n".join(self.cr.format(r) for r in self.core_ids)
 
     def _core_ids(self) -> list[str]:
@@ -439,6 +444,7 @@ class Judge:
                 client,
                 model=model,
                 planner_model=settings.JUDGE_PLANNER_MODEL or PLANNER_MODEL,
+                planner_effort=settings.JUDGE_PLANNER_EFFORT,
                 reasoning_effort=effort,
                 risk_effort=risk_effort,
                 self_check=self_check,
@@ -456,14 +462,22 @@ class Judge:
     async def plan(self, question: str, history: list[dict]) -> dict:
         convo = "".join(f"{m['role'].upper()}: {m['content']}\n" for m in history[-6:])
         user = (f"Conversation so far:\n{convo}\n" if convo else "") + f"Question: {question}"
+        kwargs: dict = {}
+        if _is_reasoning_model(self.planner_model):
+            extra: dict = {"reasoning_effort": self.planner_effort}
+            if self.service_tier:
+                extra["service_tier"] = self.service_tier
+            kwargs["extra_body"] = extra
+        else:
+            kwargs["temperature"] = 0
         r = await self.client.chat.completions.create(
             model=self.planner_model,
-            temperature=0,
             messages=[
                 {"role": "system", "content": PLAN_SYSTEM.format(toc=self.cr.table_of_contents())},
                 {"role": "user", "content": user},
             ],
             response_format={"type": "json_schema", "json_schema": PLAN_SCHEMA},
+            **kwargs,
         )
         record_openai(r, "plan")
         return json.loads(r.choices[0].message.content)
@@ -493,6 +507,38 @@ class Judge:
             logger.warning("judge: embedding search unavailable", error=str(exc)[:200])
             return []
 
+    async def _clean_resolutions(self, resolved: dict[str, Resolution]) -> tuple[dict[str, Resolution], list[str]]:
+        """Fix names the planner mistook for cards before deciding to ask "which card?".
+
+        - "Nico's Sworn Guardian": if the full name isn't a card, a leading possessive is usually a
+          player's name, so try "Sworn Guardian". (Real names like "Urza's Saga" match first.)
+        - A lone card type or subtype ("Gate", "Aura", "Elf") is a category, not a card.
+        - Any other single word that matches no card confidently is almost always a player's
+          name ("Aviana"), unless it is a legendary card's short name ("Thalia"), which still
+          gets a "which card?" question. Nicknames like "Bolt" are matched earlier by aliases.
+        Multi-word names that stay unclear still get a clarifying question.
+        """
+        out: dict[str, Resolution] = {}
+        dropped: list[str] = []
+        for name, r in resolved.items():
+            if r.confident:
+                out[name] = r
+                continue
+            m = _POSSESSIVE.match(name.strip())
+            if m:
+                r2 = await self.cards.resolve(m.group(2))
+                if r2.confident:
+                    out[name] = r2
+                    continue
+            key = _fold_word(name)
+            short_names = {_fold_word(o.split(",")[0].split(" // ")[0]) for o in r.options}
+            # "Thalia" is the short name of several legendary cards: keep it and ask which one
+            if key in self.type_words or (len(name.split()) == 1 and key not in short_names):
+                dropped.append(name)
+                continue
+            out[name] = r
+        return out, dropped
+
     async def gather(
         self, question: str, plan: dict, early_embed: asyncio.Task | None = None
     ) -> tuple[list[CardInfo], list[str], dict]:
@@ -507,6 +553,7 @@ class Judge:
         cards_task = asyncio.create_task(self.cards.resolve_many(card_names))
         embed_task = asyncio.create_task(self._embed_search(queries[1:] if early_embed else queries))
         resolved = await cards_task
+        resolved, dropped = await self._clean_resolutions(resolved)
         found = {n: (r.card if r.confident else None) for n, r in resolved.items()}
         cards = list({c.name: c for c in found.values() if c is not None}.values())
         # A name the player actually typed that we can't match confidently: ask instead of guessing.
@@ -654,6 +701,7 @@ class Judge:
             "cards_missing": [n for n, c in found.items() if c is None],
             "card_matches": {n: r.match for n, r in resolved.items()},
             "unclear_cards": unclear,
+            "names_dropped": dropped,
         }
         return cards, out, trace
 
@@ -967,6 +1015,37 @@ def _quote_in(quote: str, text: str) -> bool:
     """Does the quote appear in the rule text, ignoring case, punctuation and curly quotes?"""
     q = _norm_text(quote.strip(" .\"'"))
     return bool(q) and q in _norm_text(text)
+
+
+def _is_reasoning_model(model: str) -> bool:
+    """gpt-5.x / o-series take reasoning_effort and reject temperature; gpt-4.x is the reverse."""
+    return model.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4"))
+
+
+_POSSESSIVE = re.compile(r"^([A-Z][\w-]*)['’]s\s+(.+)$")
+_TYPE_LISTS = ["205.2a", "205.3g", "205.3h", "205.3i", "205.3j", "205.3k", "205.3m", "205.3q", "205.4a"]
+
+
+def _fold_word(s: str) -> str:
+    return s.strip().lower().replace("’", "'")
+
+
+def _type_words(cr: ComprehensiveRules) -> set[str]:
+    """Card types, supertypes and subtypes from the CR lists (lowercased), e.g. {"gate", "aura", "elf"}."""
+    words: set[str] = set()
+    for num in _TYPE_LISTS:
+        r = cr.get(num)
+        if r is None:
+            continue
+        text = re.sub(r"\s*\(see rules? [^)]*\)", "", r.text)
+        lists = re.findall(r" are ([^.]*)\.", text)
+        if not lists:
+            continue
+        for part in re.split(r",\s*(?:and\s+)?|\s+and\s+", max(lists, key=len)):
+            part = part.strip()
+            if part and len(part.split()) <= 2:
+                words.add(_fold_word(part))
+    return words
 
 
 def _which_card_question(unclear: list[dict]) -> str:

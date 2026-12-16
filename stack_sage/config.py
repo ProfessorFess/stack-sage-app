@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     JUDGE_MODEL: str = "gpt-5.4-mini"
     JUDGE_REASONING_EFFORT: str = "low"
     JUDGE_PLANNER_MODEL: str = "gpt-4.1-mini"
+    # Reasoning effort when the planner is a gpt-5.x / o-series model
+    JUDGE_PLANNER_EFFORT: str = "low"
     # Effort for questions the planner marks high-risk ("" = same as JUDGE_REASONING_EFFORT)
     JUDGE_RISK_EFFORT: str = ""
     # Have a second judge review high-risk rulings before answering
