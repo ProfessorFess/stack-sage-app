@@ -37,6 +37,17 @@ class Settings(BaseSettings):
     JUDGE_SELF_CHECK: bool = False
     # OpenAI service tier for the reasoning model: "" (default) or "flex" (half price, slower; for benchmarks)
     JUDGE_SERVICE_TIER: str = ""
+    # Phase 3 of the accuracy plan (all off by default; turn on only after a measured run):
+    # number of tier-1 samples to vote over (3 = vote; 1 = single answer)
+    JUDGE_SAMPLES: int = 1
+    # stronger tier-2 model for contested or hard questions ("" = no escalation)
+    JUDGE_ESCALATE_MODEL: str = ""
+    JUDGE_ESCALATE_EFFORT: str = "medium"
+    # escalate when this many cards are involved (0 = never) or the context is this long (0 = never)
+    JUDGE_ESCALATE_MIN_CARDS: int = 4
+    JUDGE_ESCALATE_CONTEXT_CHARS: int = 18000
+    # ask for a timeline / effect-kind / alternatives scratchpad before the ruling
+    JUDGE_SCRATCHPAD: bool = False
 
     # ── Scryfall ──────────────────────────────────────────────────────────────
     SCRYFALL_BULK_DATA_URL: str = "https://api.scryfall.com/bulk-data/oracle-cards"

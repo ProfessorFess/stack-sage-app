@@ -32,6 +32,7 @@ from stack_sage.config import get_settings
 from stack_sage.core.logging import get_logger
 from stack_sage.judge.cards import CardInfo, CardStore, Resolution, get_store, named_in
 from stack_sage.judge.cr import ComprehensiveRules, get_cr
+from stack_sage.judge.ensemble import EnsembleTrace, EscalationPolicy, verdict_key, vote
 from stack_sage.judge.usage import record_openai
 
 logger = get_logger(__name__)
@@ -191,6 +192,50 @@ JUDGE_SCHEMA = {
             "assumptions",
             "confidence",
         ],
+    },
+}
+
+# Optional structured scratchpad (JUDGE_SCRATCHPAD): written before the ruling so the model
+# lays out the timeline, classifies each effect, and names the other readings it rejected.
+SCRATCH_NOTE = """
+
+Before the ruling, fill in analysis:
+- timeline: the events in the order they happen (casting, costs, triggers, resolution, state-based actions), one short line each.
+- effects: each effect that matters and what kind it is (cost, one-shot, continuous, replacement, prevention, triggered, state-based action, rule). Getting the kind right decides most questions.
+- alternatives: other answers a player might expect, each with the reason it is wrong (or right). If one of them is actually right, change your ruling."""
+
+_ANALYSIS = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "timeline": {"type": "array", "items": {"type": "string"}},
+        "effects": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "effect": {"type": "string"},
+                    "kind": {
+                        "type": "string",
+                        "enum": ["cost", "one-shot", "continuous", "replacement", "prevention", "triggered", "state-based action", "rule"],
+                    },
+                },
+                "required": ["effect", "kind"],
+            },
+        },
+        "alternatives": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["timeline", "effects", "alternatives"],
+}
+
+JUDGE_SCHEMA_SCRATCH = {
+    "name": "ruling",
+    "strict": True,
+    "schema": {
+        **JUDGE_SCHEMA["schema"],
+        "properties": {"analysis": _ANALYSIS, **JUDGE_SCHEMA["schema"]["properties"]},
+        "required": ["analysis", *JUDGE_SCHEMA["schema"]["required"]],
     },
 }
 
@@ -386,8 +431,19 @@ class Judge:
         self_check: bool = False,
         service_tier: str = "",
         planner_effort: str = "low",
+        samples: int = 1,
+        escalate_model: str = "",
+        escalate_effort: str = "medium",
+        escalation: EscalationPolicy | None = None,
+        scratchpad: bool = False,
     ):
         self.cr = cr
+        # Phase 3 (all off by default): vote over several tier-1 samples, escalate hard ones to tier 2
+        self.samples = max(1, samples)
+        self.escalate_model = escalate_model
+        self.escalate_effort = escalate_effort
+        self.escalation = escalation or EscalationPolicy()
+        self.scratchpad = scratchpad
         self.planner_effort = planner_effort  # only used when the planner is a reasoning model
         # OpenAI service tier for the reasoning model ("flex" = half price, slower; "" = default)
         self.service_tier = service_tier
@@ -449,6 +505,7 @@ class Judge:
                 risk_effort=risk_effort,
                 self_check=self_check,
                 service_tier=tier,
+                **ensemble_kwargs(settings),
             )
         return cls._shared[key]
 
@@ -729,8 +786,12 @@ class Judge:
         feedback: list[str] | None = None,
         feedback_header: str = "Your previous answer had citation problems:",
         feedback_footer: str = "Answer again. Cite only rules from the excerpts, with quotes copied exactly from them.",
+        model: str | None = None,
     ) -> dict:
+        model = model or self.model
         system = JUDGE_SYSTEM.format(cr_date=self.cr.effective_date)
+        if self.scratchpad:
+            system += SCRATCH_NOTE
         system += "\n\nCORE RULES (always apply; part of the COMPREHENSIVE RULES excerpts)\n" + self.core_block
         messages = [{"role": "system", "content": system}]
         for m in history[-6:]:
@@ -744,16 +805,17 @@ class Judge:
                 }
             )
         kwargs: dict = {
-            "model": self.model,
+            "model": model,
             "messages": messages,
-            "response_format": {"type": "json_schema", "json_schema": JUDGE_SCHEMA},
+            "response_format": {"type": "json_schema", "json_schema": JUDGE_SCHEMA_SCRATCH if self.scratchpad else JUDGE_SCHEMA},
             # Hard cap: a degenerate generation once ran to 32k tokens. Real answers use < 3k.
             "max_completion_tokens": MAX_OUTPUT_TOKENS,
         }
-        if self.model.startswith(("gpt-5", "o")):
+        if _is_reasoning_model(model):
             kwargs["extra_body"] = self._reasoning_extra(effort)
         else:
-            kwargs["temperature"] = 0
+            # several samples only help if they can differ
+            kwargs["temperature"] = 0 if self.samples == 1 else 0.7
         last_exc: Exception | None = None
         for _attempt in range(2):
             r = await self.client.chat.completions.create(**kwargs)
@@ -830,6 +892,33 @@ class Judge:
             return json.loads(r.choices[0].message.content)
         except (ValueError, TypeError):
             return {"agree": True, "problem": "", "own_analysis": ""}
+
+    async def _first_answer(
+        self, question: str, history: list[dict], context: str, effort: str, high_risk: bool, n_cards: int
+    ) -> tuple[dict, EnsembleTrace]:
+        """Tier 1: one or more samples and a vote. Tier 2: a stronger model for contested or hard questions."""
+        if self.samples == 1:
+            outs = [await self.reason(question, history, context, effort)]
+        else:
+            outs = list(await asyncio.gather(*(self.reason(question, history, context, effort) for _ in range(self.samples))))
+        v = vote(outs)
+        out = outs[v.winner]
+        ens = EnsembleTrace(samples=self.samples, keys=v.keys, split=v.split)
+        if self.escalate_model:
+            why = self.escalation.reasons(
+                split=v.split,
+                high_risk=high_risk,
+                n_cards=n_cards,
+                context_chars=len(context),
+                confidence=out.get("confidence", ""),
+            )
+            if why:
+                out2 = await self.reason(question, history, context, self.escalate_effort, model=self.escalate_model)
+                ens.escalated = why
+                ens.tier2_model = self.escalate_model
+                ens.tier2_agreed_with_vote = verdict_key(out2) == v.keys[v.winner]
+                out = out2
+        return out, ens
 
     def _decline(self, scope: str, plan, gtrace, t0, t_plan, t_gather) -> JudgeResult:
         return JudgeResult(
@@ -922,7 +1011,7 @@ class Judge:
         context = self._context(cards, rule_ids)
         high_risk = plan.get("risk") == "high"
         effort = self.risk_effort if (high_risk and self.risk_effort) else self.reasoning_effort
-        out = await self.reason(question, history, context, effort)
+        out, ens = await self._first_answer(question, history, context, effort, high_risk, len(cards))
         cites, invented, problems = self.verify(out, rule_ids)
         passes = 1
         review = None
@@ -956,7 +1045,7 @@ class Judge:
                 cites2, invented2, problems2 = self.verify(out2, rule_ids)
                 passes += 1
                 out, cites, invented, problems = out2, cites2, invented2, problems2
-        if out.get("confidence") == "low":
+        if out.get("confidence") == "low" and not ens.escalated:
             await stage("double-checking")
             # second look with more effort; keep it if it is at least as confident and clean
             out2 = await self.reason(question, history, context, "high")
@@ -988,6 +1077,7 @@ class Judge:
                 "citation_problems": problems,
                 "risk": plan.get("risk"),
                 "effort_used": effort,
+                "ensemble": asdict(ens),
                 "review": review,
                 "first_pass_citation_problems": first_problems,
                 "passes": passes,
@@ -1072,3 +1162,17 @@ def _strip_numbers(text: str, nums: list[str]) -> str:
     for n in nums:
         text = re.sub(rf"\s*\(?(?:CR|rule)?\s*{re.escape(n)}\)?", "", text)
     return text
+
+
+def ensemble_kwargs(settings) -> dict:
+    """Judge keyword arguments for the Phase 3 settings (voting, escalation, scratchpad)."""
+    return {
+        "samples": settings.JUDGE_SAMPLES,
+        "escalate_model": settings.JUDGE_ESCALATE_MODEL,
+        "escalate_effort": settings.JUDGE_ESCALATE_EFFORT,
+        "escalation": EscalationPolicy(
+            min_cards=settings.JUDGE_ESCALATE_MIN_CARDS,
+            max_context_chars=settings.JUDGE_ESCALATE_CONTEXT_CHARS,
+        ),
+        "scratchpad": settings.JUDGE_SCRATCHPAD,
+    }

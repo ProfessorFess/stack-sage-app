@@ -62,7 +62,7 @@ _judges: dict = {}
 def _judge(effort: str, tier: str):
     from stack_sage.config import get_settings
     from stack_sage.judge.cards import get_store
-    from stack_sage.judge.pipeline import PLANNER_MODEL, Judge
+    from stack_sage.judge.pipeline import PLANNER_MODEL, Judge, ensemble_kwargs
 
     key = (effort, tier)
     if key not in _judges:
@@ -75,6 +75,8 @@ def _judge(effort: str, tier: str):
             planner_model=s.JUDGE_PLANNER_MODEL or PLANNER_MODEL,
             reasoning_effort=effort,
             service_tier="flex" if tier == "flex" else "",
+            planner_effort=s.JUDGE_PLANNER_EFFORT,
+            **ensemble_kwargs(s),
         )
     return _judges[key]
 
