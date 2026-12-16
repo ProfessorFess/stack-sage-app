@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     JUDGE_SECTION_HEADINGS: bool = False
     JUDGE_LOOKUP_TOOL: bool = False
     JUDGE_CONTEXT_CHARS: int = 24000
+    # Phase 5 (off by default): JSONL of worked examples to show the judge ("" = none).
+    # Build it from tunable data only: python -m evals.bench.exemplars
+    JUDGE_EXEMPLARS_PATH: str = ""
 
     # ── Scryfall ──────────────────────────────────────────────────────────────
     SCRYFALL_BULK_DATA_URL: str = "https://api.scryfall.com/bulk-data/oracle-cards"

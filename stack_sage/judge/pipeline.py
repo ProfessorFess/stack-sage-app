@@ -30,10 +30,12 @@ from openai import AsyncOpenAI
 
 from stack_sage.config import get_settings
 from stack_sage.core.logging import get_logger
+from stack_sage.judge import playbooks as pb
 from stack_sage.judge.cards import CardInfo, CardStore, Resolution, get_store, named_in
 from stack_sage.judge.cr import ComprehensiveRules, get_cr
-from stack_sage.judge import playbooks as pb
 from stack_sage.judge.ensemble import EnsembleTrace, EscalationPolicy, verdict_key, vote
+from stack_sage.judge.exemplars import ExemplarStore
+from stack_sage.judge.exemplars import render as render_examples
 from stack_sage.judge.lookup import complete_with_tools
 from stack_sage.judge.usage import record_openai
 
@@ -418,7 +420,7 @@ CHECK_SCHEMA = {
 
 # ── the judge ─────────────────────────────────────────────────────────────────
 class Judge:
-    _shared: dict[str, "Judge"] = {}
+    _shared: dict[str, Judge] = {}
 
     def __init__(
         self,
@@ -442,6 +444,7 @@ class Judge:
         section_headings: bool = False,
         lookup_tool: bool = False,
         context_chars: int = CONTEXT_CHAR_BUDGET,
+        exemplars: ExemplarStore | None = None,
     ):
         self.cr = cr
         # Phase 3 (all off by default): vote over several tier-1 samples, escalate hard ones to tier 2
@@ -455,6 +458,8 @@ class Judge:
         self.section_headings = section_headings
         self.lookup_tool = lookup_tool
         self.context_chars = context_chars
+        # Phase 5 (off by default): similar solved questions shown as worked examples
+        self.exemplars = exemplars
         self.planner_effort = planner_effort  # only used when the planner is a reasoning model
         # OpenAI service tier for the reasoning model ("flex" = half price, slower; "" = default)
         self.service_tier = service_tier
@@ -488,7 +493,7 @@ class Judge:
         effort: str | None = None,
         risk_effort: str | None = None,
         self_check: bool | None = None,
-    ) -> "Judge":
+    ) -> Judge:
         settings = get_settings()
         model = model or settings.JUDGE_MODEL or JUDGE_MODEL
         effort = effort or settings.JUDGE_REASONING_EFFORT or JUDGE_EFFORT
@@ -791,6 +796,10 @@ class Judge:
                 parts.append(f"— {section}. {self.cr.title(section)} —")
             parts.append(self.cr.format(r))
         parts += [self.cr.doc_text(g) for g in gloss]
+        if self.exemplars is not None and question:
+            shown = render_examples(self.exemplars.search(question, cards=[c.name for c in cards]))
+            if shown:
+                parts.append("\n" + shown)
         if self.playbooks:
             book = pb.render(pb.select(question, rule_ids))
             if book:
@@ -1208,4 +1217,16 @@ def ensemble_kwargs(settings) -> dict:
         "section_headings": settings.JUDGE_SECTION_HEADINGS,
         "lookup_tool": settings.JUDGE_LOOKUP_TOOL,
         "context_chars": settings.JUDGE_CONTEXT_CHARS,
+        "exemplars": _exemplar_store(settings.JUDGE_EXEMPLARS_PATH),
     }
+
+
+_STORES: dict[str, ExemplarStore] = {}
+
+
+def _exemplar_store(path: str) -> ExemplarStore | None:
+    if not path:
+        return None
+    if path not in _STORES:
+        _STORES[path] = ExemplarStore.load(path)
+    return _STORES[path]
