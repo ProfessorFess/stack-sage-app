@@ -51,7 +51,8 @@ CONFIGS = [
 
 
 def avg_tokens() -> dict:
-    rows = [json.loads(l) for l in open(RESULTS / "rg-full.jsonl")]
+    with open(RESULTS / "rg-full.jsonl") as fh:
+        rows = [json.loads(line) for line in fh]
     rows = [r for r in rows if r.get("tokens")]
     n = len(rows)
     return {k: sum(r["tokens"][k] for r in rows) / n for k in ("input", "cached", "output")}

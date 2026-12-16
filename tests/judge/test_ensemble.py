@@ -1,7 +1,14 @@
 """Phase 3: verdict voting, escalation to a tier-2 model, and the scratchpad schema. No network."""
 from stack_sage.judge.ensemble import EscalationPolicy, verdict_key, vote
 from stack_sage.judge.pipeline import JUDGE_SCHEMA_SCRATCH, Judge
-from tests.judge.test_pipeline import PLAN, FakeClient, _completion, _ruling, cards, cr  # noqa: F401
+from tests.judge.test_pipeline import (  # noqa: F401
+    PLAN,
+    FakeClient,
+    _completion,
+    _ruling,
+    cards,
+    cr,
+)
 
 
 def test_verdict_key_normalizes_common_forms():
